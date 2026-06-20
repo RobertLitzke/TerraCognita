@@ -1,0 +1,3521 @@
+{
+  "datasets": [
+    {
+      "id": "world",
+      "title": "The Whole World",
+      "file": "geometry/world.json",
+      "adminLevel": "COUNTRY",
+      "projection": "naturalEarth1",
+      "count": 200,
+      "pursuits": [
+        "borders",
+        "population:country"
+      ]
+    },
+    {
+      "id": "africa",
+      "title": "Africa",
+      "file": "geometry/world.json",
+      "adminLevel": "COUNTRY",
+      "projection": "naturalEarth1",
+      "count": 54,
+      "rotate": [
+        -18.7,
+        0
+      ],
+      "focus": "AFRICA",
+      "pursuits": [
+        "borders",
+        "population:country"
+      ],
+      "keywords": [
+        "continent"
+      ]
+    },
+    {
+      "id": "asia",
+      "title": "Asia",
+      "file": "geometry/world.json",
+      "adminLevel": "COUNTRY",
+      "projection": "naturalEarth1",
+      "count": 48,
+      "rotate": [
+        -88.2,
+        0
+      ],
+      "focus": "ASIA",
+      "pursuits": [
+        "borders",
+        "population:country"
+      ],
+      "keywords": [
+        "continent"
+      ]
+    },
+    {
+      "id": "europe",
+      "title": "Europe",
+      "file": "geometry/world.json",
+      "adminLevel": "COUNTRY",
+      "projection": "naturalEarth1",
+      "count": 45,
+      "rotate": [
+        -16.7,
+        0
+      ],
+      "focus": "EUROPE",
+      "pursuits": [
+        "borders",
+        "population:country"
+      ],
+      "keywords": [
+        "continent"
+      ]
+    },
+    {
+      "id": "north-america",
+      "title": "North America",
+      "file": "geometry/world.json",
+      "adminLevel": "COUNTRY",
+      "projection": "naturalEarth1",
+      "count": 23,
+      "rotate": [
+        97.7,
+        0
+      ],
+      "focus": "NORTH_AMERICA",
+      "pursuits": [
+        "borders",
+        "population:country"
+      ],
+      "keywords": [
+        "continent"
+      ]
+    },
+    {
+      "id": "oceania",
+      "title": "Oceania",
+      "file": "geometry/world.json",
+      "adminLevel": "COUNTRY",
+      "projection": "naturalEarth1",
+      "count": 14,
+      "rotate": [
+        -136.2,
+        0
+      ],
+      "focus": "OCEANIA",
+      "pursuits": [
+        "borders",
+        "population:country"
+      ],
+      "keywords": [
+        "continent"
+      ]
+    },
+    {
+      "id": "south-america",
+      "title": "South America",
+      "file": "geometry/world.json",
+      "adminLevel": "COUNTRY",
+      "projection": "naturalEarth1",
+      "count": 12,
+      "rotate": [
+        60.4,
+        0
+      ],
+      "focus": "SOUTH_AMERICA",
+      "pursuits": [
+        "borders",
+        "population:country"
+      ],
+      "keywords": [
+        "continent"
+      ]
+    },
+    {
+      "id": "us-states",
+      "title": "United States · States",
+      "file": "geometry/us-states.json",
+      "adminLevel": "SUB_COUNTRY",
+      "projection": "albersUsa",
+      "count": 50,
+      "pursuits": [
+        "borders"
+      ],
+      "keywords": [
+        "north america",
+        "states",
+        "subdivisions"
+      ]
+    },
+    {
+      "id": "br-states",
+      "title": "Brazil · States",
+      "file": "geometry/br-states.json",
+      "adminLevel": "SUB_COUNTRY",
+      "projection": "naturalEarth1",
+      "rotate": [
+        53.2,
+        0
+      ],
+      "count": 27,
+      "pursuits": [
+        "borders"
+      ],
+      "keywords": [
+        "south america",
+        "states",
+        "subdivisions"
+      ]
+    },
+    {
+      "id": "ca-provinces",
+      "title": "Canada · Provinces",
+      "file": "geometry/ca-provinces.json",
+      "adminLevel": "SUB_COUNTRY",
+      "projection": "naturalEarth1",
+      "rotate": [
+        96.6,
+        0
+      ],
+      "count": 13,
+      "pursuits": [
+        "borders"
+      ],
+      "keywords": [
+        "north america",
+        "provinces",
+        "subdivisions"
+      ]
+    },
+    {
+      "id": "cn-provinces",
+      "title": "China · Provinces",
+      "file": "geometry/cn-provinces.json",
+      "adminLevel": "SUB_COUNTRY",
+      "projection": "naturalEarth1",
+      "rotate": [
+        -103.4,
+        0
+      ],
+      "count": 32,
+      "pursuits": [
+        "borders"
+      ],
+      "keywords": [
+        "asia",
+        "provinces",
+        "subdivisions"
+      ]
+    },
+    {
+      "id": "co-departments",
+      "title": "Colombia · Departments",
+      "file": "geometry/co-departments.json",
+      "adminLevel": "SUB_COUNTRY",
+      "projection": "naturalEarth1",
+      "rotate": [
+        73.1,
+        0
+      ],
+      "count": 33,
+      "pursuits": [
+        "borders"
+      ],
+      "keywords": [
+        "south america",
+        "departments",
+        "subdivisions"
+      ]
+    },
+    {
+      "id": "de-states",
+      "title": "Germany · States",
+      "file": "geometry/de-states.json",
+      "adminLevel": "SUB_COUNTRY",
+      "projection": "naturalEarth1",
+      "rotate": [
+        -10.4,
+        0
+      ],
+      "count": 16,
+      "pursuits": [
+        "borders"
+      ],
+      "keywords": [
+        "europe",
+        "states",
+        "subdivisions"
+      ]
+    },
+    {
+      "id": "es-communities",
+      "title": "Spain · Autonomous Communities",
+      "file": "geometry/es-communities.json",
+      "adminLevel": "SUB_COUNTRY",
+      "projection": "naturalEarth1",
+      "rotate": [
+        3.7,
+        0
+      ],
+      "count": 19,
+      "pursuits": [
+        "borders"
+      ],
+      "keywords": [
+        "europe",
+        "autonomous communities",
+        "subdivisions"
+      ]
+    },
+    {
+      "id": "fr-regions",
+      "title": "France · Regions",
+      "file": "geometry/fr-regions.json",
+      "adminLevel": "SUB_COUNTRY",
+      "projection": "naturalEarth1",
+      "rotate": [
+        -2.6,
+        0
+      ],
+      "count": 13,
+      "pursuits": [
+        "borders"
+      ],
+      "keywords": [
+        "europe",
+        "regions",
+        "subdivisions"
+      ]
+    },
+    {
+      "id": "gb-regions",
+      "title": "United Kingdom · Regions",
+      "file": "geometry/gb-regions.json",
+      "adminLevel": "SUB_COUNTRY",
+      "projection": "naturalEarth1",
+      "rotate": [
+        2.8,
+        0
+      ],
+      "count": 16,
+      "pursuits": [
+        "borders"
+      ],
+      "keywords": [
+        "europe",
+        "regions",
+        "subdivisions"
+      ]
+    },
+    {
+      "id": "id-provinces",
+      "title": "Indonesia · Provinces",
+      "file": "geometry/id-provinces.json",
+      "adminLevel": "SUB_COUNTRY",
+      "projection": "naturalEarth1",
+      "rotate": [
+        -117.2,
+        0
+      ],
+      "count": 33,
+      "pursuits": [
+        "borders"
+      ],
+      "keywords": [
+        "asia",
+        "provinces",
+        "subdivisions"
+      ]
+    },
+    {
+      "id": "in-states",
+      "title": "India · States",
+      "file": "geometry/in-states.json",
+      "adminLevel": "SUB_COUNTRY",
+      "projection": "naturalEarth1",
+      "rotate": [
+        -79.6,
+        0
+      ],
+      "count": 36,
+      "pursuits": [
+        "borders"
+      ],
+      "keywords": [
+        "asia",
+        "states",
+        "subdivisions"
+      ]
+    },
+    {
+      "id": "jp-prefectures",
+      "title": "Japan · Prefectures",
+      "file": "geometry/jp-prefectures.json",
+      "adminLevel": "SUB_COUNTRY",
+      "projection": "naturalEarth1",
+      "rotate": [
+        -137.6,
+        0
+      ],
+      "count": 47,
+      "pursuits": [
+        "borders"
+      ],
+      "keywords": [
+        "asia",
+        "prefectures",
+        "subdivisions"
+      ]
+    },
+    {
+      "id": "mx-states",
+      "title": "Mexico · States",
+      "file": "geometry/mx-states.json",
+      "adminLevel": "SUB_COUNTRY",
+      "projection": "naturalEarth1",
+      "rotate": [
+        102.2,
+        0
+      ],
+      "count": 32,
+      "pursuits": [
+        "borders"
+      ],
+      "keywords": [
+        "north america",
+        "states",
+        "subdivisions"
+      ]
+    },
+    {
+      "id": "pt-districts",
+      "title": "Portugal · Districts",
+      "file": "geometry/pt-districts.json",
+      "adminLevel": "SUB_COUNTRY",
+      "projection": "naturalEarth1",
+      "rotate": [
+        8.6,
+        0
+      ],
+      "count": 20,
+      "pursuits": [
+        "borders"
+      ],
+      "keywords": [
+        "europe",
+        "districts",
+        "subdivisions"
+      ]
+    },
+    {
+      "id": "ru-federal-subjects",
+      "title": "Russia · Federal Subjects",
+      "file": "geometry/ru-federal-subjects.json",
+      "adminLevel": "SUB_COUNTRY",
+      "projection": "naturalEarth1",
+      "rotate": [
+        -95.7,
+        0
+      ],
+      "count": 85,
+      "pursuits": [
+        "borders"
+      ],
+      "keywords": [
+        "asia",
+        "federal subjects",
+        "subdivisions"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities",
+      "title": "The Whole World",
+      "count": 3111,
+      "keywords": [
+        "cities",
+        "populated places",
+        "world"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-africa",
+      "title": "Africa",
+      "focus": "AFRICA",
+      "rotate": [
+        -17.8,
+        0
+      ],
+      "count": 448,
+      "keywords": [
+        "cities",
+        "continent"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-asia",
+      "title": "Asia",
+      "focus": "ASIA",
+      "rotate": [
+        -92,
+        0
+      ],
+      "count": 1346,
+      "keywords": [
+        "cities",
+        "continent"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-europe",
+      "title": "Europe",
+      "focus": "EUROPE",
+      "rotate": [
+        -14.8,
+        0
+      ],
+      "count": 496,
+      "keywords": [
+        "cities",
+        "continent"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-north-america",
+      "title": "North America",
+      "focus": "NORTH_AMERICA",
+      "rotate": [
+        91.3,
+        0
+      ],
+      "count": 466,
+      "keywords": [
+        "cities",
+        "continent"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-oceania",
+      "title": "Oceania",
+      "focus": "OCEANIA",
+      "rotate": [
+        -161.2,
+        0
+      ],
+      "count": 38,
+      "keywords": [
+        "cities",
+        "continent"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-south-america",
+      "title": "South America",
+      "focus": "SOUTH_AMERICA",
+      "rotate": [
+        59.3,
+        0
+      ],
+      "count": 317,
+      "keywords": [
+        "cities",
+        "continent"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-af",
+      "title": "Afghanistan · Cities",
+      "focus": "AF",
+      "rotate": [
+        -67.1,
+        0
+      ],
+      "count": 12,
+      "keywords": [
+        "cities",
+        "afghanistan"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-al",
+      "title": "Albania · Cities",
+      "focus": "AL",
+      "rotate": [
+        -19.7,
+        0
+      ],
+      "count": 4,
+      "keywords": [
+        "cities",
+        "albania"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-dz",
+      "title": "Algeria · Cities",
+      "focus": "DZ",
+      "rotate": [
+        -3.9,
+        0
+      ],
+      "count": 35,
+      "keywords": [
+        "cities",
+        "algeria"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ao",
+      "title": "Angola · Cities",
+      "focus": "AO",
+      "rotate": [
+        -14.4,
+        0
+      ],
+      "count": 8,
+      "keywords": [
+        "cities",
+        "angola"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ar",
+      "title": "Argentina · Cities",
+      "focus": "AR",
+      "rotate": [
+        62.9,
+        0
+      ],
+      "count": 30,
+      "keywords": [
+        "cities",
+        "argentina"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-am",
+      "title": "Armenia · Cities",
+      "focus": "AM",
+      "rotate": [
+        -44.3,
+        0
+      ],
+      "count": 3,
+      "keywords": [
+        "cities",
+        "armenia"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-au",
+      "title": "Ashmore and Cartier Islands · Cities",
+      "focus": "AU",
+      "rotate": [
+        -145.7,
+        0
+      ],
+      "count": 14,
+      "keywords": [
+        "cities",
+        "ashmore and cartier islands"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-at",
+      "title": "Austria · Cities",
+      "focus": "AT",
+      "rotate": [
+        -14.1,
+        0
+      ],
+      "count": 5,
+      "keywords": [
+        "cities",
+        "austria"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-az",
+      "title": "Azerbaijan · Cities",
+      "focus": "AZ",
+      "rotate": [
+        -48.6,
+        0
+      ],
+      "count": 3,
+      "keywords": [
+        "cities",
+        "azerbaijan"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-bd",
+      "title": "Bangladesh · Cities",
+      "focus": "BD",
+      "rotate": [
+        -90,
+        0
+      ],
+      "count": 16,
+      "keywords": [
+        "cities",
+        "bangladesh"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-by",
+      "title": "Belarus · Cities",
+      "focus": "BY",
+      "rotate": [
+        -27.7,
+        0
+      ],
+      "count": 14,
+      "keywords": [
+        "cities",
+        "belarus"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-be",
+      "title": "Belgium · Cities",
+      "focus": "BE",
+      "rotate": [
+        -4.4,
+        0
+      ],
+      "count": 7,
+      "keywords": [
+        "cities",
+        "belgium"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-bj",
+      "title": "Benin · Cities",
+      "focus": "BJ",
+      "rotate": [
+        -2.5,
+        0
+      ],
+      "count": 5,
+      "keywords": [
+        "cities",
+        "benin"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-bo",
+      "title": "Bolivia · Cities",
+      "focus": "BO",
+      "rotate": [
+        65.8,
+        0
+      ],
+      "count": 9,
+      "keywords": [
+        "cities",
+        "bolivia"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ba",
+      "title": "Bosnia and Herzegovina · Cities",
+      "focus": "BA",
+      "rotate": [
+        -17.8,
+        0
+      ],
+      "count": 6,
+      "keywords": [
+        "cities",
+        "bosnia and herzegovina"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-br",
+      "title": "Brazil · Cities",
+      "focus": "BR",
+      "rotate": [
+        46.3,
+        0
+      ],
+      "count": 143,
+      "keywords": [
+        "cities",
+        "brazil"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-bg",
+      "title": "Bulgaria · Cities",
+      "focus": "BG",
+      "rotate": [
+        -25.7,
+        0
+      ],
+      "count": 7,
+      "keywords": [
+        "cities",
+        "bulgaria"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-kh",
+      "title": "Cambodia · Cities",
+      "focus": "KH",
+      "rotate": [
+        -104,
+        0
+      ],
+      "count": 3,
+      "keywords": [
+        "cities",
+        "cambodia"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-cm",
+      "title": "Cameroon · Cities",
+      "focus": "CM",
+      "rotate": [
+        -11.2,
+        0
+      ],
+      "count": 13,
+      "keywords": [
+        "cities",
+        "cameroon"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ca",
+      "title": "Canada · Cities",
+      "focus": "CA",
+      "rotate": [
+        87.7,
+        0
+      ],
+      "count": 26,
+      "keywords": [
+        "cities",
+        "canada"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-td",
+      "title": "Chad · Cities",
+      "focus": "TD",
+      "rotate": [
+        -17.1,
+        0
+      ],
+      "count": 5,
+      "keywords": [
+        "cities",
+        "chad"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-cl",
+      "title": "Chile · Cities",
+      "focus": "CL",
+      "rotate": [
+        71.4,
+        0
+      ],
+      "count": 24,
+      "keywords": [
+        "cities",
+        "chile"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-co",
+      "title": "Colombia · Cities",
+      "focus": "CO",
+      "rotate": [
+        75,
+        0
+      ],
+      "count": 34,
+      "keywords": [
+        "cities",
+        "colombia"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-cr",
+      "title": "Costa Rica · Cities",
+      "focus": "CR",
+      "rotate": [
+        84.1,
+        0
+      ],
+      "count": 3,
+      "keywords": [
+        "cities",
+        "costa rica"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-hr",
+      "title": "Croatia · Cities",
+      "focus": "HR",
+      "rotate": [
+        -15.6,
+        0
+      ],
+      "count": 3,
+      "keywords": [
+        "cities",
+        "croatia"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-cu",
+      "title": "Cuba · Cities",
+      "focus": "CU",
+      "rotate": [
+        78.5,
+        0
+      ],
+      "count": 15,
+      "keywords": [
+        "cities",
+        "cuba"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-cz",
+      "title": "Czech Republic · Cities",
+      "focus": "CZ",
+      "rotate": [
+        -16.1,
+        0
+      ],
+      "count": 8,
+      "keywords": [
+        "cities",
+        "czech republic"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-cd",
+      "title": "Democratic Republic of the Congo · Cities",
+      "focus": "CD",
+      "rotate": [
+        -23.2,
+        0
+      ],
+      "count": 32,
+      "keywords": [
+        "cities",
+        "democratic republic of the congo"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-dk",
+      "title": "Denmark · Cities",
+      "focus": "DK",
+      "rotate": [
+        -10.8,
+        0
+      ],
+      "count": 4,
+      "keywords": [
+        "cities",
+        "denmark"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-do",
+      "title": "Dominican Republic · Cities",
+      "focus": "DO",
+      "rotate": [
+        69.9,
+        0
+      ],
+      "count": 9,
+      "keywords": [
+        "cities",
+        "dominican republic"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ec",
+      "title": "Ecuador · Cities",
+      "focus": "EC",
+      "rotate": [
+        79.3,
+        0
+      ],
+      "count": 13,
+      "keywords": [
+        "cities",
+        "ecuador"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-eg",
+      "title": "Egypt · Cities",
+      "focus": "EG",
+      "rotate": [
+        -31.5,
+        0
+      ],
+      "count": 31,
+      "keywords": [
+        "cities",
+        "egypt"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-sv",
+      "title": "El Salvador · Cities",
+      "focus": "SV",
+      "rotate": [
+        89.2,
+        0
+      ],
+      "count": 5,
+      "keywords": [
+        "cities",
+        "el salvador"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-er",
+      "title": "Eritrea · Cities",
+      "focus": "ER",
+      "rotate": [
+        -39.7,
+        0
+      ],
+      "count": 5,
+      "keywords": [
+        "cities",
+        "eritrea"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-et",
+      "title": "Ethiopia · Cities",
+      "focus": "ET",
+      "rotate": [
+        -39,
+        0
+      ],
+      "count": 12,
+      "keywords": [
+        "cities",
+        "ethiopia"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-fi",
+      "title": "Finland · Cities",
+      "focus": "FI",
+      "rotate": [
+        -24.1,
+        0
+      ],
+      "count": 4,
+      "keywords": [
+        "cities",
+        "finland"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-fr",
+      "title": "France · Cities",
+      "focus": "FR",
+      "rotate": [
+        -2.9,
+        0
+      ],
+      "count": 37,
+      "keywords": [
+        "cities",
+        "france"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ge",
+      "title": "Georgia · Cities",
+      "focus": "GE",
+      "rotate": [
+        -43.6,
+        0
+      ],
+      "count": 4,
+      "keywords": [
+        "cities",
+        "georgia"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-de",
+      "title": "Germany · Cities",
+      "focus": "DE",
+      "rotate": [
+        -9.8,
+        0
+      ],
+      "count": 49,
+      "keywords": [
+        "cities",
+        "germany"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-gh",
+      "title": "Ghana · Cities",
+      "focus": "GH",
+      "rotate": [
+        0.9,
+        0
+      ],
+      "count": 8,
+      "keywords": [
+        "cities",
+        "ghana"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-gr",
+      "title": "Greece · Cities",
+      "focus": "GR",
+      "rotate": [
+        -23.2,
+        0
+      ],
+      "count": 7,
+      "keywords": [
+        "cities",
+        "greece"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-gt",
+      "title": "Guatemala · Cities",
+      "focus": "GT",
+      "rotate": [
+        90.5,
+        0
+      ],
+      "count": 5,
+      "keywords": [
+        "cities",
+        "guatemala"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-gn",
+      "title": "Guinea · Cities",
+      "focus": "GN",
+      "rotate": [
+        11.6,
+        0
+      ],
+      "count": 7,
+      "keywords": [
+        "cities",
+        "guinea"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ht",
+      "title": "Haiti · Cities",
+      "focus": "HT",
+      "rotate": [
+        72.7,
+        0
+      ],
+      "count": 4,
+      "keywords": [
+        "cities",
+        "haiti"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-hn",
+      "title": "Honduras · Cities",
+      "focus": "HN",
+      "rotate": [
+        87.3,
+        0
+      ],
+      "count": 3,
+      "keywords": [
+        "cities",
+        "honduras"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-hu",
+      "title": "Hungary · Cities",
+      "focus": "HU",
+      "rotate": [
+        -19.3,
+        0
+      ],
+      "count": 12,
+      "keywords": [
+        "cities",
+        "hungary"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-in",
+      "title": "India · Cities",
+      "focus": "IN",
+      "rotate": [
+        -79,
+        0
+      ],
+      "count": 199,
+      "keywords": [
+        "cities",
+        "india"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-id",
+      "title": "Indonesia · Cities",
+      "focus": "ID",
+      "rotate": [
+        -111.4,
+        0
+      ],
+      "count": 75,
+      "keywords": [
+        "cities",
+        "indonesia"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ir",
+      "title": "Iran · Cities",
+      "focus": "IR",
+      "rotate": [
+        -52.1,
+        0
+      ],
+      "count": 56,
+      "keywords": [
+        "cities",
+        "iran"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-iq",
+      "title": "Iraq · Cities",
+      "focus": "IQ",
+      "rotate": [
+        -44.8,
+        0
+      ],
+      "count": 23,
+      "keywords": [
+        "cities",
+        "iraq"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-il",
+      "title": "Israel · Cities",
+      "focus": "IL",
+      "rotate": [
+        -35,
+        0
+      ],
+      "count": 5,
+      "keywords": [
+        "cities",
+        "israel"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-it",
+      "title": "Italy · Cities",
+      "focus": "IT",
+      "rotate": [
+        -12.7,
+        0
+      ],
+      "count": 40,
+      "keywords": [
+        "cities",
+        "italy"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ci",
+      "title": "Ivory Coast · Cities",
+      "focus": "CI",
+      "rotate": [
+        5.6,
+        0
+      ],
+      "count": 11,
+      "keywords": [
+        "cities",
+        "ivory coast"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-jm",
+      "title": "Jamaica · Cities",
+      "focus": "JM",
+      "rotate": [
+        77.2,
+        0
+      ],
+      "count": 4,
+      "keywords": [
+        "cities",
+        "jamaica"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-jp",
+      "title": "Japan · Cities",
+      "focus": "JP",
+      "rotate": [
+        -137,
+        0
+      ],
+      "count": 66,
+      "keywords": [
+        "cities",
+        "japan"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-jo",
+      "title": "Jordan · Cities",
+      "focus": "JO",
+      "rotate": [
+        -35.9,
+        0
+      ],
+      "count": 4,
+      "keywords": [
+        "cities",
+        "jordan"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-kz",
+      "title": "Kazakhstan · Cities",
+      "focus": "KZ",
+      "rotate": [
+        -68,
+        0
+      ],
+      "count": 20,
+      "keywords": [
+        "cities",
+        "kazakhstan"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ke",
+      "title": "Kenya · Cities",
+      "focus": "KE",
+      "rotate": [
+        -36.4,
+        0
+      ],
+      "count": 7,
+      "keywords": [
+        "cities",
+        "kenya"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-xk",
+      "title": "Kosovo · Cities",
+      "focus": "XK",
+      "rotate": [
+        -20.7,
+        0
+      ],
+      "count": 3,
+      "keywords": [
+        "cities",
+        "kosovo"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-kw",
+      "title": "Kuwait · Cities",
+      "focus": "KW",
+      "rotate": [
+        -47.9,
+        0
+      ],
+      "count": 3,
+      "keywords": [
+        "cities",
+        "kuwait"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-kg",
+      "title": "Kyrgyzstan · Cities",
+      "focus": "KG",
+      "rotate": [
+        -73.9,
+        0
+      ],
+      "count": 4,
+      "keywords": [
+        "cities",
+        "kyrgyzstan"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-la",
+      "title": "Laos · Cities",
+      "focus": "LA",
+      "rotate": [
+        -103.5,
+        0
+      ],
+      "count": 3,
+      "keywords": [
+        "cities",
+        "laos"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-lb",
+      "title": "Lebanon · Cities",
+      "focus": "LB",
+      "rotate": [
+        -35.6,
+        0
+      ],
+      "count": 3,
+      "keywords": [
+        "cities",
+        "lebanon"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ly",
+      "title": "Libya · Cities",
+      "focus": "LY",
+      "rotate": [
+        -16.9,
+        0
+      ],
+      "count": 13,
+      "keywords": [
+        "cities",
+        "libya"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-lt",
+      "title": "Lithuania · Cities",
+      "focus": "LT",
+      "rotate": [
+        -23.6,
+        0
+      ],
+      "count": 5,
+      "keywords": [
+        "cities",
+        "lithuania"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-mg",
+      "title": "Madagascar · Cities",
+      "focus": "MG",
+      "rotate": [
+        -46.9,
+        0
+      ],
+      "count": 6,
+      "keywords": [
+        "cities",
+        "madagascar"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-mw",
+      "title": "Malawi · Cities",
+      "focus": "MW",
+      "rotate": [
+        -34.3,
+        0
+      ],
+      "count": 3,
+      "keywords": [
+        "cities",
+        "malawi"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-my",
+      "title": "Malaysia · Cities",
+      "focus": "MY",
+      "rotate": [
+        -105.7,
+        0
+      ],
+      "count": 27,
+      "keywords": [
+        "cities",
+        "malaysia"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ml",
+      "title": "Mali · Cities",
+      "focus": "ML",
+      "rotate": [
+        5,
+        0
+      ],
+      "count": 6,
+      "keywords": [
+        "cities",
+        "mali"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-mr",
+      "title": "Mauritania · Cities",
+      "focus": "MR",
+      "rotate": [
+        13.2,
+        0
+      ],
+      "count": 3,
+      "keywords": [
+        "cities",
+        "mauritania"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-mx",
+      "title": "Mexico · Cities",
+      "focus": "MX",
+      "rotate": [
+        100.8,
+        0
+      ],
+      "count": 83,
+      "keywords": [
+        "cities",
+        "mexico"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-md",
+      "title": "Moldova · Cities",
+      "focus": "MD",
+      "rotate": [
+        -28.8,
+        0
+      ],
+      "count": 3,
+      "keywords": [
+        "cities",
+        "moldova"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ma",
+      "title": "Morocco · Cities",
+      "focus": "MA",
+      "rotate": [
+        7.1,
+        0
+      ],
+      "count": 18,
+      "keywords": [
+        "cities",
+        "morocco"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-mz",
+      "title": "Mozambique · Cities",
+      "focus": "MZ",
+      "rotate": [
+        -35.7,
+        0
+      ],
+      "count": 13,
+      "keywords": [
+        "cities",
+        "mozambique"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-mm",
+      "title": "Myanmar · Cities",
+      "focus": "MM",
+      "rotate": [
+        -96.1,
+        0
+      ],
+      "count": 21,
+      "keywords": [
+        "cities",
+        "myanmar"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-np",
+      "title": "Nepal · Cities",
+      "focus": "NP",
+      "rotate": [
+        -85.3,
+        0
+      ],
+      "count": 6,
+      "keywords": [
+        "cities",
+        "nepal"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-nl",
+      "title": "Netherlands · Cities",
+      "focus": "NL",
+      "rotate": [
+        -5.4,
+        0
+      ],
+      "count": 12,
+      "keywords": [
+        "cities",
+        "netherlands"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-nz",
+      "title": "New Zealand · Cities",
+      "focus": "NZ",
+      "rotate": [
+        -174.4,
+        0
+      ],
+      "count": 10,
+      "keywords": [
+        "cities",
+        "new zealand"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ni",
+      "title": "Nicaragua · Cities",
+      "focus": "NI",
+      "rotate": [
+        86.4,
+        0
+      ],
+      "count": 7,
+      "keywords": [
+        "cities",
+        "nicaragua"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ne",
+      "title": "Niger · Cities",
+      "focus": "NE",
+      "rotate": [
+        -6.5,
+        0
+      ],
+      "count": 6,
+      "keywords": [
+        "cities",
+        "niger"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ng",
+      "title": "Nigeria · Cities",
+      "focus": "NG",
+      "rotate": [
+        -7.2,
+        0
+      ],
+      "count": 51,
+      "keywords": [
+        "cities",
+        "nigeria"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-kp",
+      "title": "North Korea · Cities",
+      "focus": "KP",
+      "rotate": [
+        -126.8,
+        0
+      ],
+      "count": 16,
+      "keywords": [
+        "cities",
+        "north korea"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-no",
+      "title": "Norway · Cities",
+      "focus": "NO",
+      "rotate": [
+        -8.7,
+        0
+      ],
+      "count": 5,
+      "keywords": [
+        "cities",
+        "norway"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-om",
+      "title": "Oman · Cities",
+      "focus": "OM",
+      "rotate": [
+        -56.8,
+        0
+      ],
+      "count": 5,
+      "keywords": [
+        "cities",
+        "oman"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-pk",
+      "title": "Pakistan · Cities",
+      "focus": "PK",
+      "rotate": [
+        -71.4,
+        0
+      ],
+      "count": 35,
+      "keywords": [
+        "cities",
+        "pakistan"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ps",
+      "title": "Palestine · Cities",
+      "focus": "PS",
+      "rotate": [
+        -34.9,
+        0
+      ],
+      "count": 3,
+      "keywords": [
+        "cities",
+        "palestine"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-pa",
+      "title": "Panama · Cities",
+      "focus": "PA",
+      "rotate": [
+        80.6,
+        0
+      ],
+      "count": 3,
+      "keywords": [
+        "cities",
+        "panama"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-py",
+      "title": "Paraguay · Cities",
+      "focus": "PY",
+      "rotate": [
+        56.3,
+        0
+      ],
+      "count": 5,
+      "keywords": [
+        "cities",
+        "paraguay"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-cn",
+      "title": "People's Republic of China · Cities",
+      "focus": "CN",
+      "rotate": [
+        -113.5,
+        0
+      ],
+      "count": 318,
+      "keywords": [
+        "cities",
+        "people's republic of china"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-pe",
+      "title": "Peru · Cities",
+      "focus": "PE",
+      "rotate": [
+        75.8,
+        0
+      ],
+      "count": 22,
+      "keywords": [
+        "cities",
+        "peru"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ph",
+      "title": "Philippines · Cities",
+      "focus": "PH",
+      "rotate": [
+        -122.5,
+        0
+      ],
+      "count": 31,
+      "keywords": [
+        "cities",
+        "philippines"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-pl",
+      "title": "Poland · Cities",
+      "focus": "PL",
+      "rotate": [
+        -19,
+        0
+      ],
+      "count": 22,
+      "keywords": [
+        "cities",
+        "poland"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-pt",
+      "title": "Portugal · Cities",
+      "focus": "PT",
+      "rotate": [
+        10.2,
+        0
+      ],
+      "count": 6,
+      "keywords": [
+        "cities",
+        "portugal"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-pr",
+      "title": "Puerto Rico · Cities",
+      "focus": "PR",
+      "rotate": [
+        66.6,
+        0
+      ],
+      "count": 3,
+      "keywords": [
+        "cities",
+        "puerto rico"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-cg",
+      "title": "Republic of the Congo · Cities",
+      "focus": "CG",
+      "rotate": [
+        -13.3,
+        0
+      ],
+      "count": 3,
+      "keywords": [
+        "cities",
+        "republic of the congo"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ro",
+      "title": "Romania · Cities",
+      "focus": "RO",
+      "rotate": [
+        -25.2,
+        0
+      ],
+      "count": 25,
+      "keywords": [
+        "cities",
+        "romania"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ru",
+      "title": "Russia · Cities",
+      "focus": "RU",
+      "rotate": [
+        -56,
+        0
+      ],
+      "count": 160,
+      "keywords": [
+        "cities",
+        "russia"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-sa",
+      "title": "Saudi Arabia · Cities",
+      "focus": "SA",
+      "rotate": [
+        -43.9,
+        0
+      ],
+      "count": 22,
+      "keywords": [
+        "cities",
+        "saudi arabia"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-sn",
+      "title": "Senegal · Cities",
+      "focus": "SN",
+      "rotate": [
+        16.6,
+        0
+      ],
+      "count": 5,
+      "keywords": [
+        "cities",
+        "senegal"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-rs",
+      "title": "Serbia · Cities",
+      "focus": "RS",
+      "rotate": [
+        -20.5,
+        0
+      ],
+      "count": 6,
+      "keywords": [
+        "cities",
+        "serbia"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-sl",
+      "title": "Sierra Leone · Cities",
+      "focus": "SL",
+      "rotate": [
+        12.1,
+        0
+      ],
+      "count": 3,
+      "keywords": [
+        "cities",
+        "sierra leone"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-so",
+      "title": "Somalia · Cities",
+      "focus": "SO",
+      "rotate": [
+        -44,
+        0
+      ],
+      "count": 5,
+      "keywords": [
+        "cities",
+        "somalia"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-somaliland",
+      "title": "Somaliland · Cities",
+      "focus": "SOMALILAND",
+      "rotate": [
+        -45.5,
+        0
+      ],
+      "count": 4,
+      "keywords": [
+        "cities",
+        "somaliland"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-za",
+      "title": "South Africa · Cities",
+      "focus": "ZA",
+      "rotate": [
+        -27.1,
+        0
+      ],
+      "count": 32,
+      "keywords": [
+        "cities",
+        "south africa"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-kr",
+      "title": "South Korea · Cities",
+      "focus": "KR",
+      "rotate": [
+        -127.7,
+        0
+      ],
+      "count": 26,
+      "keywords": [
+        "cities",
+        "south korea"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ss",
+      "title": "South Sudan · Cities",
+      "focus": "SS",
+      "rotate": [
+        -30.5,
+        0
+      ],
+      "count": 4,
+      "keywords": [
+        "cities",
+        "south sudan"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-es",
+      "title": "Spain · Cities",
+      "focus": "ES",
+      "rotate": [
+        4.1,
+        0
+      ],
+      "count": 41,
+      "keywords": [
+        "cities",
+        "spain"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-lk",
+      "title": "Sri Lanka · Cities",
+      "focus": "LK",
+      "rotate": [
+        -80.5,
+        0
+      ],
+      "count": 9,
+      "keywords": [
+        "cities",
+        "sri lanka"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-sd",
+      "title": "Sudan · Cities",
+      "focus": "SD",
+      "rotate": [
+        -31.7,
+        0
+      ],
+      "count": 19,
+      "keywords": [
+        "cities",
+        "sudan"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-se",
+      "title": "Sweden · Cities",
+      "focus": "SE",
+      "rotate": [
+        -15.4,
+        0
+      ],
+      "count": 5,
+      "keywords": [
+        "cities",
+        "sweden"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ch",
+      "title": "Switzerland · Cities",
+      "focus": "CH",
+      "rotate": [
+        -7.7,
+        0
+      ],
+      "count": 7,
+      "keywords": [
+        "cities",
+        "switzerland"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-sy",
+      "title": "Syria · Cities",
+      "focus": "SY",
+      "rotate": [
+        -37.6,
+        0
+      ],
+      "count": 14,
+      "keywords": [
+        "cities",
+        "syria"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-tw",
+      "title": "Taiwan · Cities",
+      "focus": "TW",
+      "rotate": [
+        -121,
+        0
+      ],
+      "count": 22,
+      "keywords": [
+        "cities",
+        "taiwan"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-tj",
+      "title": "Tajikistan · Cities",
+      "focus": "TJ",
+      "rotate": [
+        -69.4,
+        0
+      ],
+      "count": 6,
+      "keywords": [
+        "cities",
+        "tajikistan"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-tz",
+      "title": "Tanzania · Cities",
+      "focus": "TZ",
+      "rotate": [
+        -35.2,
+        0
+      ],
+      "count": 17,
+      "keywords": [
+        "cities",
+        "tanzania"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-th",
+      "title": "Thailand · Cities",
+      "focus": "TH",
+      "rotate": [
+        -100.7,
+        0
+      ],
+      "count": 26,
+      "keywords": [
+        "cities",
+        "thailand"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-tg",
+      "title": "Togo · Cities",
+      "focus": "TG",
+      "rotate": [
+        -1,
+        0
+      ],
+      "count": 3,
+      "keywords": [
+        "cities",
+        "togo"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-tn",
+      "title": "Tunisia · Cities",
+      "focus": "TN",
+      "rotate": [
+        -10.2,
+        0
+      ],
+      "count": 9,
+      "keywords": [
+        "cities",
+        "tunisia"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-tr",
+      "title": "Turkey · Cities",
+      "focus": "TR",
+      "rotate": [
+        -34.3,
+        0
+      ],
+      "count": 50,
+      "keywords": [
+        "cities",
+        "turkey"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-tm",
+      "title": "Turkmenistan · Cities",
+      "focus": "TM",
+      "rotate": [
+        -59.6,
+        0
+      ],
+      "count": 5,
+      "keywords": [
+        "cities",
+        "turkmenistan"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ug",
+      "title": "Uganda · Cities",
+      "focus": "UG",
+      "rotate": [
+        -32.8,
+        0
+      ],
+      "count": 8,
+      "keywords": [
+        "cities",
+        "uganda"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ua",
+      "title": "Ukraine · Cities",
+      "focus": "UA",
+      "rotate": [
+        -31.9,
+        0
+      ],
+      "count": 39,
+      "keywords": [
+        "cities",
+        "ukraine"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ae",
+      "title": "United Arab Emirates · Cities",
+      "focus": "AE",
+      "rotate": [
+        -55.3,
+        0
+      ],
+      "count": 5,
+      "keywords": [
+        "cities",
+        "united arab emirates"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-gb",
+      "title": "United Kingdom · Cities",
+      "focus": "GB",
+      "rotate": [
+        1.7,
+        0
+      ],
+      "count": 39,
+      "keywords": [
+        "cities",
+        "united kingdom"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-us",
+      "title": "United States of America · Cities",
+      "focus": "US",
+      "rotate": [
+        93,
+        0
+      ],
+      "count": 281,
+      "keywords": [
+        "cities",
+        "united states of america"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-uy",
+      "title": "Uruguay · Cities",
+      "focus": "UY",
+      "rotate": [
+        56.2,
+        0
+      ],
+      "count": 4,
+      "keywords": [
+        "cities",
+        "uruguay"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-uz",
+      "title": "Uzbekistan · Cities",
+      "focus": "UZ",
+      "rotate": [
+        -67.2,
+        0
+      ],
+      "count": 22,
+      "keywords": [
+        "cities",
+        "uzbekistan"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ve",
+      "title": "Venezuela · Cities",
+      "focus": "VE",
+      "rotate": [
+        67.4,
+        0
+      ],
+      "count": 31,
+      "keywords": [
+        "cities",
+        "venezuela"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-vn",
+      "title": "Vietnam · Cities",
+      "focus": "VN",
+      "rotate": [
+        -106.8,
+        0
+      ],
+      "count": 44,
+      "keywords": [
+        "cities",
+        "vietnam"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-ye",
+      "title": "Yemen · Cities",
+      "focus": "YE",
+      "rotate": [
+        -44.5,
+        0
+      ],
+      "count": 10,
+      "keywords": [
+        "cities",
+        "yemen"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-zm",
+      "title": "Zambia · Cities",
+      "focus": "ZM",
+      "rotate": [
+        -28.4,
+        0
+      ],
+      "count": 9,
+      "keywords": [
+        "cities",
+        "zambia"
+      ]
+    },
+    {
+      "file": "geometry/cities.json",
+      "adminLevel": "CITY",
+      "projection": "naturalEarth1",
+      "pursuits": [
+        "population:city"
+      ],
+      "id": "cities-zw",
+      "title": "Zimbabwe · Cities",
+      "focus": "ZW",
+      "rotate": [
+        -30.6,
+        0
+      ],
+      "count": 5,
+      "keywords": [
+        "cities",
+        "zimbabwe"
+      ]
+    },
+    {
+      "id": "mountains",
+      "title": "The Whole World",
+      "file": "geometry/mountains-world.json",
+      "adminLevel": "PEAK",
+      "projection": "naturalEarth1",
+      "rotate": [
+        -79.5,
+        0
+      ],
+      "count": 50,
+      "pursuits": [
+        "natural:mountains"
+      ],
+      "keywords": [
+        "mountains",
+        "peaks",
+        "summits",
+        "world"
+      ]
+    },
+    {
+      "id": "mountains-africa",
+      "title": "Africa",
+      "file": "geometry/mountains.json",
+      "adminLevel": "PEAK",
+      "projection": "naturalEarth1",
+      "rotate": [
+        -23.8,
+        0
+      ],
+      "focus": "AFRICA",
+      "count": 25,
+      "pursuits": [
+        "natural:mountains"
+      ],
+      "keywords": [
+        "mountains",
+        "peaks",
+        "summits",
+        "continent"
+      ]
+    },
+    {
+      "id": "mountains-asia",
+      "title": "Asia",
+      "file": "geometry/mountains.json",
+      "adminLevel": "PEAK",
+      "projection": "naturalEarth1",
+      "rotate": [
+        -81.9,
+        0
+      ],
+      "focus": "ASIA",
+      "count": 25,
+      "pursuits": [
+        "natural:mountains"
+      ],
+      "keywords": [
+        "mountains",
+        "peaks",
+        "summits",
+        "continent"
+      ]
+    },
+    {
+      "id": "mountains-europe",
+      "title": "Europe",
+      "file": "geometry/mountains.json",
+      "adminLevel": "PEAK",
+      "projection": "naturalEarth1",
+      "rotate": [
+        -16,
+        0
+      ],
+      "focus": "EUROPE",
+      "count": 25,
+      "pursuits": [
+        "natural:mountains"
+      ],
+      "keywords": [
+        "mountains",
+        "peaks",
+        "summits",
+        "continent"
+      ]
+    },
+    {
+      "id": "mountains-north-america",
+      "title": "North America",
+      "file": "geometry/mountains.json",
+      "adminLevel": "PEAK",
+      "projection": "naturalEarth1",
+      "rotate": [
+        123.9,
+        0
+      ],
+      "focus": "NORTH_AMERICA",
+      "count": 25,
+      "pursuits": [
+        "natural:mountains"
+      ],
+      "keywords": [
+        "mountains",
+        "peaks",
+        "summits",
+        "continent"
+      ]
+    },
+    {
+      "id": "mountains-oceania",
+      "title": "Oceania",
+      "file": "geometry/mountains.json",
+      "adminLevel": "PEAK",
+      "projection": "naturalEarth1",
+      "rotate": [
+        -149.6,
+        0
+      ],
+      "focus": "OCEANIA",
+      "count": 10,
+      "pursuits": [
+        "natural:mountains"
+      ],
+      "keywords": [
+        "mountains",
+        "peaks",
+        "summits",
+        "continent"
+      ]
+    },
+    {
+      "id": "mountains-south-america",
+      "title": "South America",
+      "file": "geometry/mountains.json",
+      "adminLevel": "PEAK",
+      "projection": "naturalEarth1",
+      "rotate": [
+        71.4,
+        0
+      ],
+      "focus": "SOUTH_AMERICA",
+      "count": 25,
+      "pursuits": [
+        "natural:mountains"
+      ],
+      "keywords": [
+        "mountains",
+        "peaks",
+        "summits",
+        "continent"
+      ]
+    },
+    {
+      "id": "water",
+      "title": "The Whole World",
+      "file": "geometry/water-world.json",
+      "adminLevel": "WATER_BODY",
+      "projection": "naturalEarth1",
+      "rotate": [
+        -51.8,
+        0
+      ],
+      "count": 50,
+      "pursuits": [
+        "natural:water"
+      ],
+      "keywords": [
+        "water",
+        "rivers",
+        "lakes",
+        "gulfs",
+        "world"
+      ]
+    },
+    {
+      "id": "water-africa",
+      "title": "Africa",
+      "file": "geometry/water.json",
+      "adminLevel": "WATER_BODY",
+      "projection": "naturalEarth1",
+      "rotate": [
+        -18,
+        0
+      ],
+      "focus": "AFRICA",
+      "count": 25,
+      "pursuits": [
+        "natural:water"
+      ],
+      "keywords": [
+        "water",
+        "rivers",
+        "lakes",
+        "gulfs",
+        "continent"
+      ]
+    },
+    {
+      "id": "water-asia",
+      "title": "Asia",
+      "file": "geometry/water.json",
+      "adminLevel": "WATER_BODY",
+      "projection": "naturalEarth1",
+      "rotate": [
+        -82.9,
+        0
+      ],
+      "focus": "ASIA",
+      "count": 25,
+      "pursuits": [
+        "natural:water"
+      ],
+      "keywords": [
+        "water",
+        "rivers",
+        "lakes",
+        "gulfs",
+        "continent"
+      ]
+    },
+    {
+      "id": "water-europe",
+      "title": "Europe",
+      "file": "geometry/water.json",
+      "adminLevel": "WATER_BODY",
+      "projection": "naturalEarth1",
+      "rotate": [
+        -6.7,
+        0
+      ],
+      "focus": "EUROPE",
+      "count": 25,
+      "pursuits": [
+        "natural:water"
+      ],
+      "keywords": [
+        "water",
+        "rivers",
+        "lakes",
+        "gulfs",
+        "continent"
+      ]
+    },
+    {
+      "id": "water-north-america",
+      "title": "North America",
+      "file": "geometry/water.json",
+      "adminLevel": "WATER_BODY",
+      "projection": "naturalEarth1",
+      "rotate": [
+        93,
+        0
+      ],
+      "focus": "NORTH_AMERICA",
+      "count": 25,
+      "pursuits": [
+        "natural:water"
+      ],
+      "keywords": [
+        "water",
+        "rivers",
+        "lakes",
+        "gulfs",
+        "continent"
+      ]
+    },
+    {
+      "id": "water-oceania",
+      "title": "Oceania",
+      "file": "geometry/water.json",
+      "adminLevel": "WATER_BODY",
+      "projection": "naturalEarth1",
+      "rotate": [
+        -133.9,
+        0
+      ],
+      "focus": "OCEANIA",
+      "count": 25,
+      "pursuits": [
+        "natural:water"
+      ],
+      "keywords": [
+        "water",
+        "rivers",
+        "lakes",
+        "gulfs",
+        "continent"
+      ]
+    },
+    {
+      "id": "water-south-america",
+      "title": "South America",
+      "file": "geometry/water.json",
+      "adminLevel": "WATER_BODY",
+      "projection": "naturalEarth1",
+      "rotate": [
+        65.3,
+        0
+      ],
+      "focus": "SOUTH_AMERICA",
+      "count": 25,
+      "pursuits": [
+        "natural:water"
+      ],
+      "keywords": [
+        "water",
+        "rivers",
+        "lakes",
+        "gulfs",
+        "continent"
+      ]
+    }
+  ]
+}

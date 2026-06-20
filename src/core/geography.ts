@@ -1,0 +1,186 @@
+import type { Feature, FeatureCollection, Geometry } from "geojson";
+import { Country } from "./countries";
+
+/**
+ * Core geography model.
+ *
+ * `AdminLevel` describes *what a quizzed feature is*. Continent and country are
+ * organizational levels that appear in a feature's `hierarchy` but are not, by
+ * themselves, admin levels.
+ */
+export enum AdminLevel {
+  Country = "COUNTRY",
+  SubCountry = "SUB_COUNTRY", // states, provinces, regions
+  City = "CITY", // populated places (Point features), for the Population pursuit
+  Peak = "PEAK", // mountains (Point features), for the Natural Features pursuit
+  WaterBody = "WATER_BODY", // rivers (LineString), lakes/bays (Polygon)
+  // SubState = "SUB_STATE",  // planned (counties, etc.)
+}
+
+/** Continents — used only as hierarchy entries, never as an admin level. */
+export enum Continent {
+  Africa = "AFRICA",
+  Antarctica = "ANTARCTICA",
+  Asia = "ASIA",
+  Europe = "EUROPE",
+  NorthAmerica = "NORTH_AMERICA",
+  Oceania = "OCEANIA",
+  SouthAmerica = "SOUTH_AMERICA",
+}
+
+/** The root that sits above every hierarchy. */
+export const WORLD = "WORLD";
+export type WorldRoot = typeof WORLD;
+
+/**
+ * A single entry in a feature's containment path. Ordered broad -> narrow, e.g.
+ * a country: [WORLD, EUROPE]; a US state: [WORLD, NORTH_AMERICA, US].
+ */
+export type HierarchyId = WorldRoot | Continent | Country;
+
+/** Properties carried on every GeoJSON feature in our datasets. */
+export interface PlaceProperties {
+  /** Stable key: ISO code (countries) or postal/FIPS (sub-country). */
+  id: string;
+  /** Display name. */
+  name: string;
+  adminLevel: AdminLevel;
+  hierarchy: HierarchyId[];
+  /**
+   * A dependency/territory governed by another sovereign (Guernsey, Greenland,
+   * Puerto Rico…). Omitted from the quiz by default; see `PlayOptions`.
+   */
+  territory?: boolean;
+  /**
+   * Resident population. Carried by countries and cities for the Population
+   * pursuit; absent on geometry that has no head-count (most sub-country sets).
+   */
+  population?: number;
+  /**
+   * Accepted alternate/colloquial names beyond `name` — "America" for the US,
+   * "Burma" for Myanmar, "Saigon" for Ho Chi Minh City. Feeds the free-text
+   * matcher (which has no dropdown to lean on); ignored by round modes.
+   */
+  names?: string[];
+  /**
+   * Drawn-as-scenery, never quizzed: a landmark rendered for orientation but not
+   * a target (the Great Lakes on the Mountains map). Excluded from the round pool
+   * and drawn inert by the renderer.
+   */
+  context?: boolean;
+}
+
+export type PlaceFeature = Feature<Geometry, PlaceProperties>;
+export type PlaceCollection = FeatureCollection<Geometry, PlaceProperties>;
+
+/** Named projections resolved by the projection factory. */
+export type ProjectionName =
+  | "naturalEarth1"
+  | "albersUsa"
+  | "equalEarth"
+  | "mercator";
+
+/** One entry in data/manifest.json. */
+export interface DatasetMeta {
+  id: string;
+  title: string;
+  file: string;
+  adminLevel: AdminLevel;
+  projection: ProjectionName;
+  count: number;
+  /**
+   * Optional projection rotation `[lambda, phi]` (degrees). Used to recenter a
+   * regional map on its subject — e.g. each continent on its own longitude.
+   */
+  rotate?: [number, number];
+  /**
+   * Optional containment focus. When set, only features whose `hierarchy`
+   * includes it are *active* (quizzed and framed); the rest of the dataset is
+   * drawn as disabled context. Continent regions point at the whole world and
+   * focus on one continent; a country focus (an ISO2 code) scopes a cities
+   * dataset down to a single nation.
+   */
+  focus?: Continent | Country;
+  /**
+   * Which pursuit/variant keys this dataset can be played under — `"borders"`,
+   * `"population:country"`, `"population:city"`. Drives the region list per
+   * pursuit. Absent ⇒ treated as `["borders"]` (every legacy geometry set).
+   */
+  pursuits?: string[];
+  /** Extra search terms (beyond the title) that surface this dataset. */
+  keywords?: string[];
+}
+
+export interface Manifest {
+  datasets: DatasetMeta[];
+}
+
+/** A fully-loaded dataset: its manifest entry plus parsed geometry. */
+export interface Dataset {
+  meta: DatasetMeta;
+  collection: PlaceCollection;
+}
+
+/** Player-chosen options that shape which features are in play. */
+export interface PlayOptions {
+  /** Include dependencies/territories (Guernsey, Greenland, …). Default false. */
+  includeTerritories: boolean;
+}
+
+export const DEFAULT_PLAY_OPTIONS: PlayOptions = { includeTerritories: false };
+
+/** The pursuit/variant key a dataset must list to appear under that pursuit. */
+export const BORDERS_KEY = "borders";
+export const POP_COUNTRY_KEY = "population:country";
+export const POP_CITY_KEY = "population:city";
+export const NATURAL_MOUNTAINS_KEY = "natural:mountains";
+export const NATURAL_WATER_KEY = "natural:water";
+
+/**
+ * Whether a dataset is a Natural Features set (peaks or water bodies). These play
+ * over a national-borders backdrop drawn beneath them, so the screen loads that
+ * backdrop and the renderer draws the features (points/lines/polygons) on top.
+ */
+export function isNaturalDataset(meta: DatasetMeta): boolean {
+  return meta.adminLevel === AdminLevel.Peak || meta.adminLevel === AdminLevel.WaterBody;
+}
+
+/**
+ * Whether a dataset may be played under a given pursuit/variant key. Legacy
+ * geometry sets carry no `pursuits` field and are borders-only by default.
+ */
+export function datasetSupports(meta: DatasetMeta, key: string): boolean {
+  return (meta.pursuits ?? [BORDERS_KEY]).includes(key);
+}
+
+/**
+ * Whether a feature is *active* (in the focus) for a dataset. Datasets with no
+ * `focus` treat every feature as active; a focused (continent) dataset activates
+ * only the features that contain the focus in their hierarchy.
+ */
+export function isActiveFeature(meta: DatasetMeta, feature: PlaceFeature): boolean {
+  return !meta.focus || feature.properties.hierarchy.includes(meta.focus);
+}
+
+/**
+ * Whether a feature is actually *quizzed*: active for the dataset and not a
+ * territory the player chose to omit. Non-quizzed features still get drawn —
+ * just as muted, inert context.
+ */
+export function isQuizzable(
+  meta: DatasetMeta,
+  feature: PlaceFeature,
+  opts: PlayOptions
+): boolean {
+  if (feature.properties.context) return false; // scenery, never a target
+  if (!isActiveFeature(meta, feature)) return false;
+  if (!opts.includeTerritories && feature.properties.territory) return false;
+  return true;
+}
+
+/** The features the quiz draws its rounds from, honouring the play options. */
+export function activeFeatures(dataset: Dataset, opts: PlayOptions): PlaceFeature[] {
+  return (dataset.collection.features as PlaceFeature[]).filter((f) =>
+    isQuizzable(dataset.meta, f, opts)
+  );
+}

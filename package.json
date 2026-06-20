@@ -1,0 +1,31 @@
+{
+  "name": "terracognita",
+  "version": "0.1.0",
+  "description": "TerraCognita — a modular geography quiz game (borders, and more to come).",
+  "private": true,
+  "license": "MIT",
+  "author": "Rob Litzke",
+  "scripts": {
+    "build": "webpack --mode production",
+    "build:standalone": "npm run build && node scripts/build-standalone.mjs",
+    "start": "webpack serve --mode development",
+    "build:data": "node scripts/build-data.mjs && node scripts/build-natural.mjs && node scripts/build-region-icons.mjs",
+    "build:natural": "node scripts/build-natural.mjs",
+    "build:icons": "node scripts/build-region-icons.mjs",
+    "build:devmap": "webpack --config webpack.devmap.config.js",
+    "test": "tsc -p tsconfig.test.json && node --test dist-test/"
+  },
+  "dependencies": {
+    "d3-geo": "^3.1.1"
+  },
+  "devDependencies": {
+    "@types/d3-geo": "^3.1.0",
+    "@types/geojson": "^7946.0.14",
+    "mapshaper": "^0.6.102",
+    "ts-loader": "^9.5.1",
+    "typescript": "^5.8.3",
+    "webpack": "^5.95.0",
+    "webpack-cli": "^5.1.4",
+    "webpack-dev-server": "^5.2.0"
+  }
+}

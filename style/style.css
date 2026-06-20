@@ -1,0 +1,2342 @@
+/* ==========================================================================
+   Terra Cognita — antique cartographer theme
+   Plain CSS, design tokens up top. No framework, no web fonts (offline-ready).
+   ========================================================================== */
+
+:root {
+  /* Parchment & ink */
+  --parchment: #e9dcbf;
+  --parchment-dark: #ddcba3;
+  --panel: #efe4ca;
+  --ink: #3a2c1c;
+  --ink-soft: #6b5840;
+  --ink-faint: #9b8568;
+
+  /* Map */
+  --land: #d9c79b;
+  --land-line: #6f5d34; /* darker ink for region borders */
+  --land-context: #cabd97; /* out-of-scope land: muted, border-less */
+  --sea: #aac6c6;
+  --grid-ink: rgba(107, 88, 64, 0.5); /* faint graticule lines + their labels */
+
+  /* Accents */
+  --gold: #c79a3b;
+  --gold-dark: #a87f2b;
+  --frame-line: #b89a5e; /* the menu's gold-brown framing lines */
+  --brown: #7a3f29;
+  --brown-dark: #5e2f1e;
+  --green: #4a5d3a;
+  --red: #8c3322;
+  --red-soft: #a84634;
+
+  /* States for map regions */
+  --hover: #c79a3b;
+  --correct: #4e7a2f; /* the bright flare a find flashes with */
+  --wrong: #9e3b2a;
+
+  /* Name the Land target: a rich ruby-amber, keyed to the gold of the name
+     box, that's bolder than the map's muted gold yet never reads as the
+     brick-red of a wrong guess. The pointer arrow is a single faded brown-red,
+     a calm contrast to the lit land. */
+  --target: #cf7a1e;
+  --target-edge: #6f3410;
+  --target-glow: rgba(207, 122, 30, 0.85);
+  --target-arrow: #a35c46;
+
+  /* Retired tints: a find fades from green toward pale green with each extra
+     try, then to pale red once the answer had to be revealed. */
+  --retire-3: #6f9442; /* solved first try */
+  --retire-2: #93a86c; /* solved second try */
+  --retire-1: #b8b58c; /* solved third try */
+  --retire-0: #c2917f; /* revealed (missed) — pale red */
+
+  /* Natural Features: peaks, rivers, lakes/gulfs, drawn over a borders backdrop.
+     The backdrop land is a touch muted from --land so the features read on top;
+     water is a faded sea; a peak cairn is stone-brown. */
+  --backdrop-land: #d2c094;
+  --water: #86acba;
+  --water-edge: #4f7b8a;
+  --river: #3f6f80;
+  --peak: #8a6f47;
+  --peak-edge: #54421f;
+
+  --radius: 8px;
+  --shadow: 0 10px 30px rgba(58, 44, 28, 0.25);
+
+  /* In-game HUD chrome: a raised brown panel echoing the Set Forth button,
+     finished with the prompt banner's tasteful pale keyline rim. Shared so the
+     stats, the Depart button, the perils panel, and the banner read as one set. */
+  --hud-fill: linear-gradient(180deg, #7c4029 0%, #5d2e1d 100%);
+  --hud-edge: rgba(199, 154, 59, 0.3);
+  --hud-rim: inset 0 0 0 1px rgba(212, 180, 110, 0.42);
+  --hud-shadow: 0 6px 16px rgba(28, 20, 10, 0.34);
+  --hud-radius: 9px;
+
+  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--serif);
+  color: var(--ink);
+  background:
+    radial-gradient(120% 120% at 50% 0%, var(--panel) 0%, var(--parchment) 55%, var(--parchment-dark) 100%);
+}
+
+#app {
+  height: 100vh;
+  width: 100%;
+}
+
+/* ============================ Map ============================ */
+
+.map {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none; /* let us handle drag-to-pan ourselves */
+  user-select: none; /* dragging to pan must not select flag labels */
+  -webkit-user-select: none;
+}
+.map.map--grabbing,
+.map.map--grabbing .map__region,
+.map.map--grabbing .map__halo,
+.map.map--grabbing .map__halo-hull {
+  cursor: grabbing;
+}
+
+.map__sea {
+  fill: var(--sea);
+}
+
+/* The frame around the map: a border at the ocean's edge. The land viewport is
+   clipped to its interior, so nothing draws past it. */
+.map__frame {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+/* Faint graticule: meridians & parallels that pan and zoom with the land (they
+   ride inside the viewport), each named in tiny type of the same faint colour,
+   pinned just inside the top (meridians) or left (parallels) frame edge. */
+.map__grid {
+  pointer-events: none;
+}
+.map__grid-line {
+  fill: none;
+  stroke: var(--grid-ink);
+  stroke-width: 0.6;
+  vector-effect: non-scaling-stroke; /* hairline at any zoom, like the borders */
+}
+.map__grid-labels {
+  pointer-events: none;
+}
+.map__grid-label {
+  font-family: var(--serif);
+  font-size: 7px;
+  fill: var(--grid-ink);
+}
+.map__grid-label--hidden {
+  display: none;
+}
+
+.map__region {
+  /* --rest-fill lets a variant (e.g. water bodies) change only the *resting*
+     fill; the state rules below set `fill` directly and so still win. */
+  fill: var(--rest-fill, var(--land));
+  stroke: var(--land-line);
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke; /* keep borders crisp at any zoom */
+  cursor: pointer;
+  transition: fill 120ms ease;
+}
+
+.map__region:hover {
+  fill: var(--hover);
+}
+
+/* Grade tint, set on solve (3/2/1 by attempt, 0 when revealed). Read by the
+   settle animation and the retired state below. */
+.map__region[data-grade="3"] { --retire: var(--retire-3); }
+.map__region[data-grade="2"] { --retire: var(--retire-2); }
+.map__region[data-grade="1"] { --retire: var(--retire-1); }
+.map__region[data-grade="0"] { --retire: var(--retire-0); }
+
+/* Already-quizzed regions: hold their grade tint, inert (no longer the answer). */
+.map__region[data-state="done"],
+.map__region[data-state="done"]:hover {
+  fill: var(--retire, var(--retire-1));
+  transition: fill 400ms ease;
+}
+
+/* The rest of the world when a continent is in focus: a single muted landmass,
+   no internal borders, completely non-interactive. */
+.map__region--context {
+  fill: var(--land-context);
+  stroke: none;
+  pointer-events: none;
+  cursor: default;
+}
+
+/* ===== Natural Features (peaks, rivers, lakes/gulfs over a borders backdrop) ===== */
+
+/* The in-focus borders drawn beneath the features: like the land, with its
+   country borders, but inert and a shade muted so the features pop on top. */
+.map__region--backdrop {
+  fill: var(--backdrop-land);
+  stroke: var(--land-line);
+  stroke-width: 0.55;
+  pointer-events: none;
+  cursor: default;
+}
+
+/* Lakes & gulfs: a clickable water-filled polygon. Only the resting fill differs
+   from a land region — the find/miss/retire state tints are inherited whole from
+   the .map__region[data-state] rules above (which set `fill` directly). */
+.map__region--water {
+  --rest-fill: var(--water);
+  stroke: var(--water-edge);
+}
+
+/* Scenery water (e.g. the Great Lakes on a Mountains map): drawn for orientation
+   only — inert, unclickable, never a quiz target. */
+.map__water-still {
+  fill: var(--water);
+  stroke: var(--water-edge);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+/* Rivers: a hairline drawn over a fat transparent hit-stroke, so a thread-thin
+   polyline is still easy to click. The group carries the state; it tints the
+   visible hairline (the hit-stroke stays invisible). */
+.map__river-group {
+  cursor: pointer;
+}
+.map__river-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 18;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke; /* a constant, generous click target */
+}
+.map__river {
+  fill: none;
+  stroke: var(--river);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  transition: stroke 120ms ease;
+}
+.map.map--grabbing .map__river-group,
+.map.map--grabbing .map__peak-marker {
+  cursor: grabbing;
+}
+.map__river-group:hover .map__river {
+  stroke: var(--hover);
+  stroke-width: 2.6;
+}
+.map__river-group[data-grade="3"] { --retire: var(--retire-3); }
+.map__river-group[data-grade="2"] { --retire: var(--retire-2); }
+.map__river-group[data-grade="1"] { --retire: var(--retire-1); }
+.map__river-group[data-grade="0"] { --retire: var(--retire-0); }
+.map__river-group[data-state="correct"] .map__river { stroke: var(--correct); }
+.map__river-group[data-state="wrong"] .map__river { stroke: var(--wrong); }
+.map__river-group[data-state="revealed"] .map__river { stroke: var(--retire-0); }
+.map__river-group[data-state="done"] .map__river { stroke: var(--retire, var(--retire-1)); }
+
+/* Peak cairns (Mountains): a constant-size mountain glyph, clickable and tinted
+   by state like a region. The marker <g> carries the counter-scale transform. */
+.map__peak-marker {
+  cursor: pointer;
+}
+.map__peak {
+  fill: var(--peak);
+  stroke: var(--peak-edge);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  transition: fill 120ms ease;
+}
+.map__peak-marker:hover .map__peak {
+  fill: var(--hover);
+}
+.map__peak[data-grade="3"] { --retire: var(--retire-3); }
+.map__peak[data-grade="2"] { --retire: var(--retire-2); }
+.map__peak[data-grade="1"] { --retire: var(--retire-1); }
+.map__peak[data-grade="0"] { --retire: var(--retire-0); }
+.map__peak[data-state="correct"] {
+  fill: var(--retire, var(--retire-3));
+  animation: tc-settle 900ms ease forwards;
+}
+.map__peak[data-state="wrong"] {
+  fill: var(--wrong);
+}
+.map__peak[data-state="revealed"] {
+  fill: var(--retire-0);
+  animation: tc-settle-reveal 900ms ease forwards;
+}
+.map__peak[data-state="done"] {
+  fill: var(--retire, var(--retire-1));
+}
+
+/* A find flares bright green, then settles into its retired tint. */
+.map__region[data-state="correct"] {
+  fill: var(--retire, var(--retire-3));
+  animation: tc-settle 900ms ease forwards;
+}
+@keyframes tc-settle {
+  from { fill: var(--correct); }
+  to { fill: var(--retire, var(--retire-3)); }
+}
+
+.map__region[data-state="wrong"] {
+  fill: var(--wrong);
+}
+
+/* A revealed answer eases from gold to its pale-red retirement. */
+.map__region[data-state="revealed"] {
+  fill: var(--retire-0);
+  animation: tc-settle-reveal 900ms ease forwards;
+}
+@keyframes tc-settle-reveal {
+  from { fill: var(--gold); }
+  to { fill: var(--retire-0); }
+}
+
+/* Name the Land: the answer is lit in bold jewel-rose with a pulsing glow, so
+   it holds its colour (easy to find) while the halo breathes to draw the eye. */
+.map__region[data-state="target"],
+.map__region[data-state="target"]:hover {
+  fill: var(--target);
+  stroke: var(--target-edge);
+  stroke-width: 2.5;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 0 3px var(--target-glow));
+  animation: tc-target-pulse 1.3s ease-in-out infinite;
+}
+@keyframes tc-target-pulse {
+  0%, 100% { filter: drop-shadow(0 0 2px var(--target-glow)); }
+  50% { filter: drop-shadow(0 0 10px var(--target-glow)); }
+}
+
+/* The curved "look here" pointer, sweeping in from the upper-left to aim at the
+   target. A shade lighter than the lit land, with a soft ink shadow so it reads
+   over both land and sea. Fades in, then holds still — no jitter. */
+.map__arrow {
+  pointer-events: none;
+  animation: tc-arrow-in 320ms ease both;
+}
+.map__arrow-shaft {
+  fill: none;
+  stroke: var(--target-arrow);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 1.2px rgba(58, 44, 28, 0.55));
+}
+.map__arrow-head {
+  fill: var(--target-arrow);
+  stroke: var(--target-arrow);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 1.2px rgba(58, 44, 28, 0.55));
+}
+@keyframes tc-arrow-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Faint enlarged hitbox for tiny regions (Vatican, Rhode Island, …). */
+.map__halo {
+  fill: var(--gold-dark);
+  fill-opacity: 0.2;
+  stroke: var(--gold-dark);
+  stroke-opacity: 0.6;
+  stroke-width: 0.9;
+  cursor: pointer;
+  transition: fill-opacity 120ms ease, stroke-opacity 120ms ease, opacity 200ms ease;
+}
+
+.map__halo:hover {
+  fill-opacity: 0.55;
+  stroke-opacity: 0.85;
+}
+
+/* A small lake/gulf (Lake Constance) gets a *dilation* halo — its own outline
+   drawn with a fat, constant-width blue stroke, so it reads as the water's shape
+   grown outward rather than a generic disc. Faint and transparent; it enlarges
+   the hitbox and marks where the water hides. State tints (correct/wrong/…) are
+   inherited from the .map__halo rules below. */
+.map__halo--water {
+  fill: var(--water-edge);
+  stroke: var(--water-edge);
+  stroke-width: 7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Once the region is big enough to click at the current zoom, its halo fades
+   out and stops taking clicks (toggled by the renderer per zoom level). */
+.map__halo--hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.map__halo[data-grade="3"] { --retire: var(--retire-3); }
+.map__halo[data-grade="2"] { --retire: var(--retire-2); }
+.map__halo[data-grade="1"] { --retire: var(--retire-1); }
+.map__halo[data-grade="0"] { --retire: var(--retire-0); }
+
+.map__halo[data-state="revealed"],
+.map__halo[data-state="done"] {
+  fill: var(--retire, var(--retire-1));
+  fill-opacity: 0.55;
+  stroke: none;
+}
+
+/* A found island flares green like its land, then settles into its retired tint —
+   so the circle reads as solved, not just the polygon beneath it. */
+.map__halo[data-state="correct"] {
+  fill: var(--retire, var(--retire-3));
+  fill-opacity: 0.55;
+  stroke: none;
+  animation: tc-settle 900ms ease forwards;
+}
+
+.map__halo[data-state="target"] {
+  fill: var(--target);
+  fill-opacity: 0.6;
+  stroke: var(--target-edge);
+}
+
+.map__halo[data-state="wrong"] {
+  fill: var(--wrong);
+  fill-opacity: 0.5;
+}
+
+/* Archipelago hit target: each cluster of nearby islands is wrapped in one hull
+   that fits around their would-be halo circles, so a scattered nation reads as a
+   single legible, clickable shape. The hull's outline carries the grouping; its
+   stroke matches the single small-region halo's weight. The group holds the id
+   and state; its hull children do the drawing and the hit-testing. */
+.map__halo-blob {
+  cursor: pointer;
+}
+.map__halo-hull {
+  fill: var(--gold-dark);
+  fill-opacity: 0.2;
+  stroke: var(--gold-dark);
+  stroke-opacity: 0.6;
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke; /* persists on zoom, so keep the rim hairline */
+  cursor: pointer;
+  transition: fill-opacity 120ms ease, stroke-opacity 120ms ease, opacity 200ms ease;
+}
+.map__halo-blob:hover .map__halo-hull {
+  fill-opacity: 0.5;
+  stroke-opacity: 0.85;
+}
+
+.map__halo-blob[data-grade="3"] { --retire: var(--retire-3); }
+.map__halo-blob[data-grade="2"] { --retire: var(--retire-2); }
+.map__halo-blob[data-grade="1"] { --retire: var(--retire-1); }
+.map__halo-blob[data-grade="0"] { --retire: var(--retire-0); }
+
+.map__halo-blob[data-state="revealed"] .map__halo-hull,
+.map__halo-blob[data-state="done"] .map__halo-hull {
+  fill: var(--retire, var(--retire-1));
+  fill-opacity: 0.5;
+  stroke: none;
+}
+.map__halo-blob[data-state="correct"] .map__halo-hull {
+  fill: var(--retire, var(--retire-3));
+  fill-opacity: 0.5;
+  stroke: none;
+  animation: tc-settle 900ms ease forwards;
+}
+.map__halo-blob[data-state="target"] .map__halo-hull {
+  fill: var(--target);
+  fill-opacity: 0.55;
+  stroke: var(--target-edge);
+}
+.map__halo-blob[data-state="wrong"] .map__halo-hull {
+  fill: var(--wrong);
+  fill-opacity: 0.5;
+}
+
+/* Hidden wins (defined last): once the chain is big enough to click at the
+   current zoom, the renderer fades the whole blob out. */
+.map__halo-blob.map__halo--hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ===================== Planted flags ===================== */
+
+.map__flags {
+  pointer-events: none;
+}
+.map__flag {
+  pointer-events: none;
+}
+.map__flag-rise {
+  transform-box: fill-box;
+  transform-origin: 50% 100%; /* rise up from where it's planted */
+  animation: tc-plant 550ms cubic-bezier(0.2, 0.85, 0.3, 1.25) both;
+}
+@keyframes tc-plant {
+  from {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.map__flag-pole {
+  stroke: var(--brown-dark);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.map__flag-cloth {
+  fill: var(--gold);
+  stroke: var(--gold-dark);
+  stroke-width: 0.4;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: 0% 50%; /* hinged at the staff */
+  animation: tc-wave 2.8s ease-in-out infinite;
+}
+@keyframes tc-wave {
+  0%,
+  100% {
+    transform: skewY(0deg) scaleX(1);
+  }
+  50% {
+    transform: skewY(-5deg) scaleX(0.9);
+  }
+}
+.map__flag-label {
+  font-family: var(--serif);
+  font-size: 8px;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--parchment);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ===================== Zoom & pan controls ===================== */
+
+.map__controls {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  z-index: 5;
+}
+.map__pad {
+  display: grid;
+  grid-template-columns: repeat(3, 28px);
+  grid-template-rows: repeat(3, 28px);
+  gap: 3px;
+}
+.map__pad-spacer {
+  display: block;
+}
+.map__zoom {
+  display: flex;
+  gap: 3px;
+}
+.map__ctrl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  line-height: 1;
+  color: #f1e6cd;
+  background: rgba(58, 44, 28, 0.78);
+  border: none;
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: background 120ms ease, transform 80ms ease;
+}
+.map__zoom .map__ctrl {
+  width: 43px; /* two buttons span the pad's width */
+  font-size: 1.2rem;
+}
+.map__ctrl:hover {
+  background: var(--brown-dark);
+}
+.map__ctrl:active {
+  transform: translateY(1px);
+}
+
+/* ========================= Screens & shared ========================= */
+
+.screen {
+  height: 100vh;
+  width: 100%;
+}
+
+.screen--center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.loading {
+  font-size: 1.2rem;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.error {
+  max-width: 30rem;
+  background: var(--panel);
+  border: 1px solid var(--land-line);
+  border-radius: var(--radius);
+  padding: 1.5rem 2rem;
+  box-shadow: var(--shadow);
+}
+.error h1 {
+  margin-top: 0;
+  color: var(--brown);
+}
+.error__hint {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+code {
+  background: rgba(122, 63, 41, 0.12);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+
+.btn {
+  font-family: var(--serif);
+  font-size: 1rem;
+  border: none;
+  cursor: pointer;
+  border-radius: var(--radius);
+}
+.btn--primary {
+  background: var(--brown);
+  color: #f3e7cd;
+  padding: 0.85rem 1.5rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 700;
+  box-shadow: var(--shadow);
+  transition: background 120ms ease, transform 80ms ease;
+}
+.btn--primary:hover {
+  background: var(--brown-dark);
+}
+.btn--primary:active {
+  transform: translateY(1px);
+}
+.btn--link {
+  background: none;
+  color: var(--ink-soft);
+  font-style: italic;
+  padding: 0.5rem;
+}
+.btn--link:hover {
+  color: var(--brown);
+}
+/* A middle-weight action: outlined, no fill — sits between primary and link. */
+.btn--ghost {
+  background: none;
+  color: var(--brown);
+  border: 1.5px solid var(--brown);
+  padding: 0.6rem 1.3rem;
+  letter-spacing: 0.04em;
+  transition: background 120ms ease, color 120ms ease;
+}
+.btn--ghost:hover {
+  background: var(--brown);
+  color: #f3e7cd;
+}
+
+/* ============================ Settings ============================ */
+
+/* Inline SVG icons tint with their text colour (currentColor). Each call site
+   sizes its own `.icon`; this is just the shared scaffolding. */
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  line-height: 0;
+}
+.icon__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.settings {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+/* The framed panel: an outer card with a second inset rule, antique-map style. */
+.config {
+  width: min(76rem, 100%);
+  max-height: 96vh;
+  overflow-y: auto;
+  background:
+    radial-gradient(140% 120% at 50% 0%, #f3ead0 0%, var(--panel) 60%, var(--parchment) 100%);
+  border: 1.5px solid var(--frame-line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 11px;
+}
+.config__frame {
+  border: 1px solid rgba(122, 63, 41, 0.28);
+  border-radius: 10px;
+  padding: 1.6rem 2.1rem 1.9rem;
+}
+
+/* ---- Header ---- */
+.config__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+.config__eyebrow {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  font-size: 0.66rem;
+  color: var(--gold-dark);
+}
+.config__title {
+  margin: 0.12rem 0 0;
+  font-size: 2.9rem;
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  color: var(--ink);
+}
+.config__surprise {
+  text-align: right;
+  padding-top: 0.2rem;
+}
+.config__surprise-eyebrow {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 0.6rem;
+  color: var(--ink-faint);
+}
+.config__surprise-link {
+  font-family: var(--serif);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-style: italic;
+  font-size: 1.02rem;
+  color: var(--brown);
+  padding: 0.1rem 0;
+}
+.config__surprise-link:hover {
+  color: var(--brown-dark);
+}
+.config__ornament {
+  text-align: center;
+  color: var(--gold);
+  letter-spacing: 0.45em;
+  font-size: 0.95rem;
+  margin: 0.4rem 0 1.3rem;
+}
+
+/* ---- Two-column body ---- */
+.config__body {
+  display: grid;
+  grid-template-columns: 0.86fr 1fr;
+  gap: 2.4rem;
+  align-items: start;
+}
+.config__col {
+  min-width: 0;
+}
+
+/* ---- Section headings (label · rule · aside) ---- */
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0 0 0.75rem;
+}
+.config__col--pursuit .section-head {
+  margin-top: 1.5rem;
+}
+.config__col--pursuit .section-head:first-child {
+  margin-top: 0;
+}
+.section-head__label {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.section-head__rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(122, 63, 41, 0.35), rgba(122, 63, 41, 0.04));
+}
+.section-head__aside {
+  font-style: italic;
+  font-size: 0.74rem;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+/* ---- Search ---- */
+.search {
+  position: relative;
+  margin-bottom: 0.9rem;
+}
+.search__icon {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1rem;
+  height: 1rem;
+  color: var(--ink-faint);
+  pointer-events: none;
+}
+.search__input {
+  width: 100%;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.95rem;
+  padding: 0.62rem 1rem 0.62rem 2.45rem;
+  border: 1px solid var(--frame-line);
+  border-radius: 999px;
+  background: var(--parchment);
+  color: var(--ink);
+}
+.search__input::placeholder {
+  color: var(--ink-faint);
+  font-style: italic;
+}
+.search__input:focus {
+  outline: none;
+  border-color: var(--gold-dark);
+}
+
+/* ---- Region list ---- */
+.regions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  /* Cap the now-longer catalogue and let it scroll; the search box above stays
+     put. Right padding keeps the active row's gold edge clear of the scrollbar. */
+  max-height: clamp(280px, 52vh, 560px);
+  overflow-y: auto;
+  padding-right: 0.35rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(122, 63, 41, 0.4) transparent;
+}
+.regions::-webkit-scrollbar {
+  width: 8px;
+}
+.regions::-webkit-scrollbar-thumb {
+  background: rgba(122, 63, 41, 0.32);
+  border-radius: 999px;
+}
+/* Section labels (World · Continents · Countries) pinned while the list scrolls. */
+.regions__group {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0.5rem 0 0.05rem;
+  padding: 0.2rem 0.2rem 0.25rem;
+  background: var(--panel);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 0.66rem;
+  color: var(--ink-soft);
+  border-bottom: 1px solid rgba(122, 63, 41, 0.18);
+}
+.regions__group:first-child {
+  margin-top: 0;
+}
+.regions__empty {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.region {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  text-align: left;
+  font-family: var(--serif);
+  padding: 0.5rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--parchment);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.region:hover {
+  border-color: var(--frame-line);
+}
+.region__icon {
+  width: 30px;
+  height: 30px;
+  padding: 5px;
+  border-radius: 7px;
+  background: rgba(122, 63, 41, 0.09);
+  color: var(--brown);
+}
+.region__name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.region__title {
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.region__desc {
+  font-style: italic;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+}
+.region__count {
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.region__check {
+  width: 20px;
+  height: 20px;
+  color: var(--brown-dark);
+}
+.region--active {
+  background: linear-gradient(180deg, #dcb456 0%, #c89b39 100%);
+  border-color: var(--gold-dark);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.region--active .region__icon {
+  background: rgba(58, 44, 28, 0.16);
+  color: var(--brown-dark);
+}
+.region--active .region__desc {
+  color: var(--ink-soft);
+}
+.region--active .region__count {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* ---- Pursuit pills ---- */
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--serif);
+  font-variant: small-caps;
+  letter-spacing: 0.1em;
+  font-size: 0.96rem;
+  font-weight: 700;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid var(--frame-line);
+  background: var(--parchment);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+/* Hovering or tabbing in lifts the pill off the parchment with a soft shadow. */
+.pill:not(.pill--disabled):hover,
+.pill:not(.pill--disabled):focus-visible {
+  transform: translateY(-1.5px);
+  box-shadow: 0 4px 10px rgba(58, 44, 28, 0.18);
+}
+/* Committing presses it back down like a wax stamp. */
+.pill:not(.pill--disabled):active {
+  transform: translateY(0) scale(0.96);
+  box-shadow: 0 2px 5px rgba(58, 44, 28, 0.2);
+}
+.pill__icon {
+  width: 1rem;
+  height: 1rem;
+}
+.pill--active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #f3e7cd;
+}
+.pill--disabled {
+  border-style: dashed;
+  background: transparent;
+  color: var(--ink-faint);
+  font-variant: normal;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  cursor: not-allowed;
+}
+
+/* ---- Variations ---- */
+.variations {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+.variation {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  text-align: left;
+  font-family: var(--serif);
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--frame-line);
+  border-radius: 12px;
+  background: var(--parchment);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+/* Same lift-and-press as the pursuit pills: rise on hover/focus, settle on click. */
+.variation:hover,
+.variation:focus-visible {
+  transform: translateY(-1.5px);
+  box-shadow: 0 4px 10px rgba(58, 44, 28, 0.18);
+}
+.variation:active {
+  transform: translateY(0) scale(0.99);
+  box-shadow: 0 2px 5px rgba(58, 44, 28, 0.2);
+}
+.variation__radio {
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  color: var(--ink-soft);
+}
+.variation__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.variation__title {
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  font-size: 1.08rem;
+}
+.variation__blurb {
+  font-style: italic;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+}
+.variation--active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #f3e7cd;
+}
+.variation--active .variation__radio {
+  color: #f3e7cd;
+}
+.variation--active .variation__radio .icon__svg path {
+  stroke: var(--green);
+}
+.variation--active .variation__blurb {
+  color: rgba(243, 231, 205, 0.85);
+}
+
+/* ---- Duration (the timed pursuit's glass) ---- */
+.durations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.duration {
+  font-family: var(--serif);
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  font-size: 0.92rem;
+  font-weight: 700;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--frame-line);
+  background: var(--parchment);
+  color: var(--ink);
+  cursor: pointer;
+}
+.duration:hover {
+  border-color: var(--gold-dark);
+}
+.duration--active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #f3e7cd;
+}
+
+/* ---- Trials (perils) ---- */
+.trials {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+.trial {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--frame-line);
+  border-radius: 10px;
+  background: var(--parchment);
+  cursor: pointer;
+}
+.trial__check {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+.trial__icon {
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border-radius: 7px;
+  background: rgba(199, 154, 59, 0.2);
+  color: var(--brown);
+}
+.trial__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+}
+.trial__title {
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--ink);
+}
+.trial__blurb {
+  font-style: italic;
+  font-size: 0.8rem;
+  color: var(--ink-faint);
+}
+.trial__param-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+.trial__param {
+  width: 3rem;
+  font-family: var(--serif);
+  text-align: center;
+  padding: 0.3rem;
+  border: 1px solid var(--frame-line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--ink);
+}
+.trial__param:disabled {
+  opacity: 0.5;
+}
+.trial__param-label {
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+}
+
+/* ---- Set Forth ---- */
+.setforth {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  width: 100%;
+  margin-top: 1.5rem;
+  font-family: var(--serif);
+  font-variant: small-caps;
+  letter-spacing: 0.18em;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #f4e8ce;
+  padding: 1.05rem 1.5rem;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #7c4029 0%, #5d2e1d 100%);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform 80ms ease, filter 120ms ease;
+}
+.setforth:hover {
+  filter: brightness(1.07);
+}
+.setforth:active {
+  transform: translateY(1px);
+}
+.setforth__arrow {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.setforth__badge {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--gold) 0%, var(--gold-dark) 100%);
+  color: #fff7e6;
+  font-size: 1rem;
+  border: 2px solid var(--panel);
+  box-shadow: var(--shadow);
+}
+
+/* ---- Narrow screens: stack the columns ---- */
+@media (max-width: 760px) {
+  .config__body {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .variations {
+    grid-template-columns: 1fr;
+  }
+  .config__header {
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .config__surprise {
+    text-align: left;
+  }
+  .config__title {
+    font-size: 2.4rem;
+  }
+}
+
+/* ============================== Game ============================== */
+
+.game {
+  position: relative;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+}
+.game__map {
+  position: absolute;
+  inset: 0;
+}
+.game__hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.game__hud > * {
+  pointer-events: auto;
+}
+.hud__corner {
+  position: absolute;
+  top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.hud__corner--tl {
+  left: 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+/* The stats row at the top of the left corner; the perils panel stacks below. */
+.hud__cluster {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.hud__corner--tr {
+  right: 16px;
+}
+/* In the borders game the three top groups share one centred row, so they sit
+   an even gap from the banner rather than out at the map's corners. The row
+   spans the full width and centres its content; its empty space stays
+   click-through to the map, only the groups themselves take pointer events. */
+.hud__top {
+  position: absolute;
+  top: 16px;
+  left: 0;
+  right: 0;
+  padding: 0 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 24px;
+  pointer-events: none;
+}
+.hud__top > * {
+  pointer-events: auto;
+}
+/* Inside the row the groups flow naturally; neutralise their corner anchoring.
+   The banner keeps `relative` so its finial and keyline rim still anchor to it. */
+.hud__top .hud__corner,
+.hud__top .prompt {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  transform: none;
+}
+.hud__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.05rem;
+  background: var(--hud-fill);
+  color: #f1e6cd;
+  padding: 0.34rem 0.9rem;
+  border: 1px solid var(--hud-edge);
+  border-radius: var(--hud-radius);
+  box-shadow: var(--hud-shadow), var(--hud-rim);
+}
+.hud__label {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.56rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+.hud__value {
+  display: inline-flex;
+  align-items: baseline;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.hud__num,
+.hud__clock {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #f6ecd2;
+  font-variant-numeric: tabular-nums;
+}
+/* Reserve room for two-digit minutes and lock the digit advance, so the clock
+   holds its width as it ticks — no subtle reflow each second. */
+.hud__clock {
+  display: inline-block;
+  min-width: 4.5ch;
+  text-align: center;
+}
+.hud__den {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(241, 230, 205, 0.5);
+}
+
+/* The Depart button wears the same chrome as the stats, in engraved caps. */
+.hud__quit {
+  font-family: var(--serif);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-size: 0.78rem;
+  color: #f1e6cd;
+  background: var(--hud-fill);
+  border: 1px solid var(--hud-edge);
+  border-radius: var(--hud-radius);
+  box-shadow: var(--hud-shadow), var(--hud-rim);
+  padding: 0.5rem 0.95rem;
+  cursor: pointer;
+  transition: filter 120ms ease, transform 80ms ease;
+}
+.hud__quit:hover {
+  filter: brightness(1.08);
+}
+.hud__quit:active {
+  transform: translateY(1px);
+}
+
+/* Time left: a warm amber countdown that flares red in the final seconds. */
+.hud__stat--countdown {
+  border-color: rgba(199, 124, 59, 0.5);
+}
+.hud__stat--countdown .hud__clock {
+  color: #e7b15e;
+}
+.hud__stat--low {
+  background: rgba(140, 51, 34, 0.9);
+  border-color: rgba(214, 120, 84, 0.7);
+}
+.hud__stat--low .hud__clock {
+  color: #f6d79a;
+}
+
+/* Worth: the points the next find earns, pipped out as gold beads. */
+.hud__stat--worth {
+  transition: background 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+.hud__stat--worth .hud__value {
+  align-items: center;
+  gap: 0.5rem;
+}
+/* Glows green from a find until the next region is posed. */
+.hud__stat--worth.is-scored {
+  background: rgba(74, 105, 48, 0.92);
+  border-color: rgba(143, 168, 103, 0.7);
+  box-shadow: 0 0 0 2px rgba(143, 168, 103, 0.45);
+}
+.hud__dots {
+  display: inline-flex;
+  gap: 4px;
+}
+.pip {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold);
+  display: inline-block;
+}
+.pip--lit {
+  background: var(--gold);
+}
+
+/* In-play perils panel: the trials taken on, each with a live status line. */
+.perils {
+  width: 248px;
+  max-width: 70vw;
+  background: var(--hud-fill);
+  border: 1px solid var(--hud-edge);
+  border-radius: var(--hud-radius);
+  box-shadow: var(--hud-shadow), var(--hud-rim);
+  padding: 0.5rem 0.6rem 0.55rem;
+  color: #f1e6cd;
+}
+.perils__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.1rem 0.15rem 0.4rem;
+  border-bottom: 1px solid rgba(199, 154, 59, 0.22);
+}
+.perils__title {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+.perils__count {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.52rem;
+  font-weight: 700;
+  color: #e7d6ad;
+  background: rgba(199, 154, 59, 0.18);
+  border: 1px solid rgba(199, 154, 59, 0.3);
+  border-radius: 999px;
+  padding: 0.12rem 0.5rem;
+  white-space: nowrap;
+}
+.perils__list {
+  list-style: none;
+  margin: 0;
+  padding: 0.15rem 0 0;
+}
+.peril {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.15rem;
+}
+.peril + .peril {
+  border-top: 1px solid rgba(199, 154, 59, 0.1);
+}
+.peril__emblem {
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, #d8c089, #b9995a);
+  color: var(--brown-dark);
+  box-shadow: inset 0 0 0 1px rgba(94, 47, 30, 0.35);
+}
+.peril__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.02rem;
+  min-width: 0;
+}
+.peril__name {
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.15;
+  color: #f3e7cd;
+}
+.peril__status {
+  font-style: italic;
+  font-size: 0.74rem;
+  color: rgba(241, 230, 205, 0.72);
+}
+
+.prompt {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  background: var(--hud-fill);
+  color: #f3e7cd;
+  padding: 0.7rem 2.4rem 0.85rem;
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  min-width: 17rem;
+}
+/* A short finial rising from the banner's crown. */
+.prompt::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 2px;
+  height: 9px;
+  transform: translateX(-50%);
+  background: var(--brown);
+  border-radius: 1px;
+}
+/* The inset gold keyline that double-frames the banner. */
+.prompt::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(212, 180, 110, 0.4);
+  border-radius: 6px;
+  pointer-events: none;
+}
+.prompt__eyebrow {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.62rem;
+  color: rgba(243, 231, 205, 0.82);
+}
+.prompt__orn {
+  color: var(--gold);
+  font-size: 0.5rem;
+  line-height: 1;
+  opacity: 0.9;
+}
+.prompt__name {
+  display: block;
+  font-size: 2rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin: 0.12rem 0;
+}
+.prompt__rule {
+  margin: 0;
+  font-size: 0.7rem;
+  font-style: italic;
+  color: rgba(243, 231, 205, 0.8);
+}
+.name-selector {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0.4rem 0;
+}
+/* Anchors the dropdown to the input (not the button beside it). */
+.name-field {
+  position: relative;
+  flex: 1;
+  min-width: 12rem;
+}
+.name-input {
+  width: 100%;
+  font-family: var(--serif);
+  font-size: 1rem;
+  /* Extra left padding clears the quill tucked into the field. */
+  padding: 0.4rem 0.6rem 0.4rem 2rem;
+  border: 1px solid var(--gold-dark);
+  border-radius: 6px;
+  background-color: #f3e7cd;
+  /* A little quill feather, the mark of a field that writes back. */
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%237a3f29'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M20.24%2012.24a6%206%200%200%200-8.49-8.49L5%2010.5V19h8.5z'%2F%3E%3Cline%20x1%3D'16'%20y1%3D'8'%20x2%3D'2'%20y2%3D'22'%2F%3E%3Cline%20x1%3D'17.5'%20y1%3D'15'%20x2%3D'9'%20y2%3D'15'%2F%3E%3C%2Fsvg%3E");
+  background-repeat: no-repeat;
+  background-position: left 0.6rem center;
+  background-size: 1rem 1rem;
+  color: var(--ink);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.name-input:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+  box-shadow: 0 1px 6px rgba(167, 127, 43, 0.25);
+}
+
+/* The ranked match list, dropped just under the input. Hidden until typing
+   surfaces hits; capped in code at a handful so it never buries the map. */
+.name-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.2rem;
+  list-style: none;
+  background: #f3e7cd;
+  border: 1px solid var(--gold-dark);
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+  z-index: 10;
+  display: none;
+}
+.name-menu.is-open {
+  display: block;
+}
+.name-option {
+  padding: 0.32rem 0.5rem;
+  border-radius: 4px;
+  color: var(--ink);
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.name-option.is-active {
+  background: var(--gold);
+  color: #3a2c1c;
+}
+/* The slice of the name that matched what was typed. */
+.name-option__hit {
+  font-weight: 700;
+  color: var(--brown);
+}
+.name-option.is-active .name-option__hit {
+  color: #3a2c1c;
+}
+.name-submit {
+  font-family: var(--serif);
+  background: var(--gold);
+  color: #3a2c1c;
+  border: none;
+  border-radius: 6px;
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+.name-submit:hover {
+  background: var(--gold-dark);
+}
+
+.toast {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: rgba(58, 44, 28, 0.92);
+  color: #f3e7cd;
+  padding: 0.7rem 1.4rem;
+  border-radius: var(--radius);
+  font-style: italic;
+  opacity: 0;
+  transition: opacity 160ms ease, transform 160ms ease;
+  pointer-events: none;
+}
+.toast--show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.toast[data-kind="correct"] {
+  background: rgba(74, 93, 58, 0.95);
+}
+.toast[data-kind="wrong"] {
+  background: rgba(140, 51, 34, 0.95);
+}
+.toast[data-kind="reveal"] {
+  background: rgba(167, 127, 43, 0.95);
+}
+
+/* ============================ Results ============================ */
+
+.results {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+.results__card {
+  width: min(34rem, 100%);
+  background: var(--panel);
+  border: 1px solid var(--land-line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  padding: 2.5rem;
+  text-align: center;
+}
+.results__eyebrow {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.72rem;
+  color: var(--gold-dark);
+}
+.results__title {
+  margin: 0.2rem 0 0;
+  font-size: 2.2rem;
+  color: var(--ink);
+}
+.results__subtitle {
+  margin: 0.2rem 0 1.5rem;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+.results__stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.8rem;
+}
+.results__stat {
+  background: var(--parchment);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+/* The record bar spans the full row beneath the 2×2 of run stats. */
+.results__stat--wide {
+  grid-column: 1 / -1;
+}
+.results__stat-value {
+  display: block;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--brown);
+}
+.results__stat-label {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.65rem;
+  color: var(--ink-soft);
+}
+.results__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+/* Trials recap: the perils taken on, echoing the config screen's pills. */
+.trials-recap {
+  margin: 0 0 1.6rem;
+}
+.trials-recap__title {
+  margin: 0 0 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.7rem;
+  color: var(--gold-dark);
+}
+.trials-recap__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.trial-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--serif);
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--frame-line);
+  background: var(--parchment);
+  color: var(--ink);
+}
+.trial-pill__icon {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+.trial-pill__check {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+.trial-pill--won {
+  background: var(--green);
+  border-color: var(--green);
+  color: #f3e7cd;
+}
+.trial-pill--lost {
+  background: transparent;
+  border-style: dashed;
+  color: var(--ink-faint);
+}
+.trial-pill--lost .trial-pill__icon {
+  opacity: 0.7;
+}
+
+.medals {
+  margin: 0 0 1.6rem;
+}
+.medals__title {
+  margin: 0 0 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.7rem;
+  color: var(--gold-dark);
+}
+.medals__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.medal {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 0.7rem;
+  row-gap: 0.1rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(199, 154, 59, 0.18), rgba(199, 154, 59, 0.06));
+  text-align: left;
+}
+.medal__icon {
+  grid-row: 1 / span 2;
+  font-size: 1.5rem;
+  color: var(--gold-dark);
+}
+.medal__name {
+  font-weight: 700;
+  color: var(--brown);
+}
+.medal__flavor {
+  font-size: 0.76rem;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+/* ==========================================================================
+   Population pursuit — the timed "conquest" screen
+   ========================================================================== */
+
+:root {
+  --claimed: #6d7c48; /* a held realm: muted olive, keyed to the map's land */
+}
+
+/* A claimed country flares like a find, then settles into a held olive. */
+.map__region[data-state="claimed"],
+.map__region[data-state="claimed"]:hover {
+  fill: var(--claimed);
+  animation: tc-claim 700ms ease forwards;
+}
+@keyframes tc-claim {
+  from { fill: var(--correct); }
+  to { fill: var(--claimed); }
+}
+
+/* On review, the realms that got away are tinted pale red, so the misses read
+   at a glance against the held olive. */
+.map__region[data-state="missed"],
+.map__region[data-state="missed"]:hover {
+  fill: var(--retire-0);
+}
+
+/* A claimed island's circle (and its archipelago hull) mirrors the land beneath:
+   it flares green and settles to held olive, then tints pale red if it got away —
+   so a small island reads as claimed even when only its halo is visible. */
+.map__halo[data-state="claimed"],
+.map__halo-blob[data-state="claimed"] .map__halo-hull {
+  fill: var(--claimed);
+  fill-opacity: 0.55;
+  stroke: none;
+  animation: tc-claim 700ms ease forwards;
+}
+.map__halo[data-state="missed"],
+.map__halo-blob[data-state="missed"] .map__halo-hull {
+  fill: var(--retire-0);
+  fill-opacity: 0.55;
+  stroke: none;
+}
+
+/* Map review: bare country name labels (no pin), counter-scaled to a constant
+   size. A parchment halo keeps them legible over both land and sea. */
+.map__labels {
+  pointer-events: none;
+}
+.map__region-label-text {
+  font-family: var(--serif);
+  font-size: 8px;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--parchment);
+  stroke-width: 2.4px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Claimed-city pins (Population · Cities): a gold dot dropped on a bare map. */
+.map__cities {
+  pointer-events: none;
+}
+.map__city-rise {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: tc-plant 450ms cubic-bezier(0.2, 0.85, 0.3, 1.25) both;
+}
+.map__city-dot {
+  fill: var(--gold);
+  stroke: var(--brown-dark);
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+.map__city-label {
+  font-family: var(--serif);
+  font-size: 7px;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--parchment);
+  stroke-width: 2.3px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Depart now rides in the centred top row (see .hud__top), alongside the
+   Share-held panel, the countdown, and End the run. */
+
+/* Shared panel chrome: the raised brown card the HUD pieces sit on — the same
+   gradient, gold edge, and pale keyline rim as the borders HUD. */
+.conquest-panel {
+  background: var(--hud-fill);
+  color: #f1e6cd;
+  border: 1px solid var(--hud-edge);
+  border-radius: var(--hud-radius);
+  padding: 0.7rem 0.95rem;
+  box-shadow: var(--hud-shadow), var(--hud-rim);
+}
+.conquest-panel__eyebrow {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.56rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+/* --- Share held (the centrepiece of the top row) --- */
+.conquest-held {
+  width: min(24rem, 38vw);
+}
+.conquest-held__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.conquest-held__realms {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.6rem;
+  color: rgba(241, 230, 205, 0.62);
+}
+.conquest-held__figure {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0.1rem 0 0.5rem;
+}
+.conquest-held__pct {
+  font-family: var(--serif);
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #f6ecd2;
+}
+.conquest-held__souls {
+  font-style: italic;
+  font-size: 0.72rem;
+  color: rgba(241, 230, 205, 0.75);
+}
+
+/* The bar: a parchment track, an olive fill, a gold tick for the prior best. */
+.conquest-bar__track {
+  position: relative;
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: rgba(20, 14, 6, 0.5);
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.conquest-bar__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--claimed), #8a995f);
+  transition: width 360ms ease;
+}
+.conquest-bar__mark {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--gold);
+  box-shadow: 0 0 3px rgba(199, 154, 59, 0.8);
+  display: none;
+}
+.conquest-bar__scale {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 0.25rem;
+  font-size: 0.56rem;
+  letter-spacing: 0.06em;
+  color: rgba(241, 230, 205, 0.5);
+}
+.conquest-bar__caption {
+  font-style: italic;
+}
+
+/* --- The glass (the countdown, in the top-centre row) --- */
+/* The countdown wears the borders HUD's stat-chip chrome (via .hud__stat); the
+   "End the run" button (.hud__quit) sits beside it as a sibling in the row. */
+.conquest-glass {
+  transition: background 200ms ease, border-color 200ms ease;
+}
+/* A touch larger than the borders stat clock, but the same family. */
+.conquest-glass__clock {
+  font-size: 1.25rem;
+}
+.conquest-glass.is-low {
+  background: rgba(140, 51, 34, 0.9);
+  border-color: rgba(214, 120, 84, 0.7);
+  animation: tc-glass-pulse 1s ease-in-out infinite;
+}
+.conquest-glass.is-low .conquest-glass__clock {
+  color: #f6d79a;
+}
+@keyframes tc-glass-pulse {
+  0%, 100% { box-shadow: 0 8px 22px rgba(28, 20, 10, 0.35); }
+  50% { box-shadow: 0 0 14px rgba(214, 120, 84, 0.6); }
+}
+
+/* --- The roll of recent claims (top-right corner) --- */
+.conquest-roll {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 14rem;
+}
+.conquest-roll__list {
+  list-style: none;
+  margin: 0.45rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+.conquest-roll__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.82rem;
+  animation: tc-roll-in 280ms ease both;
+}
+.conquest-roll__name {
+  color: #f1e6cd;
+}
+.conquest-roll__cc {
+  margin-left: 0.35rem;
+  font-size: 0.72em;
+  letter-spacing: 0.06em;
+  color: rgba(214, 162, 90, 0.85);
+}
+.conquest-roll__pop {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #a9c06a;
+}
+.conquest-roll__flavor {
+  margin: 0.5rem 0 0;
+  font-style: italic;
+  font-size: 0.66rem;
+  line-height: 1.3;
+  color: rgba(214, 162, 90, 0.78);
+}
+@keyframes tc-roll-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- The claim box (bottom-center) --- */
+.conquest-claim {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  width: min(34rem, 82vw);
+  text-align: center;
+}
+.conquest-claim__field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #f3e7cd;
+  border: 1px solid var(--gold-dark);
+  border-radius: 12px;
+  padding: 0.45rem 0.5rem 0.45rem 0.9rem;
+  box-shadow: var(--shadow);
+}
+.conquest-claim__icon {
+  color: var(--gold-dark);
+  flex: none;
+}
+.conquest-claim__input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  color: var(--ink);
+  padding: 0.2rem 0.2rem;
+}
+.conquest-claim__input:focus {
+  outline: none;
+}
+.conquest-claim__input.is-miss {
+  animation: tc-shake 360ms ease;
+}
+@keyframes tc-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+.conquest-claim__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex: none;
+  font-family: var(--serif);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  background: rgba(199, 154, 59, 0.18);
+  border: 1px solid rgba(168, 127, 43, 0.4);
+  border-radius: 9px;
+  padding: 0.45rem 0.8rem;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+.conquest-claim__btn[disabled] {
+  cursor: default;
+  opacity: 0.65;
+}
+.conquest-claim__btn.is-ready {
+  color: #2a2113;
+  background: var(--gold);
+  border-color: var(--gold-dark);
+  opacity: 1;
+}
+.conquest-claim__btn.is-held {
+  color: var(--red-soft);
+}
+.conquest-claim__arrow {
+  display: inline-flex;
+}
+.conquest-claim__hint {
+  margin: 0.5rem 0 0;
+  font-style: italic;
+  font-size: 0.66rem;
+  color: rgba(214, 162, 90, 0.7);
+}
+
+/* --- The closing card --- */
+.conquest-end {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(28, 20, 10, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms ease;
+}
+.conquest-end.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.conquest-end {
+  overflow-y: auto;
+}
+.conquest-end__card {
+  width: min(46rem, 100%);
+  animation: tc-roll-in 320ms ease both;
+}
+.conquest-end__card .results__stats {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+/* --- Map review: the floating "back to results" bar --- */
+.conquest-review {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: none;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.5rem 0.6rem 0.5rem 1.1rem;
+  background: rgba(52, 39, 24, 0.92);
+  color: #f1e6cd;
+  border: 1px solid rgba(199, 154, 59, 0.28);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 22px rgba(28, 20, 10, 0.4);
+}
+.conquest-review.is-open {
+  display: flex;
+}
+.conquest-review__note {
+  font-style: italic;
+  font-size: 0.85rem;
+  color: rgba(241, 230, 205, 0.85);
+}
+.conquest-review__back {
+  padding: 0.5rem 1.1rem;
+  font-size: 0.9rem;
+}
+
+/* The post-run breakdown: claimed (largest / smallest) and the ones that got away. */
+.conquest-recap {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.8rem;
+  text-align: left;
+}
+.conquest-recap__head {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.6rem;
+  color: var(--gold-dark);
+  margin-bottom: 0.4rem;
+}
+.conquest-recap__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 16rem;
+  overflow-y: auto;
+}
+.conquest-recap__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.78rem;
+  padding: 0.12rem 0;
+}
+.conquest-recap__name {
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.conquest-recap__cc {
+  margin-left: 0.3rem;
+  font-size: 0.78em;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+.conquest-recap__pop {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--brown);
+}

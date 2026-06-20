@@ -1,0 +1,313 @@
+import { activeFeatures, Dataset } from "../core/geography";
+import { MapRenderer } from "../core/map_renderer";
+import { Challenge, GameRules, PerilView } from "../game/challenge";
+import {
+  FeedbackKind,
+  GameEngine,
+  GameState,
+  SessionSummary,
+} from "../game/game_engine";
+import { GameMode } from "../game/game_mode";
+import { pointsForAttempt } from "../game/scoring";
+import { formatClock } from "../game/timer";
+import { clear, el } from "./components/dom";
+import { icon, trialIconName } from "./components/icons";
+import { NamePicker } from "./components/name_picker";
+
+/** One row of the in-play perils panel: an emblem, a name, a live status line. */
+interface PerilEntry {
+  iconName: string;
+  title: string;
+  status: (view: PerilView) => string;
+}
+
+export interface GameScreenOptions {
+  showTimer: boolean;
+  includeTerritories: boolean;
+  rules: GameRules;
+}
+
+/** The in-game screen: a full-bleed map under a HUD, driven by the engine. */
+export class GameScreen {
+  private engine: GameEngine | null = null;
+  private toastHandle: number | null = null;
+
+  private progressEl!: HTMLElement;
+  private scoreEl!: HTMLElement;
+  private clockEl!: HTMLElement;
+  private promptNameEl!: HTMLElement;
+  private attemptsEl!: HTMLElement;
+  private attemptBoxEl!: HTMLElement;
+  private worthNumEl!: HTMLElement;
+  private toastEl!: HTMLElement;
+  private roundClockEl: HTMLElement | null = null;
+  private countdownStatEl: HTMLElement | null = null;
+  private namePicker: NamePicker | null = null;
+
+  /** The perils on display, with the status spans whose text they drive. */
+  private perilEntries: PerilEntry[] = [];
+  private perilStatusEls: HTMLElement[] = [];
+  /** Live readings the perils phrase themselves from, refreshed on state & tick. */
+  private perilView: PerilView = {
+    roundRemainingMs: null,
+    misclicks: 0,
+    misclickBudget: null,
+  };
+
+  constructor(
+    private readonly root: HTMLElement,
+    private readonly dataset: Dataset,
+    private readonly mode: GameMode,
+    private readonly options: GameScreenOptions,
+    private readonly perils: Challenge[],
+    private readonly onFinish: (summary: SessionSummary) => void,
+    private readonly onQuit: () => void,
+    /** Inert borders drawn beneath the features (Natural Features); null otherwise. */
+    private readonly backdrop: Dataset | null = null
+  ) {}
+
+  start(): void {
+    clear(this.root);
+
+    const mapWrap = el("div", { class: "game__map" });
+
+    this.progressEl = el("span", { class: "hud__value", text: "—" });
+    this.scoreEl = el("span", { class: "hud__value", text: "0" });
+    this.clockEl = el("span", { class: "hud__clock", text: "0:00" });
+    this.promptNameEl = el("span", { class: "prompt__name", text: "" });
+    this.attemptsEl = el("span", { class: "hud__dots" });
+    this.worthNumEl = el("span", { class: "hud__num", text: "" });
+    this.toastEl = el("div", { class: "toast" });
+
+    this.perilView.misclickBudget = this.options.rules.misclickBudget;
+    const topLeft = el("div", { class: "hud__corner hud__corner--tl" }, [
+      el("div", { class: "hud__cluster" }, [
+        el("button", {
+          class: "hud__quit",
+          text: "← Depart",
+          on: { click: () => this.quit() },
+        }),
+        el("div", { class: "hud__stat" }, [
+          el("span", { class: "hud__label", text: "Round" }),
+          this.progressEl,
+        ]),
+        el("div", { class: "hud__stat" }, [
+          el("span", { class: "hud__label", text: "Score" }),
+          this.scoreEl,
+        ]),
+      ]),
+      this.buildPerilsPanel(),
+    ]);
+
+    const banner = el("div", { class: "prompt" }, this.buildBannerChildren());
+
+    this.attemptBoxEl = el("div", { class: "hud__stat hud__stat--worth" }, [
+      el("span", { class: "hud__label", text: "Worth" }),
+      el("span", { class: "hud__value" }, [this.worthNumEl, this.attemptsEl]),
+    ]);
+    const topRightChildren = [this.attemptBoxEl];
+    if (this.options.rules.roundTimeLimitMs !== null) {
+      this.roundClockEl = el("span", { class: "hud__clock", text: "—" });
+      this.countdownStatEl = el("div", { class: "hud__stat hud__stat--countdown" }, [
+        el("span", { class: "hud__label", text: "Time left" }),
+        this.roundClockEl,
+      ]);
+      topRightChildren.unshift(this.countdownStatEl);
+    }
+    if (this.options.showTimer) {
+      topRightChildren.unshift(
+        el("div", { class: "hud__stat" }, [
+          el("span", { class: "hud__label", text: "Time" }),
+          this.clockEl,
+        ])
+      );
+    }
+    const topRight = el("div", { class: "hud__corner hud__corner--tr" }, topRightChildren);
+
+    const hud = el("div", { class: "game__hud" }, [
+      // The three top groups ride in one centred row so they sit an even gap
+      // from the banner rather than pinned out at the map's corners.
+      el("div", { class: "hud__top" }, [topLeft, banner, topRight]),
+      this.toastEl,
+    ]);
+
+    this.root.append(el("main", { class: "screen game" }, [mapWrap, hud]));
+
+    const renderer = new MapRenderer(mapWrap);
+    this.engine = new GameEngine(
+      this.dataset,
+      this.mode,
+      renderer,
+      {
+        onState: (s) => this.updateState(s),
+        onFeedback: (m, k) => this.showToast(m, k),
+        onTick: (ms, remaining) => {
+          this.clockEl.textContent = formatClock(ms);
+          this.setRoundClock(remaining);
+          // Keep the glass in the perils panel counting down between state pushes.
+          this.perilView.roundRemainingMs = remaining;
+          this.refreshPerils();
+        },
+        onFinish: (summary) => this.onFinish(summary),
+      },
+      { includeTerritories: this.options.includeTerritories },
+      this.options.rules,
+      this.backdrop
+    );
+    this.engine.start();
+  }
+
+  destroy(): void {
+    if (this.toastHandle !== null) window.clearTimeout(this.toastHandle);
+    this.engine?.destroy();
+  }
+
+  /** The banner reads as a click prompt, or hosts a name picker for Name the Land. */
+  private buildBannerChildren(): HTMLElement[] {
+    if (this.mode.answer === "name") {
+      return [
+        this.eyebrow("What land lies highlighted?"),
+        this.buildNameSelector(),
+        el("p", { class: "prompt__rule", text: "first name 3 · second 2 · third 1" }),
+      ];
+    }
+    return [
+      this.eyebrow("Plant your flag upon"),
+      this.promptNameEl,
+      el("p", { class: "prompt__rule", text: "first find 3 · second 2 · third 1" }),
+    ];
+  }
+
+  /** The banner's small-caps eyebrow, flanked by a pair of gold lozenges. */
+  private eyebrow(text: string): HTMLElement {
+    return el("p", { class: "prompt__eyebrow" }, [
+      el("span", { class: "prompt__orn", html: "&#9670;" }),
+      el("span", { class: "prompt__eyebrow-text", text }),
+      el("span", { class: "prompt__orn", html: "&#9670;" }),
+    ]);
+  }
+
+  /** A text field with a ranked dropdown of every land in the region. Choosing
+   * one answers the round. */
+  private buildNameSelector(): HTMLElement {
+    const features = activeFeatures(this.dataset, {
+      includeTerritories: this.options.includeTerritories,
+    });
+    this.namePicker = new NamePicker(features, (id) => this.engine?.guess(id));
+    return this.namePicker.element;
+  }
+
+  private quit(): void {
+    this.destroy();
+    this.onQuit();
+  }
+
+  private updateState(s: GameState): void {
+    this.setFraction(this.progressEl, s.seen, s.total);
+    // Score out of the most you could have earned by now, not the whole game.
+    this.setFraction(this.scoreEl, s.score, s.maxScoreSoFar);
+    // The worth panel glows green once a round is solved, until the next one.
+    this.attemptBoxEl.classList.toggle("is-scored", s.outcome === "correct");
+    this.promptNameEl.textContent = s.promptText;
+    this.setRoundClock(s.roundRemainingMs);
+    // Ready the name field for the next answer.
+    if (this.namePicker) {
+      this.namePicker.reset();
+      if (s.outcome === null) this.namePicker.focus();
+    }
+
+    // The pips count down with the worth: gold while the find is still worth
+    // that much, hollow once spent.
+    const worth = pointsForAttempt(s.attempt);
+    this.worthNumEl.textContent = String(worth);
+    clear(this.attemptsEl);
+    for (let i = 0; i < s.maxAttempts; i++) {
+      this.attemptsEl.append(
+        el("span", { class: "pip" + (i < worth ? " pip--lit" : "") })
+      );
+    }
+
+    this.perilView.roundRemainingMs = s.roundRemainingMs;
+    this.perilView.misclicks = s.misclicks;
+    this.refreshPerils();
+  }
+
+  /** Fills a stat value as a bright numerator over a muted denominator. */
+  private setFraction(host: HTMLElement, num: number, den: number): void {
+    clear(host);
+    host.append(
+      el("span", { class: "hud__num", text: String(num) }),
+      el("span", { class: "hud__den", text: ` / ${den}` })
+    );
+  }
+
+  /** Updates the round countdown and flares it red in the final seconds. */
+  private setRoundClock(remaining: number | null): void {
+    if (!this.roundClockEl || remaining === null) return;
+    this.roundClockEl.textContent = formatClock(remaining);
+    this.countdownStatEl?.classList.toggle("hud__stat--low", remaining <= 5000);
+  }
+
+  /**
+   * Builds the "Perils in Play" panel from the chosen challenges (plus Included
+   * Territories, which rides alongside them). Returns null when none are in
+   * force, so the corner shows only the stats. Status spans are kept so each
+   * peril's line can be refreshed live.
+   */
+  private buildPerilsPanel(): HTMLElement | null {
+    this.perilEntries = this.perils.map((c) => ({
+      iconName: trialIconName(c.id),
+      title: c.title,
+      status: (view: PerilView) => c.perilStatus(view),
+    }));
+    if (this.options.includeTerritories) {
+      this.perilEntries.push({
+        iconName: trialIconName("territories"),
+        title: "Include Territories",
+        status: () => "folded into the roster",
+      });
+    }
+    if (this.perilEntries.length === 0) return null;
+
+    this.perilStatusEls = this.perilEntries.map((entry) =>
+      el("span", { class: "peril__status", text: entry.status(this.perilView) })
+    );
+    const rows = this.perilEntries.map((entry, i) =>
+      el("li", { class: "peril" }, [
+        icon(entry.iconName, "peril__emblem"),
+        el("span", { class: "peril__body" }, [
+          el("span", { class: "peril__name", text: entry.title }),
+          this.perilStatusEls[i],
+        ]),
+      ])
+    );
+
+    return el("div", { class: "perils" }, [
+      el("div", { class: "perils__head" }, [
+        el("span", { class: "perils__title", text: "Perils in Play" }),
+        el("span", {
+          class: "perils__count",
+          text: `${this.perilEntries.length} Active`,
+        }),
+      ]),
+      el("ul", { class: "perils__list" }, rows),
+    ]);
+  }
+
+  /** Repaints each peril's status line from the latest live readings. */
+  private refreshPerils(): void {
+    for (let i = 0; i < this.perilEntries.length; i++) {
+      this.perilStatusEls[i].textContent = this.perilEntries[i].status(this.perilView);
+    }
+  }
+
+  private showToast(message: string, kind: FeedbackKind): void {
+    this.toastEl.textContent = message;
+    this.toastEl.dataset.kind = kind;
+    this.toastEl.classList.add("toast--show");
+    if (this.toastHandle !== null) window.clearTimeout(this.toastHandle);
+    this.toastHandle = window.setTimeout(() => {
+      this.toastEl.classList.remove("toast--show");
+    }, 1800);
+  }
+}
