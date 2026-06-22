@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build output (rebuilt with `npm run build` / `npm run build:standalone`)
+dist/
+
+# Dev tool build artifact (rebuilt with `npm run build:devmap`)
+_devmap.bundle.js
+_devmap.bundle.js.map
+
+# Scratch / one-off dev artifacts
+tmp_match_test/
+_island_hull_preview.svg
+_tc-settings.png
+
+# Local editor / tooling state
+.claude/settings.local.json
+.vscode/
+.DS_Store
