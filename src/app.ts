@@ -7,10 +7,12 @@ import {
   registerChallenge,
 } from "./game/challenge_registry";
 import { AGAINST_THE_CLOCK } from "./game/challenges/against_the_clock";
+import { NAMED_BANNERS } from "./game/challenges/named_banners";
 import { SUDDEN_DEATH } from "./game/challenges/sudden_death";
 import { TRACKLESS_WILDS } from "./game/challenges/trackless_wilds";
 import { SessionSummary } from "./game/game_engine";
 import { BORDERS_MODE } from "./game/modes/borders_mode";
+import { FLAGS_PURSUIT } from "./game/modes/flags_modes";
 import { NAME_REGION_MODE } from "./game/modes/name_region_mode";
 import { NATURAL_PURSUIT } from "./game/modes/natural_modes";
 import { POPULATION_PURSUIT } from "./game/modes/population_modes";
@@ -39,11 +41,13 @@ registerPursuit({
   title: "Borders",
   variants: [BORDERS_MODE, NAME_REGION_MODE],
 });
+registerPursuit(FLAGS_PURSUIT);
 registerPursuit(POPULATION_PURSUIT);
 registerPursuit(NATURAL_PURSUIT);
 registerChallenge(SUDDEN_DEATH);
 registerChallenge(AGAINST_THE_CLOCK);
 registerChallenge(TRACKLESS_WILDS);
+registerChallenge(NAMED_BANNERS);
 registerRunner(ROUNDS_RUNNER);
 registerRunner(CONQUEST_RUNNER);
 
@@ -132,7 +136,8 @@ export class App {
     const trials: TrialResult[] = [];
     for (const { id } of this.lastSelection?.challenges ?? []) {
       const challenge = getChallenge(id);
-      if (challenge) {
+      // Medal-less aids (Named Banners) aren't trials — don't list them as unmet.
+      if (challenge?.medal) {
         trials.push({ id: challenge.id, title: challenge.title, earned: challenge.earned(summary) });
       }
     }

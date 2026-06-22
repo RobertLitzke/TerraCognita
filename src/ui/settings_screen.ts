@@ -163,6 +163,17 @@ export class SettingsScreen {
     return this.currentVariant()?.regionKey ?? BORDERS_KEY;
   }
 
+  /**
+   * The perils offered under the selected pursuit: every unscoped challenge, plus
+   * any whose `pursuits` list names this pursuit. Keeps a flag-only aid (Named
+   * Banners) off pursuits where it would do nothing.
+   */
+  private visibleChallenges(): Challenge[] {
+    return this.challenges.filter(
+      (c) => !c.pursuits || c.pursuits.includes(this.selectedPursuitId)
+    );
+  }
+
   /** Datasets playable under the current variant. */
   private eligibleDatasets(): DatasetMeta[] {
     const key = this.variantKey();
@@ -288,14 +299,6 @@ export class SettingsScreen {
       });
       wrap.append(pill);
     }
-    // Future pursuits appear here once registered.
-    wrap.append(
-      el("button", {
-        class: "pill pill--disabled",
-        text: "Flags · forthcoming",
-        attrs: { disabled: "true" },
-      })
-    );
     return wrap;
   }
 
@@ -338,7 +341,7 @@ export class SettingsScreen {
       el("span", { class: "section-head__aside", text: "optional perils" })
     );
     const trials = el("div", { class: "trials" });
-    for (const challenge of this.challenges) trials.append(this.challengeRow(challenge));
+    for (const challenge of this.visibleChallenges()) trials.append(this.challengeRow(challenge));
     trials.append(this.territoriesRow());
     return [head, trials];
   }
@@ -493,7 +496,9 @@ export class SettingsScreen {
   // ----------------------------------------------------------- selection ---
 
   private selectedChallenges(): SelectedChallenge[] {
-    return this.challenges
+    // Only perils on offer for this pursuit count — a flag-only aid left ticked
+    // from an earlier pursuit shouldn't ride along into one it can't apply to.
+    return this.visibleChallenges()
       .filter((c) => this.selectedChallengeIds.has(c.id))
       .map((c) => {
         const param = this.challengeParams.get(c.id);

@@ -1,13 +1,80 @@
 # Terra Cognita
 
-A modular, browser-based geography quiz. The first mode is **Borders**: you're
-shown a place name and must click its location on the map. More modes (flags,
-capitals, …) are designed to plug in without reworking the engine or renderer.
+A browser-based geography game with the air of an explorer's atlas. *Terra
+cognita* — "known land," the inverse of *terra incognita* — is the goal: you set
+out over an antique-styled world map and turn the unknown into the charted, one
+land at a time. Pick a corner of the world, choose how you want to test
+yourself, and **Set Forth**.
+
+The game is built around a few interchangeable parts — **regions** (what you
+play), **pursuits** (how you're quizzed), and **trials** (optional difficulty
+twists) — so new content slots in without reworking the engine or renderer. See
+[The game](#the-game) for what's there today and [Extending](#extending) for how
+to add more.
 
 Built with TypeScript + webpack, rendered as plain SVG, projected with
 [`d3-geo`](https://github.com/d3/d3-geo). No UI framework; the only runtime
 dependency is `d3-geo`. Geometry is public-domain
 [Natural Earth](https://www.naturalearthdata.com/) data committed under `data/`.
+
+## The game
+
+### Regions
+
+Every game begins by choosing a **region** — the pool of places you'll be
+quizzed on. The menu offers *The Whole World*, each continent on its own, and a
+growing set of political subdivisions: **United States · States**, **Brazil ·
+States**, **Canada · Provinces**, **China · Provinces**, **Japan ·
+Prefectures**, **India · States**, and more. The *Population* pursuit adds
+city-level regions, from the whole world down to a single country's cities. Each
+entry in the list carries a tiny real silhouette of its land, projected from the
+map data rather than hand-drawn.
+
+### Pursuits
+
+A **pursuit** is a way of being quizzed. Each bundles one or more **variants**,
+and pursuits come in two shapes: *rounds* (one place at a time, scored) and
+*conquest* (one countdown, free-form).
+
+- **Borders** *(rounds)* — the heart of the game.
+  - **Plant the Flag** — a land is named; click its location on the map.
+  - **Name the Land** — a land is lit on the map; name it from the roll.
+- **Natural Features** *(rounds)* — find the named feature on a map of borders.
+  - **Mountains** — a summit is named; click it among the peaks.
+  - **Water Bodies** — a river, lake, or gulf is named; click it.
+- **Population** *(conquest)* — race the clock to claim as much of the world's
+  population as you can.
+  - **Countries** — name nations against the glass; each fills the bar by its
+    millions.
+  - **Cities** — summon cities from memory; the populous fall first, the long
+    tail wins runs.
+
+**How a *rounds* pursuit scores:** you get three tries per place — **3 points**
+on the first correct answer, **2** on the second, **1** on the third; after a
+third miss the answer is revealed for **0**. At the end you see your score, time,
+and accuracy, and your best score for that region is remembered.
+
+**How a *conquest* pursuit scores:** there are no rounds — one countdown runs
+while you type names. Every fresh match adds its population to a running total,
+and you're scored on the *share* of the region's population you claimed before
+the glass emptied. Your best run is kept as a mark to beat.
+
+### Trials
+
+**Trials** are optional difficulty twists for the *rounds* pursuits. Switch any
+combination on before you depart; clear one and you're awarded its **medal** on
+the results screen.
+
+- **Sudden Death** — one false step is forgiven; the second ends the expedition.
+  *(The Steady Hand)*
+- **Against the Clock** — each land must be found before its glass empties, with
+  a tunable seconds-per-land. *(The Fleet Compass)*
+- **Trackless Wilds** — solved lands leave no flag or tint, so you chart from
+  memory. *(The Unaided Eye)*
+
+You can also fold **territories** into a region (off by default) for a longer,
+harder list, and copy a **shareable link** that pre-fills the menu with your
+exact region, pursuit, and trials.
 
 ## Launch the server (quick start)
 
@@ -82,12 +149,13 @@ Azores, Hawaii, …) are pruned so each mainland frames tightly.
 
 ## How to play
 
-Pick a region (e.g. *The Whole World* or *United States · States*), choose the
-**Borders** pursuit, optionally show the timer, and **Set Forth**. You get three
-tries per place: **3 points** on the first correct click, **2** on the second,
-**1** on the third; after a third miss the answer is revealed for 0. Hover
-highlights the region under your cursor; very small regions get a faint enlarged
-click target. At the end you see your score, time, and accuracy.
+Pick a region, choose a pursuit (and any trials), optionally show the timer, and
+**Set Forth** — the scoring for each pursuit is covered in [The game](#the-game)
+above. A few things the screen does for you while you play: hovering highlights
+the region under your cursor; very small regions get a faint enlarged click
+target so they're not impossible to hit; and you can pan and zoom the map to
+hunt for a stubborn land. Depart at any time to change region or pursuit, or
+replay the same setup straight from the results screen.
 
 ## Project structure
 
@@ -115,9 +183,15 @@ style/style.css         # antique theme (plain CSS)
   an entry to `data/manifest.json` (with a `projection` name). It appears in the
   menu automatically. The pipeline in `scripts/build-data.mjs` shows how features
   are shaped.
-- **New mode:** implement the `GameMode` interface (`src/game/game_mode.ts`) and
-  register it (`registerMode(...)` in `src/app.ts`). The engine, scoring, and map
-  renderer are reused unchanged.
+- **New pursuit / variant:** a *rounds* variant implements the `GameMode`
+  interface (`src/game/game_mode.ts`); a *conquest* variant extends
+  `PursuitVariant` (`src/game/pursuit.ts`). Group the variants under a `Pursuit`
+  and `registerPursuit(...)` it in `src/app.ts` — the **Borders** pursuit already
+  bundles two variants this way. The engine, scoring, and map renderer are reused
+  unchanged.
+- **New trial:** implement the `Challenge` interface
+  (`src/game/challenge.ts`) — its rules twist and its medal — and
+  `registerChallenge(...)` it in `src/app.ts`.
 - **New projection:** add it to the factory in `src/core/projection.ts` and
   reference its name from a dataset's manifest entry.
 

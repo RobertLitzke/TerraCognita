@@ -1,4 +1,5 @@
-import { activeFeatures, Dataset } from "../core/geography";
+import { FlagSet } from "../core/dataset_loader";
+import { activeFeatures, Dataset, ExcludedFeatures } from "../core/geography";
 import { MapRenderer } from "../core/map_renderer";
 import { Challenge, GameRules, PerilView } from "../game/challenge";
 import {
@@ -36,6 +37,8 @@ export class GameScreen {
   private scoreEl!: HTMLElement;
   private clockEl!: HTMLElement;
   private promptNameEl!: HTMLElement;
+  /** Hosts the target's flag in a flag-prompt mode (inline SVG, set per round). */
+  private promptFlagEl!: HTMLElement;
   private attemptsEl!: HTMLElement;
   private attemptBoxEl!: HTMLElement;
   private worthNumEl!: HTMLElement;
@@ -63,7 +66,9 @@ export class GameScreen {
     private readonly onFinish: (summary: SessionSummary) => void,
     private readonly onQuit: () => void,
     /** Inert borders drawn beneath the features (Natural Features); null otherwise. */
-    private readonly backdrop: Dataset | null = null
+    private readonly backdrop: Dataset | null = null,
+    /** National flags keyed by feature id, for a flag-prompt mode; null otherwise. */
+    private readonly flags: FlagSet | null = null
   ) {}
 
   start(): void {
@@ -75,6 +80,7 @@ export class GameScreen {
     this.scoreEl = el("span", { class: "hud__value", text: "0" });
     this.clockEl = el("span", { class: "hud__clock", text: "0:00" });
     this.promptNameEl = el("span", { class: "prompt__name", text: "" });
+    this.promptFlagEl = el("div", { class: "prompt__flag", attrs: { role: "img" } });
     this.attemptsEl = el("span", { class: "hud__dots" });
     this.worthNumEl = el("span", { class: "hud__num", text: "" });
     this.toastEl = el("div", { class: "toast" });
@@ -99,7 +105,11 @@ export class GameScreen {
       this.buildPerilsPanel(),
     ]);
 
-    const banner = el("div", { class: "prompt" }, this.buildBannerChildren());
+    const banner = el(
+      "div",
+      { class: "prompt" + (this.mode.promptKind === "flag" ? " prompt--flag" : "") },
+      this.buildBannerChildren()
+    );
 
     this.attemptBoxEl = el("div", { class: "hud__stat hud__stat--worth" }, [
       el("span", { class: "hud__label", text: "Worth" }),
@@ -150,11 +160,28 @@ export class GameScreen {
         },
         onFinish: (summary) => this.onFinish(summary),
       },
-      { includeTerritories: this.options.includeTerritories },
+      { includeTerritories: this.options.includeTerritories, excluded: this.flaglessExclusion() },
       this.options.rules,
       this.backdrop
     );
     this.engine.start();
+  }
+
+  /**
+   * In a flag-prompt mode, the realms with no flag on file (a couple of
+   * unrecognised states) can't be quizzed — set them aside so they're left out
+   * of the rounds and drawn greyed, with a hover note, rather than clicked in vain.
+   */
+  private flaglessExclusion(): ExcludedFeatures | undefined {
+    if (this.mode.promptKind !== "flag" || !this.flags) return undefined;
+    const flags = this.flags;
+    const ids = new Set(
+      activeFeatures(this.dataset, { includeTerritories: this.options.includeTerritories })
+        .filter((f) => !flags[f.properties.id])
+        .map((f) => f.properties.id)
+    );
+    if (ids.size === 0) return undefined;
+    return { ids, reason: "flies no flag in our atlas — set aside for this pursuit" };
   }
 
   destroy(): void {
@@ -170,6 +197,17 @@ export class GameScreen {
         this.buildNameSelector(),
         el("p", { class: "prompt__rule", text: "first name 3 · second 2 · third 1" }),
       ];
+    }
+    // Flags pursuit: the banner raises a flag in place of a name. The realm is
+    // named beneath it only when the Named Banners peril reveals it.
+    if (this.mode.promptKind === "flag") {
+      const children: HTMLElement[] = [
+        this.eyebrow("Plant this banner upon its realm"),
+        this.promptFlagEl,
+      ];
+      if (this.options.rules.revealName) children.push(this.promptNameEl);
+      children.push(el("p", { class: "prompt__rule", text: "first find 3 · second 2 · third 1" }));
+      return children;
     }
     return [
       this.eyebrow("Plant your flag upon"),
@@ -209,6 +247,17 @@ export class GameScreen {
     // The worth panel glows green once a round is solved, until the next one.
     this.attemptBoxEl.classList.toggle("is-scored", s.outcome === "correct");
     this.promptNameEl.textContent = s.promptText;
+    // Raise the target's flag in a flag-prompt mode, falling back to its name on
+    // the rare realm with no banner on file.
+    if (this.mode.promptKind === "flag") {
+      const svg = this.flags?.[s.promptId];
+      if (svg) {
+        this.promptFlagEl.innerHTML = svg;
+      } else {
+        this.promptFlagEl.textContent = s.promptText;
+      }
+      this.promptFlagEl.setAttribute("aria-label", s.promptText);
+    }
     this.setRoundClock(s.roundRemainingMs);
     // Ready the name field for the next answer.
     if (this.namePicker) {

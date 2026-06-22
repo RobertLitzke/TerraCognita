@@ -15,12 +15,19 @@ export interface GameRules {
   roundTimeLimitMs: number | null;
   /** When false, solved lands leave no flag or tint (Trackless Wilds). */
   retainProgress: boolean;
+  /**
+   * When true, a flag-prompt mode also names the realm beneath its banner — an
+   * aid for the unsure (the Named Banners peril). No effect on text prompts,
+   * whose name is always shown.
+   */
+  revealName: boolean;
 }
 
 export const DEFAULT_GAME_RULES: GameRules = {
   misclickBudget: null,
   roundTimeLimitMs: null,
   retainProgress: true,
+  revealName: false,
 };
 
 /**
@@ -63,9 +70,19 @@ export interface Challenge {
   readonly id: string;
   readonly title: string;
   readonly blurb: string;
-  readonly medal: Medal;
+  /**
+   * The award shown when {@link earned} is met. Omitted by aids that ease play
+   * rather than test it (the Named Banners peril), which grant no medal.
+   */
+  readonly medal?: Medal;
   /** An optional tunable value, rendered as a number input beside the toggle. */
   readonly param?: ChallengeParam;
+  /**
+   * Pursuit ids this peril is offered under (and applies to). Omitted ⇒ every
+   * pursuit. A flag-only aid like Named Banners scopes itself to `["flags"]` so
+   * it isn't a no-op toggle on pursuits whose answer is already named.
+   */
+  readonly pursuits?: string[];
 
   /** Folds this challenge's effect into the rules. `param` is the chosen value. */
   applyRules(rules: GameRules, param?: number): GameRules;

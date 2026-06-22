@@ -12,6 +12,7 @@
     "build:data": "node scripts/build-data.mjs && node scripts/build-natural.mjs && node scripts/build-region-icons.mjs",
     "build:natural": "node scripts/build-natural.mjs",
     "build:icons": "node scripts/build-region-icons.mjs",
+    "build:flags": "node scripts/build-flags.mjs",
     "build:devmap": "webpack --config webpack.devmap.config.js",
     "test": "tsc -p tsconfig.test.json && node --test dist-test/"
   },

@@ -20,6 +20,15 @@ export interface GameMode extends PursuitVariant {
    */
   readonly highlightTarget?: boolean;
 
+  /**
+   * How the prompt reads. `"text"` (the default) shows {@link prompt}'s string in
+   * the banner; `"flag"` shows the target's national flag instead (the country
+   * name is hidden unless an aid like the Named Banners peril reveals it). A flag
+   * mode still implements `prompt`, whose string feeds the hidden name, feedback,
+   * and accessibility. The runner lazily loads the flag set when this is `"flag"`.
+   */
+  readonly promptKind?: "text" | "flag";
+
   /** The instruction shown for the current target (plain text). */
   prompt(target: PlaceFeature): string;
 

@@ -72,6 +72,11 @@ const ICONS: Record<string, string> = {
     `<path fill="currentColor" d="M12 3 21 19.5H3z"/>` +
       `<path fill="#f3e7cd" d="M11.1 9h1.8l-.3 5h-1.2zM12 15.4a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>`
   ),
+  banner: svg(
+    `<g fill="currentColor">` +
+      `<rect x="5" y="2.5" width="1.6" height="19" rx="0.8"/>` +
+      `<path d="M6.6 4h12.4l-2.8 3.6 2.8 3.6H6.6z"/></g>`
+  ),
 
   // ----- Selection marks -----
   check_circle: svg(
@@ -149,6 +154,7 @@ export function trialIconName(challengeId: string): string {
     "sudden-death": "skull",
     "against-the-clock": "hourglass",
     "trackless-wilds": "compass",
+    "named-banners": "banner",
     territories: "islands",
   };
   return map[challengeId] ?? "peril";

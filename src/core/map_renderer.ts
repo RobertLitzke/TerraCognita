@@ -277,8 +277,19 @@ export class MapRenderer {
         // — but only when no backdrop already supplies the context layer.
         if (!backdrop) {
           const ctx = document.createElementNS(SVG_NS, "path");
-          ctx.setAttribute("class", "map__region map__region--context");
+          // A realm set aside by the mode (e.g. no flag on file) is greyed like
+          // context but answers a hover with why it's out of play.
+          const setAside = opts.excluded?.ids.has(feature.properties.id);
+          ctx.setAttribute(
+            "class",
+            "map__region map__region--context" + (setAside ? " map__region--unavailable" : "")
+          );
           ctx.setAttribute("d", d);
+          if (setAside && opts.excluded) {
+            const title = document.createElementNS(SVG_NS, "title");
+            title.textContent = `${feature.properties.name} — ${opts.excluded.reason}`;
+            ctx.appendChild(title);
+          }
           context.appendChild(ctx);
         }
         continue;

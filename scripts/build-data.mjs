@@ -810,9 +810,9 @@ async function main() {
   // scoped by `focus` (continent slug or ISO2).
   const cityRegions = deriveCityRegions(cities, world, CITY_COUNTRY_MIN);
 
-  // world.json (countries) doubles as the Borders geometry and the Population
-  // pursuit's Countries set; the continents inherit both.
-  const COUNTRY_PURSUITS = ["borders", "population:country"];
+  // world.json (countries) doubles as the Borders geometry, the Flags pursuit's
+  // realm list, and the Population pursuit's Countries set; continents inherit all.
+  const COUNTRY_PURSUITS = ["borders", "flags", "population:country"];
   const manifest = {
     datasets: [
       {

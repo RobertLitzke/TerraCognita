@@ -16,6 +16,8 @@ export interface GameState {
   attempt: number; // 0-based attempt within the round
   maxAttempts: number;
   promptText: string;
+  /** The current target's id — lets the HUD draw a per-target cue (e.g. a flag). */
+  promptId: string;
   elapsedMs: number;
   /** Ms left on the current round under a time limit; null when untimed. */
   roundRemainingMs: number | null;
@@ -291,6 +293,7 @@ export class GameEngine {
       attempt: this.attempt,
       maxAttempts: MAX_ATTEMPTS,
       promptText: this.mode.prompt(this.target),
+      promptId: this.target.properties.id,
       elapsedMs: this.timer.elapsedMs,
       roundRemainingMs: this.roundRemainingMs(),
       misclicks: this.misclicks,

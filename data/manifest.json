@@ -9,6 +9,7 @@
       "count": 200,
       "pursuits": [
         "borders",
+        "flags",
         "population:country"
       ]
     },
@@ -26,6 +27,7 @@
       "focus": "AFRICA",
       "pursuits": [
         "borders",
+        "flags",
         "population:country"
       ],
       "keywords": [
@@ -46,6 +48,7 @@
       "focus": "ASIA",
       "pursuits": [
         "borders",
+        "flags",
         "population:country"
       ],
       "keywords": [
@@ -66,6 +69,7 @@
       "focus": "EUROPE",
       "pursuits": [
         "borders",
+        "flags",
         "population:country"
       ],
       "keywords": [
@@ -86,6 +90,7 @@
       "focus": "NORTH_AMERICA",
       "pursuits": [
         "borders",
+        "flags",
         "population:country"
       ],
       "keywords": [
@@ -106,6 +111,7 @@
       "focus": "OCEANIA",
       "pursuits": [
         "borders",
+        "flags",
         "population:country"
       ],
       "keywords": [
@@ -126,6 +132,7 @@
       "focus": "SOUTH_AMERICA",
       "pursuits": [
         "borders",
+        "flags",
         "population:country"
       ],
       "keywords": [

@@ -43,7 +43,7 @@ export function earnedMedals(
   const medals: Medal[] = [];
   for (const { id } of selected) {
     const challenge = registry.get(id);
-    if (challenge && challenge.earned(summary)) medals.push(challenge.medal);
+    if (challenge?.medal && challenge.earned(summary)) medals.push(challenge.medal);
   }
   return medals;
 }

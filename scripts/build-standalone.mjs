@@ -13,9 +13,11 @@
 // if you call this directly, build the bundle first or you'll get a clear error.
 // =============================================================================
 
-import { readFile, writeFile } from "node:fs/promises";
+import { access, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
+const exists = (p) => access(p).then(() => true, () => false);
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -55,6 +57,8 @@ async function main() {
   const manifestText = await readFile(r("data", "manifest.json"), "utf8");
   const manifest = JSON.parse(manifestText);
   const files = ["manifest.json", ...new Set(manifest.datasets.map((d) => d.file))];
+  // The Flags pursuit fetches data/flags.json lazily; embed it too when built.
+  if (await exists(r("data", "flags.json"))) files.push("flags.json");
 
   const dataBlocks = [];
   for (const file of files) {

@@ -121,16 +121,32 @@ export interface Dataset {
   collection: PlaceCollection;
 }
 
+/**
+ * Features a mode sets aside: not quizzed, and drawn greyed with a hover reason
+ * rather than as a playable land. Used by the Flags pursuit for the few realms
+ * with no flag on file (Somaliland, N. Cyprus) — still drawn so the map reads
+ * whole, but plainly out of play.
+ */
+export interface ExcludedFeatures {
+  /** Feature ids to drop from play and grey out. */
+  ids: ReadonlySet<string>;
+  /** Hover explanation, shown after the feature's name on the greyed land. */
+  reason: string;
+}
+
 /** Player-chosen options that shape which features are in play. */
 export interface PlayOptions {
   /** Include dependencies/territories (Guernsey, Greenland, …). Default false. */
   includeTerritories: boolean;
+  /** Features the active mode can't quiz (e.g. realms with no flag). Optional. */
+  excluded?: ExcludedFeatures;
 }
 
 export const DEFAULT_PLAY_OPTIONS: PlayOptions = { includeTerritories: false };
 
 /** The pursuit/variant key a dataset must list to appear under that pursuit. */
 export const BORDERS_KEY = "borders";
+export const FLAGS_KEY = "flags";
 export const POP_COUNTRY_KEY = "population:country";
 export const POP_CITY_KEY = "population:city";
 export const NATURAL_MOUNTAINS_KEY = "natural:mountains";
@@ -175,6 +191,7 @@ export function isQuizzable(
   if (feature.properties.context) return false; // scenery, never a target
   if (!isActiveFeature(meta, feature)) return false;
   if (!opts.includeTerritories && feature.properties.territory) return false;
+  if (opts.excluded?.ids.has(feature.properties.id)) return false; // set aside by the mode
   return true;
 }
 

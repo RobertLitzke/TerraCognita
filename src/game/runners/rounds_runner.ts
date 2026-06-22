@@ -1,4 +1,5 @@
 import { isNaturalDataset } from "../../core/geography";
+import { FlagSet, loadFlags } from "../../core/dataset_loader";
 import { GameScreen } from "../../ui/game_screen";
 import { Challenge } from "../challenge";
 import { applyChallenges, getChallenge } from "../challenge_registry";
@@ -17,10 +18,15 @@ export const ROUNDS_RUNNER: PursuitRunner = {
 
   async launch(ctx: RunnerContext): Promise<MountedScreen> {
     const { selection, dataset, manifest, root } = ctx;
+    const mode = selection.mode as GameMode;
 
     const backdrop = isNaturalDataset(selection.dataset)
       ? await loadWorldBackdrop(manifest, selection.dataset, "natural-backdrop")
       : null;
+
+    // A flag-prompt mode needs the national flag set; load it lazily here, only
+    // when such a pursuit is actually entered (it's memoised across replays).
+    const flags: FlagSet | null = mode.promptKind === "flag" ? await loadFlags() : null;
 
     // The perils panel needs the chosen challenges in selection order; drop any
     // that no longer resolve (a retired trial in an old save or share link).
@@ -31,7 +37,7 @@ export const ROUNDS_RUNNER: PursuitRunner = {
     const screen = new GameScreen(
       root,
       dataset,
-      selection.mode as GameMode,
+      mode,
       {
         showTimer: selection.showTimer,
         includeTerritories: selection.includeTerritories,
@@ -40,7 +46,8 @@ export const ROUNDS_RUNNER: PursuitRunner = {
       perils,
       ctx.onResults,
       ctx.onQuit,
-      backdrop
+      backdrop,
+      flags
     );
     screen.start();
     return screen;

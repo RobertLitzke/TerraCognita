@@ -15,7 +15,17 @@ Every file in this folder is **generated** (run via `npm run build:data`):
   - `geometry/water.json`, `geometry/water-world.json` — rivers, lakes, and
     gulfs, their geometry pulled from Natural Earth by name (curated lists)
 
+- [`scripts/build-flags.mjs`](../scripts/build-flags.mjs) — the Flags pursuit
+  (run separately, not part of `build:data`):
+  - `flags.json` — national flag SVGs keyed by country id (ISO 3166-1 alpha-2),
+    derived from the MIT-licensed [flag-icons](https://github.com/lipis/flag-icons)
+    project and lightly minified. Fetched lazily by the app only when the Flags
+    pursuit is entered, so it doesn't weigh on first load. Realms with no ISO
+    code (Somaliland, N. Cyprus) carry no flag and are shown by name in-game.
+
 To rebuild only the Natural Features data (no full country rebuild): `npm run build:natural`.
+To rebuild only the flag set: `npm run build:flags` (run it after a geometry
+rebuild that adds or drops countries).
 
 These are committed so the runtime needs no build step, but they are **rebuilt
 from scratch** on every `npm run build:data`. JSON can't carry a "do not edit"
