@@ -34,13 +34,42 @@ export const FLAGS_MODE: GameMode = {
 };
 
 /**
- * The Flags pursuit: a nation's banner is shown and the player plants it on the
- * map. A round-based (Plant-the-Flag-style) pursuit played over national
- * borders, so it shares the Borders region list (the whole world and each
- * continent — wherever every country carries a flag).
+ * Name the Banner: a nation's banner is raised and the player names the realm
+ * it belongs to, choosing from a roll of every flagged realm in the region. Pure
+ * flag recognition — nothing is lit on the map, which only fills in behind the
+ * player as each realm is named. The name is the answer here, so it is never
+ * shown (the Named Banners peril isn't offered under this variant).
+ */
+export const NAME_BANNER_MODE: GameMode = {
+  id: "name-the-banner",
+  title: "Name the Banner",
+  blurb: "A banner is raised; name its realm from the roll.",
+  regionKey: FLAGS_KEY,
+  promptKind: "flag",
+  answer: "name",
+  eyebrow: "Whose banner is this?",
+
+  prompt: (target) => target.properties.name,
+
+  isCorrect: matchesById,
+
+  correctFeedback: (target, points) =>
+    `${target.properties.name} — its banner named for ${points} ${pointsWord(points)}.`,
+
+  wrongFeedback: (_target, guessed) =>
+    `${guessed.properties.name}? Nay — that realm flies another banner.`,
+
+  revealFeedback: (target) => `This banner belongs to ${target.properties.name}.`,
+};
+
+/**
+ * The Flags pursuit: a nation's banner is shown and the player says whose it
+ * is — by planting it on the map, or by naming its realm. A round-based pursuit
+ * played over national borders, so it shares the Borders region list (the whole
+ * world and each continent — wherever every country carries a flag).
  */
 export const FLAGS_PURSUIT: Pursuit = {
   id: "flags",
   title: "Flags",
-  variants: [FLAGS_MODE],
+  variants: [FLAGS_MODE, NAME_BANNER_MODE],
 };

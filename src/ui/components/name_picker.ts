@@ -1,31 +1,52 @@
-import { PlaceFeature } from "../../core/geography";
 import { el } from "./dom";
 
 /** Most matches to show at once — enough to find the right land, few enough
  * that the roll never swallows the map. */
 const MAX_RESULTS = 5;
 
+/** One entry in the roll: the name to pick, and the id it answers with. */
+export interface NameOption {
+  id: string;
+  name: string;
+  /** Other names that should surface this entry when typed ("Burma", "Kiev"). */
+  alts?: string[];
+}
+
 interface Candidate {
   id: string;
   name: string;
-  lower: string;
+  /** The name folded for matching — same length as `name`, so spans line up. */
+  folded: string;
+  alts: { text: string; folded: string }[];
 }
 
 /** A ranked hit: the candidate, a sort score (lower = better), and the span of
- * the name that matched, for highlighting. */
+ * the name that matched, for highlighting. A hit reached through an alternate
+ * name has no span to light; it carries the alternate (`via`) instead. */
 interface Hit {
   cand: Candidate;
   score: number;
   start: number;
   end: number;
+  via?: string;
 }
 
+/** Added to an alternate-name hit: a nudge that only breaks ties, so an entry's
+ * own name wins an equal match but a typed alternate ranks on its merits ("UK"
+ * finds the United Kingdom ahead of Ukraine). */
+const ALT_PENALTY = 0.5;
+
+/** Where the loose-subsequence tier's scores begin (see scoreMatch). */
+const LOOSE_SCORE = 3000;
+
 /**
- * The "Name the Land" answer field: a text input backed by a custom ranked
- * dropdown. Typing surfaces the best few matches (prefix beats word-start beats
- * a later substring beats a loose subsequence), navigable by arrow keys or
- * pointer; choosing one answers the round. Replaces the native <datalist>,
- * which couldn't rank, cap, or be styled, and tended to bury the map.
+ * The answer field of a name-answer mode (Name the Land, Name the Capital, Name
+ * the Banner): a text input backed by a custom ranked dropdown. Typing surfaces
+ * the best few matches (prefix beats word-start beats a later substring beats a
+ * loose subsequence), navigable by arrow keys or pointer; choosing one answers
+ * the round. Matching ignores case and accents, and an entry's alternate names
+ * find it too. Replaces the native <datalist>, which couldn't rank, cap, or be
+ * styled, and tended to bury the map.
  */
 export class NamePicker {
   readonly element: HTMLElement;
@@ -37,14 +58,16 @@ export class NamePicker {
   private open = false;
 
   constructor(
-    features: PlaceFeature[],
-    private readonly onPick: (id: string) => void
+    options: NameOption[],
+    private readonly onPick: (id: string) => void,
+    placeholder = "Type a country's name…"
   ) {
-    this.candidates = features
-      .map((f) => ({
-        id: f.properties.id,
-        name: f.properties.name,
-        lower: f.properties.name.toLowerCase(),
+    this.candidates = options
+      .map((o) => ({
+        id: o.id,
+        name: o.name,
+        folded: fold(o.name),
+        alts: (o.alts ?? []).map((text) => ({ text, folded: fold(text) })),
       }))
       .sort((a, b) => a.name.localeCompare(b.name));
 
@@ -52,7 +75,7 @@ export class NamePicker {
       class: "name-input",
       attrs: {
         type: "text",
-        placeholder: "Type a country's name…",
+        placeholder,
         autocomplete: "off",
         autocapitalize: "off",
         autocorrect: "off",
@@ -140,7 +163,7 @@ export class NamePicker {
 
   /** Recomputes the ranked hits for the current text and repaints the menu. */
   private refresh(): void {
-    const q = this.input.value.trim().toLowerCase();
+    const q = fold(this.input.value.trim());
     this.hits = q ? this.rank(q) : [];
     this.render();
   }
@@ -148,7 +171,7 @@ export class NamePicker {
   private rank(q: string): Hit[] {
     const hits: Hit[] = [];
     for (const cand of this.candidates) {
-      const hit = scoreMatch(cand, q);
+      const hit = bestMatch(cand, q);
       if (hit) hits.push(hit);
     }
     // Stable sort by score; ties keep the candidates' alphabetical order.
@@ -173,6 +196,8 @@ export class NamePicker {
         el("span", { text: name.slice(0, hit.start) }),
         el("span", { class: "name-option__hit", text: name.slice(hit.start, hit.end) }),
         el("span", { text: name.slice(hit.end) }),
+        // Found by another name: say which, so the match doesn't look arbitrary.
+        hit.via ? el("span", { class: "name-option__via", text: ` · ${hit.via}` }) : null,
       ]);
       // mousedown beats the input's blur, so the choice survives the click.
       option.addEventListener("mousedown", (e) => {
@@ -219,36 +244,79 @@ export class NamePicker {
   /** Answers from whatever's typed: the top match if one exists, else an exact
    * name. Drives the "Name it" button and a bare Enter. */
   private commitTyped(): void {
-    const q = this.input.value.trim().toLowerCase();
+    const q = fold(this.input.value.trim());
     if (!q) return;
     if (this.hits.length) {
       this.choose(this.hits[0]);
       return;
     }
-    const exact = this.candidates.find((c) => c.lower === q);
+    const exact = this.candidates.find(
+      (c) => c.folded === q || c.alts.some((a) => a.folded === q)
+    );
     if (exact) this.choose({ cand: exact, score: 0, start: 0, end: exact.name.length });
   }
 }
 
 /**
- * Scores how well a candidate matches the query, or null for no match. Tiers,
- * best first: a prefix, a word-start, a later substring, then a loose
+ * Folds text for matching: lowercase, accents stripped ("Brasília" → "brasilia",
+ * so an unaccented keyboard still finds it). Done a character at a time, and
+ * only where the result keeps its length, so every index into the folded text is
+ * the same index into the original — the highlighted span never drifts.
+ */
+function fold(text: string): string {
+  let out = "";
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const base = ch.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    out += base.length === 1 ? base : ch;
+  }
+  return out;
+}
+
+/**
+ * The candidate's best hit for the query — on its own name, or through one of
+ * its alternates — or null when nothing matches. An alternate can lift the
+ * entry's rank either way, but it's only named (`via`) when the entry's own name
+ * holds no solid match of its own (none, or just a loose subsequence);
+ * otherwise the name's own span is what lights up.
+ */
+function bestMatch(cand: Candidate, q: string): Hit | null {
+  const own = scoreMatch(cand.folded, q);
+  let best: Hit | null = own ? { cand, ...own } : null;
+  for (const alt of cand.alts) {
+    const hit = scoreMatch(alt.folded, q);
+    if (!hit) continue;
+    const score = hit.score + ALT_PENALTY;
+    if (best && score >= best.score) continue;
+    best =
+      own && own.score < LOOSE_SCORE
+        ? { cand, score, start: own.start, end: own.end }
+        : { cand, score, start: 0, end: 0, via: alt.text };
+  }
+  return best;
+}
+
+/**
+ * Scores how well a (folded) name matches the query, or null for no match.
+ * Tiers, best first: a prefix, a word-start, a later substring, then a loose
  * subsequence (forgiving of skipped letters). Within a tier, earlier and
  * tighter matches win. The returned span is what gets highlighted.
  */
-function scoreMatch(cand: Candidate, q: string): Hit | null {
-  const name = cand.lower;
+function scoreMatch(
+  name: string,
+  q: string
+): { score: number; start: number; end: number } | null {
   const idx = name.indexOf(q);
   if (idx !== -1) {
     const wordStart = idx === 0 || /[\s\-('/]/.test(name[idx - 1]);
     const tier = idx === 0 ? 0 : wordStart ? 1 : 2;
     // Earlier position and a shorter remainder rank higher within the tier.
     const score = tier * 1000 + idx * 4 + (name.length - q.length);
-    return { cand, score, start: idx, end: idx + q.length };
+    return { score, start: idx, end: idx + q.length };
   }
   const sub = subsequence(name, q);
   if (!sub) return null;
-  return { cand, score: 3000 + sub.gaps * 12 + sub.start, start: sub.start, end: sub.end };
+  return { score: LOOSE_SCORE + sub.gaps * 12 + sub.start, start: sub.start, end: sub.end };
 }
 
 /**

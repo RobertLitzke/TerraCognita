@@ -29,6 +29,48 @@ export interface GameMode extends PursuitVariant {
    */
   readonly promptKind?: "text" | "flag";
 
+  /**
+   * The banner's small-caps lead-in ("Plant your flag upon"). Omitted ⇒ the
+   * stock line for the mode's answer and prompt kind.
+   */
+  readonly eyebrow?: string;
+
+  /**
+   * Whether a name-answer mode also spells {@link prompt} out in the banner,
+   * above the name field. Name the Land leaves it off — the lit land is the
+   * whole question; Name the Capital turns it on, to say whose seat is asked for.
+   */
+  readonly showPrompt?: boolean;
+
+  /** Placeholder for a name-answer mode's field. Omitted ⇒ "Type a country's name…". */
+  readonly answerPlaceholder?: string;
+
+  /** Why a place {@link playable} turns away is out of play — its hover note. */
+  readonly unplayableReason?: string;
+
+  /**
+   * What a name-answer mode lists in its roll for a place: the name to pick, and
+   * any alternates that should also surface it. Omitted ⇒ the place's own name
+   * and aliases. Places that share a listed name collapse into one entry, so a
+   * mode listing something other than the place itself (its capital) must judge
+   * {@link isCorrect} by that same name rather than by id.
+   */
+  answerName?(feature: PlaceFeature): { name: string; alts?: string[] };
+
+  /**
+   * Whether a place can be quizzed in this mode at all. Those that can't are
+   * left out of the rounds and drawn greyed, with {@link unplayableReason} on
+   * hover. Omitted ⇒ every place plays.
+   */
+  playable?(feature: PlaceFeature): boolean;
+
+  /**
+   * A spot worth marking once the target is retired — starred on the map beside
+   * the planted flag (the capital itself, in the Capitals pursuit). Omitted, or
+   * null for a given target ⇒ nothing extra is drawn.
+   */
+  landmark?(target: PlaceFeature): { name: string; at: [number, number] } | null;
+
   /** The instruction shown for the current target (plain text). */
   prompt(target: PlaceFeature): string;
 

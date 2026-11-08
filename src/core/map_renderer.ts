@@ -7,6 +7,8 @@ import {
   PlaceFeature,
   PlayOptions,
 } from "./geography";
+import type { FlagSet } from "./dataset_loader";
+import { isMobileLayout } from "./device";
 import { createFittedPath } from "./projection";
 import { labelPoint, islandHulls } from "./label_point";
 import {
@@ -92,6 +94,40 @@ const ENCLAVE_HALO_FLOOR = 3;
 const SHARED_ISLAND_IDS = new Set(["CY", "IE", "DO", "HT", "TL"]);
 
 /**
+ * Planted national-flag geometry in local viewBox units, at a size factor of
+ * 1.0 (configureFlags scales both by ≈1.2 in ordinary country modes, ≈1.4 in
+ * the Flags pursuit). `COUNTRY_FLAG_W` is the cloth width — its height follows a
+ * 4×3 ratio to match the source flags so they never warp; `COUNTRY_FLAG_POLE`
+ * is the staff height, near the generic pennant's. Kept deliberately tiny, just
+ * a touch larger than the pennant it replaces. Tunable.
+ */
+const COUNTRY_FLAG_W = 10;
+const COUNTRY_FLAG_POLE = 14;
+
+/** Margin (viewBox units) left around the land when it's fitted to the frame. */
+const FIT_PADDING = 12;
+
+/** The map frame (viewBox units): a fixed 5:3 sheet, scaled to fit the window. */
+const FRAME_WIDTH = 1000;
+const FRAME_HEIGHT = 600;
+/**
+ * On a phone the frame instead takes the shape of the space it's given — a tall
+ * sheet in portrait — so the map fills the screen rather than sitting letterboxed
+ * in a 5:3 strip across its middle. This is how many screen px one viewBox unit
+ * spans there; it matches a typical desktop window, so markers, labels, and
+ * halos come out the same size on a phone as they do on a monitor.
+ */
+const MOBILE_PX_PER_UNIT = 1.25;
+
+/** The frame for a container: the fixed desktop sheet, or the container's own shape on a phone. */
+function frameSize(container: HTMLElement): [number, number] {
+  if (!isMobileLayout()) return [FRAME_WIDTH, FRAME_HEIGHT];
+  const { width, height } = container.getBoundingClientRect();
+  if (width < 1 || height < 1) return [FRAME_WIDTH, FRAME_HEIGHT]; // not laid out
+  return [Math.round(width / MOBILE_PX_PER_UNIT), Math.round(height / MOBILE_PX_PER_UNIT)];
+}
+
+/**
  * Renders a dataset as clickable SVG paths. Hover highlighting is pure CSS;
  * click hit-detection is free via the DOM. The engine subscribes with onPick().
  *
@@ -119,6 +155,14 @@ export class MapRenderer {
   private flagsLayer: SVGGElement | null = null;
   /** Planted flags + their anchor, so we can keep them a constant screen size. */
   private readonly flags: { el: SVGGElement; cx: number; cy: number }[] = [];
+  /**
+   * When set (configureFlags), a solved realm whose id carries a flag flies its
+   * own national banner in place of the generic pennant; null leaves the pennant
+   * for every realm. Config, not per-render state — it survives a map reset.
+   */
+  private countryFlags: FlagSet | null = null;
+  /** Size factor for a planted country flag (≈1.2 normally, ≈1.4 in Flags). */
+  private countryFlagSize = 1.2;
   /** Claimed-city dots (Population · Cities) ride here, like flags. */
   private cityLayer: SVGGElement | null = null;
   private readonly cityMarkers: { el: SVGGElement; cx: number; cy: number }[] = [];
@@ -141,17 +185,24 @@ export class MapRenderer {
   /** The scale the flags (and arrow) are currently counter-scaled for. */
   private flagScale = 1;
   private pickHandler: ((id: string) => void) | null = null;
-  private readonly width = 1000;
-  private readonly height = 600;
+  private readonly width: number;
+  private readonly height: number;
+  /** True when the frame was cut to its container (a phone), not the fixed sheet. */
+  private readonly fitted: boolean;
 
   /** Owns the pan/zoom transform, the drag gestures, and click-vs-drag picking. */
   private readonly panZoom: MapViewport;
 
   constructor(container: HTMLElement) {
+    [this.width, this.height] = frameSize(container);
+    const fitted = this.width !== FRAME_WIDTH || this.height !== FRAME_HEIGHT;
+    this.fitted = fitted;
     this.svg = document.createElementNS(SVG_NS, "svg");
     this.svg.setAttribute("class", "map");
     this.svg.setAttribute("viewBox", `0 0 ${this.width} ${this.height}`);
-    this.svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    // A frame cut to its container (phone) is pinned to the top and cropped,
+    // never rescaled, if that container later changes shape — see trackVisible.
+    this.svg.setAttribute("preserveAspectRatio", fitted ? "xMidYMin slice" : "xMidYMid meet");
     this.panZoom = new MapViewport(
       this.svg,
       this.width,
@@ -161,6 +212,29 @@ export class MapRenderer {
     );
     container.appendChild(this.svg);
     container.appendChild(this.makeControls());
+    if (fitted) this.trackVisible(container);
+  }
+
+  /**
+   * Keeps the pan/zoom posted on how much of a phone's frame is on screen. The
+   * frame was cut to the container as it stood; when an on-screen keyboard or a
+   * turn of the phone reshapes that container, the frame is cropped to it, and
+   * the viewport shrinks the resting map to sit whole in what's left.
+   */
+  private trackVisible(container: HTMLElement): void {
+    if (typeof ResizeObserver === "undefined") return;
+    new ResizeObserver(() => {
+      const { width, height } = container.getBoundingClientRect();
+      if (width < 1 || height < 1) return;
+      const pxPerUnit = Math.max(width / this.width, height / this.height);
+      // Within a hair of the whole frame counts as all of it (rounding, a
+      // one-pixel nudge of the header), so the resting map doesn't twitch.
+      const seen = (px: number, full: number) =>
+        px / pxPerUnit > full * 0.98 ? full : px / pxPerUnit;
+      const w = seen(width, this.width);
+      const h = seen(height, this.height);
+      this.panZoom.setVisible((this.width - w) / 2, 0, w, h);
+    }).observe(container);
   }
 
   onPick(handler: (id: string) => void): void {
@@ -207,11 +281,38 @@ export class MapRenderer {
       fitTo,
       this.width,
       this.height,
-      undefined,
+      FIT_PADDING,
       dataset.meta.rotate
     );
     const projection = path.projection<GeoProjection>();
     this.projection = projection;
+    // Where the framed land sits, margin and all — what the resting view keeps
+    // on screen if a phone's keyboard later takes part of the frame.
+    const [[landX0, landY0], [landX1, landY1]] = path.bounds(fitTo as never);
+    this.panZoom.setContent(
+      landX0 - FIT_PADDING,
+      landY0 - FIT_PADDING,
+      landX1 - landX0 + FIT_PADDING * 2,
+      landY1 - landY0 + FIT_PADDING * 2
+    );
+    // The halo rules below are tuned in the desktop frame's units. A phone's
+    // smaller frame shrinks every projected area, which would crown half the map
+    // with halos; this factor converts an area back to what it would measure on
+    // the desktop sheet, for the rules that judge a region's nature (a speck of
+    // an enclave, a true archipelago) rather than its size on this screen.
+    const deskScale = this.fitted
+      ? createFittedPath(
+          dataset.meta.projection,
+          fitTo,
+          FRAME_WIDTH,
+          FRAME_HEIGHT,
+          FIT_PADDING,
+          dataset.meta.rotate
+        )
+          .projection<GeoProjection>()
+          .scale()
+      : projection.scale();
+    const deskArea = (deskScale / projection.scale()) ** 2;
 
     this.svg.appendChild(this.makeDefs()); // the frame clip-path
     this.svg.appendChild(this.makeSea()); // sea fills the framed interior
@@ -331,7 +432,7 @@ export class MapRenderer {
       const isIsland =
         !connectedIds.has(id) ||
         SHARED_ISLAND_IDS.has(id) ||
-        area < ENCLAVE_HALO_FLOOR;
+        area * deskArea < ENCLAVE_HALO_FLOOR;
       if (area < HALO_CREATE_THRESHOLD && isIsland) {
         // A scattered island nation (Marshall Is., Solomon Is.) can't be covered
         // by one centroid circle — most of its isles would stay unreachable, and
@@ -351,8 +452,12 @@ export class MapRenderer {
           halos.appendChild(halo);
           this.track(id, halo);
           // Archipelago hulls stay put at every zoom (persistent); a single
-          // small-region circle fades once its land is big enough to click.
-          this.halos.push({ el: halo, area, persistent: isBlob });
+          // small-region circle fades once its land is big enough to click. So
+          // does the hull of a large island group that only earned one because
+          // a phone's frame is small (Japan, on a world map) — its isles do
+          // become clickable as you zoom in.
+          const persistent = isBlob && area * deskArea < HALO_CREATE_THRESHOLD;
+          this.halos.push({ el: halo, area, persistent });
         }
       }
     }
@@ -513,15 +618,31 @@ export class MapRenderer {
   }
 
   /**
-   * Plants a small generic flag at a region's centroid, labelled with its name.
-   * Flags persist for the rest of the game (one per completed region), turning
-   * the map into a record of where you've been.
+   * Opts the planted markers into real national flags. With `flags` set, a
+   * solved realm whose id carries a flag flies it (scaled by `sizeFactor`)
+   * rather than the generic pennant; realms with no flag on file keep the
+   * pennant. Pass `null` to fly the pennant for every realm. Set once before
+   * play — it's config, so a per-round map reset leaves it intact.
+   */
+  configureFlags(flags: FlagSet | null, sizeFactor: number): void {
+    this.countryFlags = flags;
+    this.countryFlagSize = sizeFactor;
+  }
+
+  /**
+   * Plants a flag at a region's centroid: its own national banner when country
+   * flags are configured and one is on file for the realm, otherwise a small
+   * generic pennant labelled with its name. Flags persist for the rest of the
+   * game (one per completed region), turning the map into a record of where
+   * you've been.
    */
   plantFlag(id: string, name: string): void {
     if (!this.flagsLayer) return;
     const centroid = this.centroidById.get(id);
     if (!centroid) return;
-    const flag = { el: this.makeFlag(name), cx: centroid[0], cy: centroid[1] };
+    const svg = this.countryFlags?.[id];
+    const el = svg ? this.makeCountryFlag(svg, this.countryFlagSize) : this.makeFlag(name);
+    const flag = { el, cx: centroid[0], cy: centroid[1] };
     this.flags.push(flag);
     this.positionFlag(flag);
     this.flagsLayer.appendChild(flag.el);
@@ -558,6 +679,23 @@ export class MapRenderer {
     const xy = this.project(lonlat);
     if (!xy) return;
     const marker = { el: this.makeCityMarker(name), cx: xy[0], cy: xy[1] };
+    this.cityMarkers.push(marker);
+    this.positionFlag(marker);
+    this.cityLayer.appendChild(marker.el);
+  }
+
+  /**
+   * Stars a landmark (with its name) at a lon/lat — the capital of a realm just
+   * solved in the Capitals pursuit, marking where its seat actually stands
+   * beside the flag planted at the realm's heart. Rides the city layer and is
+   * counter-scaled the same way, so it keeps its size on zoom and persists for
+   * the rest of the game.
+   */
+  plotLandmark(lonlat: [number, number], name: string): void {
+    if (!this.cityLayer) return;
+    const xy = this.project(lonlat);
+    if (!xy) return;
+    const marker = { el: this.makeLandmarkMarker(name), cx: xy[0], cy: xy[1] };
     this.cityMarkers.push(marker);
     this.positionFlag(marker);
     this.cityLayer.appendChild(marker.el);
@@ -605,7 +743,15 @@ export class MapRenderer {
     const { scale, tx, ty } = this.panZoom;
     // The graticule lines pan/zoom for free inside the viewport, but their edge
     // labels are pinned to the frame, so they're re-placed on every move.
-    this.gridRenderer.updateLabels(scale, tx, ty, this.width, this.height, FRAME_INSET);
+    this.gridRenderer.updateLabels(
+      scale,
+      tx,
+      ty,
+      this.width,
+      this.height,
+      FRAME_INSET,
+      this.fitted
+    );
     // Flags ride along with pan for free (they're in the viewport); only a zoom
     // changes their counter-scale, so re-lay them out just when the scale moves.
     // Halo visibility is likewise a function of scale, so refresh it here too.
@@ -645,13 +791,13 @@ export class MapRenderer {
     pad.className = "map__pad";
     pad.append(
       this.padSpacer(),
-      this.ctrlButton("▲", "Pan up", () => this.panZoom.nudge(0, 1)),
+      this.ctrlButton("▲", "Pan up", () => this.panZoom.nudge(0, 1), "pan"),
       this.padSpacer(),
-      this.ctrlButton("◀", "Pan left", () => this.panZoom.nudge(1, 0)),
+      this.ctrlButton("◀", "Pan left", () => this.panZoom.nudge(1, 0), "pan"),
       this.ctrlButton("⤣", "Reset view", () => this.panZoom.reset()),
-      this.ctrlButton("▶", "Pan right", () => this.panZoom.nudge(-1, 0)),
+      this.ctrlButton("▶", "Pan right", () => this.panZoom.nudge(-1, 0), "pan"),
       this.padSpacer(),
-      this.ctrlButton("▼", "Pan down", () => this.panZoom.nudge(0, -1)),
+      this.ctrlButton("▼", "Pan down", () => this.panZoom.nudge(0, -1), "pan"),
       this.padSpacer()
     );
 
@@ -669,11 +815,13 @@ export class MapRenderer {
   private ctrlButton(
     label: string,
     aria: string,
-    onClick: () => void
+    onClick: () => void,
+    kind?: string
   ): HTMLButtonElement {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "map__ctrl";
+    // The kind lets the phone layout drop the arrows, which a drag replaces there.
+    btn.className = "map__ctrl" + (kind ? ` map__ctrl--${kind}` : "");
     btn.textContent = label;
     btn.setAttribute("aria-label", aria);
     btn.addEventListener("click", onClick);
@@ -754,6 +902,58 @@ export class MapRenderer {
     return g;
   }
 
+  /**
+   * Builds a planted national flag at the local origin — the realm's own banner
+   * flown from a short staff, in place of the generic pennant. The cloth is an
+   * `<image>` of the flag SVG (carried as a data URI), so each flag renders as
+   * its own isolated document: any number can fly at once with no risk of their
+   * internal clip/gradient ids colliding. `sizeFactor` scales the whole marker;
+   * the 4×3 cloth matches the source flags' aspect, so it never warps.
+   */
+  private makeCountryFlag(svg: string, sizeFactor: number): SVGGElement {
+    const w = COUNTRY_FLAG_W * sizeFactor;
+    const h = w * 0.75; // source flags are 4×3
+    const top = -COUNTRY_FLAG_POLE * sizeFactor;
+
+    const g = document.createElementNS(SVG_NS, "g");
+    g.setAttribute("class", "map__flag map__flag--country");
+
+    // Inner group carries the plant animation, so it can't clobber the transform.
+    const rise = document.createElementNS(SVG_NS, "g");
+    rise.setAttribute("class", "map__flag-rise");
+
+    const pole = document.createElementNS(SVG_NS, "line");
+    pole.setAttribute("class", "map__flag-pole");
+    pole.setAttribute("x1", "0");
+    pole.setAttribute("y1", "0");
+    pole.setAttribute("x2", "0");
+    pole.setAttribute("y2", String(top));
+
+    const href = "data:image/svg+xml," + encodeURIComponent(svg);
+    const img = document.createElementNS(SVG_NS, "image");
+    img.setAttribute("class", "map__flag-img");
+    img.setAttribute("x", "0");
+    img.setAttribute("y", String(top));
+    img.setAttribute("width", String(w));
+    img.setAttribute("height", String(h));
+    img.setAttribute("preserveAspectRatio", "none");
+    img.setAttribute("href", href);
+    // Older renderers (e.g. the standalone file:// build) still read xlink:href.
+    img.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", href);
+
+    // A hairline frame around the cloth, crisp at any zoom.
+    const border = document.createElementNS(SVG_NS, "rect");
+    border.setAttribute("class", "map__flag-border");
+    border.setAttribute("x", "0");
+    border.setAttribute("y", String(top));
+    border.setAttribute("width", String(w));
+    border.setAttribute("height", String(h));
+
+    rise.append(pole, img, border);
+    g.append(rise);
+    return g;
+  }
+
   /** Builds a claimed-city marker (a dot and its name) at the local origin. */
   private makeCityMarker(name: string): SVGGElement {
     const g = document.createElementNS(SVG_NS, "g");
@@ -777,6 +977,36 @@ export class MapRenderer {
     label.textContent = name;
 
     rise.append(dot, label);
+    g.append(rise);
+    return g;
+  }
+
+  /** Builds a landmark marker (a five-pointed star and its name) at the local origin. */
+  private makeLandmarkMarker(name: string): SVGGElement {
+    const g = document.createElementNS(SVG_NS, "g");
+    g.setAttribute("class", "map__landmark");
+
+    // Inner group carries the drop-in animation, clear of the position transform.
+    const rise = document.createElementNS(SVG_NS, "g");
+    rise.setAttribute("class", "map__landmark-rise");
+
+    // The cartographer's capital star, centred on the spot it marks.
+    const star = document.createElementNS(SVG_NS, "path");
+    star.setAttribute("class", "map__landmark-star");
+    star.setAttribute(
+      "d",
+      "M0,-4 L0.94,-1.29 L3.8,-1.24 L1.52,0.49 L2.35,3.24 L0,1.6 " +
+        "L-2.35,3.24 L-1.52,0.49 L-3.8,-1.24 L-0.94,-1.29 Z"
+    );
+
+    const label = document.createElementNS(SVG_NS, "text");
+    label.setAttribute("class", "map__landmark-label");
+    label.setAttribute("x", "0");
+    label.setAttribute("y", "-6");
+    label.setAttribute("text-anchor", "middle");
+    label.textContent = name;
+
+    rise.append(star, label);
     g.append(rise);
     return g;
   }

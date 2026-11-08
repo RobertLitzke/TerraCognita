@@ -562,6 +562,17 @@ body {
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
+/* A planted national flag: the cloth image and its hairline frame. */
+.map__flag-img {
+  /* A soft drop shadow lifts the cloth off the land it crowns. */
+  filter: drop-shadow(0 1px 1.5px rgba(28, 17, 8, 0.5));
+}
+.map__flag-border {
+  fill: none;
+  stroke: var(--brown-dark);
+  stroke-width: 0.6;
+  vector-effect: non-scaling-stroke;
+}
 
 /* ===================== Zoom & pan controls ===================== */
 
@@ -795,6 +806,118 @@ code {
 .config__surprise-link:hover {
   color: var(--brown-dark);
 }
+
+/* The right-hand header cluster: the "surprise" link beside the gear button. */
+.config__actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+.config__settings {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  margin-top: 0.1rem;
+  color: var(--brown);
+  background: rgba(233, 220, 191, 0.55);
+  border: 1px solid rgba(122, 63, 41, 0.3);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 120ms, border-color 120ms, background 120ms;
+}
+.config__settings:hover {
+  color: var(--brown-dark);
+  border-color: rgba(122, 63, 41, 0.55);
+  background: rgba(221, 203, 163, 0.7);
+}
+.config__settings-icon {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+/* ---- Settings modal ---- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(28, 20, 10, 0.5);
+  animation: tc-fade-in 160ms ease both;
+}
+.modal {
+  width: min(30rem, 100%);
+  background:
+    radial-gradient(140% 120% at 50% 0%, #f3ead0 0%, var(--panel) 60%, var(--parchment) 100%);
+  border: 1.5px solid var(--frame-line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  padding: 1.3rem 1.5rem 1.5rem;
+  animation: tc-modal-rise 180ms cubic-bezier(0.2, 0.85, 0.3, 1.1) both;
+}
+@keyframes tc-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes tc-modal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.modal__title {
+  margin: 0;
+  font-size: 1.45rem;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+.modal__close {
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--ink-soft);
+  background: none;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.modal__close:hover {
+  color: var(--brown-dark);
+  background: rgba(122, 63, 41, 0.1);
+}
+.modal__intro {
+  margin: 0.15rem 0 1rem;
+  font-style: italic;
+  color: var(--ink-faint);
+  font-size: 0.92rem;
+}
+.modal__options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
 .config__ornament {
   text-align: center;
   color: var(--gold);
@@ -993,6 +1116,19 @@ code {
 .region--active .region__count {
   color: var(--ink);
   font-weight: 700;
+}
+
+/* The phone layout's region picker (see "Mobile" at the foot of this file): a
+   chosen-region row that opens the search and list as a sheet. On desktop the
+   row is hidden and the sheet's wrapper dissolves, so the column is unchanged. */
+.region.region-summary {
+  display: none;
+}
+.region-sheet {
+  display: contents;
+}
+.region-sheet__head {
+  display: none;
 }
 
 /* ---- Pursuit pills ---- */
@@ -1727,6 +1863,14 @@ code {
 .name-option.is-active .name-option__hit {
   color: #3a2c1c;
 }
+/* The alternate name an entry was found by ("Astana · Nur-Sultan"). */
+.name-option__via {
+  font-style: italic;
+  color: var(--ink-soft);
+}
+.name-option.is-active .name-option__via {
+  color: #3a2c1c;
+}
 .name-submit {
   font-family: var(--serif);
   background: var(--gold);
@@ -2010,6 +2154,34 @@ code {
 .map__city-label {
   font-family: var(--serif);
   font-size: 7px;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--parchment);
+  stroke-width: 2.3px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Capital stars (Capitals pursuit): dropped where a solved realm's seat stands.
+   Red against the gold flags and city dots, as on a printed atlas; the italic
+   label tells the capital's name from the realm's upright one beneath its flag. */
+.map__landmark-rise {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: tc-plant 450ms cubic-bezier(0.2, 0.85, 0.3, 1.25) both;
+}
+.map__landmark-star {
+  fill: var(--red);
+  stroke: var(--parchment);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  vector-effect: non-scaling-stroke;
+}
+.map__landmark-label {
+  font-family: var(--serif);
+  font-size: 7px;
+  font-style: italic;
   fill: var(--ink);
   paint-order: stroke;
   stroke: var(--parchment);
@@ -2379,4 +2551,873 @@ code {
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   color: var(--brown);
+}
+
+/* ==========================================================================
+   Mobile — the phone layout
+   Everything below is scoped to a narrow screen (a phone held upright) or a
+   short one (a phone on its side); a desktop window never matches, so nothing
+   above is altered. The same query is mirrored in src/core/device.ts, which is
+   how the map knows to cut its frame to the screen.
+
+   The shape of it: the menu becomes one scrolling page with the region list
+   tucked into a sheet and Set Forth pinned in reach of the thumb; in play the
+   HUD stops floating over the map and becomes a compact header above it, with
+   every typed answer up there too — clear of the on-screen keyboard.
+   ========================================================================== */
+
+@media (max-width: 760px), (max-height: 500px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  button,
+  label,
+  input,
+  .map {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Screens grow with their content and the page scrolls, rather than each
+     being a fixed 100vh box (which a phone's collapsing toolbar gets wrong). */
+  #app,
+  .screen {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  /* ------------------------------ Menu ------------------------------ */
+
+  /* No card: the parchment runs edge to edge and the page itself scrolls. */
+  .settings {
+    display: block;
+    padding: 0;
+  }
+  .config {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    max-height: none;
+    overflow: visible;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+  .config__frame {
+    border: none;
+    border-radius: 0;
+    padding: calc(1.1rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right))
+      calc(1.25rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left));
+  }
+
+  /* Title with the gear beside it; the "surprise" link drops to its own line. */
+  .config__header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    gap: 0.2rem 0.75rem;
+  }
+  .config__actions {
+    display: contents;
+  }
+  .config__eyebrow {
+    font-size: 0.56rem;
+    letter-spacing: 0.2em;
+  }
+  .config__title {
+    font-size: clamp(1.8rem, 9.4vw, 2.5rem);
+    white-space: nowrap;
+  }
+  .config__settings {
+    grid-column: 2;
+    grid-row: 1;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0;
+  }
+  .config__surprise {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    text-align: left;
+    padding: 0;
+  }
+  .config__surprise-eyebrow {
+    display: none;
+  }
+  .config__surprise-link {
+    min-height: 2.5rem;
+    padding: 0.3rem 0;
+    font-size: 1rem;
+  }
+  .config__ornament {
+    margin: 0 0 0.9rem;
+  }
+  .config__body {
+    grid-template-columns: 1fr;
+    gap: 1.4rem;
+  }
+
+  /* Regions: just the chosen one in the page; the catalogue lives in a sheet. */
+  .region {
+    min-height: 3rem;
+  }
+  .region.region-summary {
+    display: flex;
+  }
+  /* The name over its qualifier, each trimmed with an ellipsis, so a long
+     one ("North America · countries in") is never cut off mid-letter. */
+  .region__name {
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.2;
+  }
+  .region__title,
+  .region__desc {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .region__sep {
+    display: none;
+  }
+  .region-summary__change {
+    flex: none;
+    font-size: 1.7rem;
+    line-height: 0.8;
+    color: var(--brown-dark);
+  }
+  .region-sheet {
+    display: none;
+  }
+  .region-sheet.is-open {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    padding: calc(0.9rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right)) 0
+      calc(1rem + env(safe-area-inset-left));
+    background:
+      radial-gradient(140% 120% at 50% 0%, #f3ead0 0%, var(--panel) 60%, var(--parchment) 100%);
+    animation: tc-sheet-rise 220ms cubic-bezier(0.2, 0.85, 0.3, 1) both;
+  }
+  .region-sheet__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.7rem;
+  }
+  .region-sheet .modal__close {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: -0.5rem;
+    font-size: 1.9rem;
+  }
+  .region-sheet .regions {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+  }
+  /* 16px type keeps iOS from zooming the page when a field takes focus. */
+  .search__input {
+    font-size: 1rem;
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+  }
+
+  /* Finger-sized targets for the pursuit, its variations, and the perils. */
+  .pills,
+  .durations {
+    gap: 0.5rem;
+  }
+  .pill,
+  .duration {
+    min-height: 2.75rem;
+  }
+  .duration {
+    flex: 1;
+    padding-left: 0.4rem;
+    padding-right: 0.4rem;
+    white-space: nowrap;
+  }
+  .variations {
+    grid-template-columns: 1fr;
+    gap: 0.55rem;
+  }
+  .trial {
+    flex-wrap: wrap;
+    min-height: 3.25rem;
+    padding: 0.65rem 0.8rem;
+  }
+  .trial__check {
+    width: 22px;
+    height: 22px;
+  }
+  /* A peril's tunable drops under its blurb rather than squeezing it. */
+  .trial__param-wrap {
+    flex-basis: 100%;
+    padding-left: calc(22px + 32px + 1.4rem);
+  }
+  .trial__param {
+    width: 4rem;
+    font-size: 1rem;
+    padding: 0.4rem 0.3rem;
+  }
+
+  /* Set Forth rides the foot of the screen until the page scrolls to it; a
+     parchment glow keeps whatever passes beneath it from crowding the button. */
+  .setforth {
+    position: sticky;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    z-index: 5;
+    margin-top: 1.3rem;
+    padding: 0.95rem 1.2rem;
+    font-size: 1.2rem;
+    box-shadow:
+      0 0 0 0.45rem rgba(239, 228, 202, 0.9),
+      0 0 1.2rem 0.9rem rgba(239, 228, 202, 0.85),
+      0 6px 16px rgba(58, 44, 28, 0.3);
+  }
+  .setforth__badge {
+    top: -9px;
+    right: -6px;
+    width: 30px;
+    height: 30px;
+    font-size: 0.9rem;
+  }
+  .btn--link {
+    min-height: 2.75rem;
+  }
+
+  /* The settings dialog rises from the foot of the screen as a sheet. */
+  .modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .modal {
+    width: 100%;
+    border-width: 1.5px 0 0;
+    border-radius: 18px 18px 0 0;
+    padding: 1.1rem calc(1.1rem + env(safe-area-inset-right))
+      calc(1.4rem + env(safe-area-inset-bottom)) calc(1.1rem + env(safe-area-inset-left));
+    animation-name: tc-sheet-rise;
+  }
+  .modal__close {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: -0.5rem;
+    font-size: 1.9rem;
+  }
+
+  /* --------------------------- In play: frame --------------------------- */
+
+  /* A column: the HUD as a header in the flow, the map filling what is left.
+     The height follows the *visible* viewport (--vvh, see device.ts), so the
+     screen ends at the top of the keyboard instead of running on beneath it.
+     Touch gestures here are the game's own (the map pans and pinches itself);
+     the browser's are switched off so a stray drag cannot scroll or reload. */
+  html:has(.game) {
+    overscroll-behavior: none;
+  }
+  .game {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    height: var(--vvh, 100dvh);
+    min-height: 0;
+    touch-action: none;
+  }
+  .game__map {
+    position: relative;
+    inset: auto;
+    order: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+  }
+  .game__hud {
+    position: static;
+    inset: auto;
+    order: 0;
+    flex: none;
+    pointer-events: auto;
+    padding: calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 6px
+      calc(8px + env(safe-area-inset-left));
+  }
+
+  /* The corner groups dissolve, so the stats line up as one strip of chips
+     with the banner (and any perils) on full-width rows beneath it. */
+  .hud__top {
+    position: static;
+    padding: 0;
+    gap: 4px;
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+  .hud__top .hud__corner,
+  .hud__cluster {
+    display: contents;
+  }
+  .hud__stat {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: center;
+    padding: 0.24rem 0.4rem 0.2rem;
+    border-radius: 7px;
+    box-shadow: 0 2px 5px rgba(28, 20, 10, 0.22), var(--hud-rim);
+  }
+  .hud__label {
+    font-size: 0.5rem;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  .hud__value {
+    white-space: nowrap;
+  }
+  .hud__num,
+  .hud__clock {
+    font-size: 0.95rem;
+  }
+  .hud__den {
+    font-size: 0.7rem;
+  }
+  .hud__stat--worth .hud__value {
+    gap: 0.3rem;
+  }
+  .hud__dots {
+    gap: 3px;
+  }
+  .pip {
+    width: 7px;
+    height: 7px;
+  }
+  .hud__quit {
+    border-radius: 7px;
+    box-shadow: 0 2px 5px rgba(28, 20, 10, 0.22), var(--hud-rim);
+  }
+  /* Depart keeps only its arrow, as a square button at the head of the strip. */
+  .hud__quit--depart {
+    flex: none;
+    width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+    font-size: 1.2rem;
+    letter-spacing: 0;
+  }
+  .hud__quit-label {
+    display: none;
+  }
+
+  /* ------------------------- In play: the banner ------------------------- */
+
+  .hud__top .prompt {
+    order: 1;
+    flex: 1 0 100%;
+    min-width: 0;
+    padding: 0.42rem 0.9rem 0.5rem;
+    border-radius: 9px;
+    box-shadow: 0 2px 5px rgba(28, 20, 10, 0.22);
+  }
+  .prompt::before {
+    display: none;
+  }
+  .prompt::after {
+    inset: 3px;
+  }
+  .prompt__eyebrow {
+    gap: 0.45rem;
+    font-size: 0.56rem;
+    letter-spacing: 0.14em;
+  }
+  /* Room for two lines whatever the name, so a long one ("Democratic Republic
+     of the Congo") does not push the map down when it comes up. */
+  .prompt__name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.3em;
+    margin: 0.06rem 0 0;
+    font-size: clamp(1.05rem, 5.6vw, 1.4rem);
+    line-height: 1.15;
+    letter-spacing: 0.05em;
+    text-wrap: balance;
+  }
+  /* The scoring rule is already told by the Worth pips. */
+  .prompt__rule {
+    display: none;
+  }
+
+  /* Flags pursuit: the flag sits beside its lead-in, not stacked over it. */
+  .hud__top .prompt--flag {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 0.85rem;
+    padding: 0.5rem 0.9rem;
+    text-align: left;
+  }
+  .prompt--flag .prompt__flag {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 100px;
+    height: 75px;
+    margin: 0;
+  }
+  .prompt--flag .prompt__eyebrow {
+    grid-column: 2;
+    justify-content: flex-start;
+    line-height: 1.5;
+  }
+  .prompt--flag .prompt__orn {
+    display: none;
+  }
+  /* With no realm named beside it, the lead-in centres on the flag alone. */
+  .prompt--flag:not(:has(.prompt__name)) .prompt__eyebrow {
+    grid-row: 1 / span 2;
+  }
+  .prompt--flag:has(.prompt__name) .prompt__eyebrow {
+    align-self: end;
+  }
+  .prompt--flag .prompt__name {
+    grid-column: 2;
+    align-self: start;
+    justify-content: flex-start;
+    min-height: 0;
+    font-size: 1.1rem;
+  }
+  .prompt--flag .name-selector {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  .name-selector {
+    margin: 0.4rem 0 0.1rem;
+  }
+  .name-field {
+    min-width: 0;
+  }
+  .name-input {
+    font-size: 1rem;
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
+  }
+  .name-submit {
+    padding: 0.5rem 0.9rem;
+    white-space: nowrap;
+  }
+  .name-option {
+    padding: 0.62rem 0.6rem;
+    font-size: 1rem;
+  }
+
+  /* ------------------------- In play: the perils ------------------------- */
+
+  /* The panel flattens to one strip of little chips — each peril, emblem and
+     live status line — that scrolls sideways if there are more than fit, so
+     however many are in play the header stays the same height. */
+  .perils {
+    order: 2;
+    flex: 1 0 100%;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+  }
+  .perils__head {
+    display: none;
+  }
+  .perils__list {
+    display: flex;
+    gap: 4px;
+    padding: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    touch-action: pan-x;
+    overscroll-behavior: contain;
+  }
+  .perils__list::-webkit-scrollbar {
+    display: none;
+  }
+  .peril,
+  .peril + .peril {
+    flex: 1 0 auto;
+    gap: 0.4rem;
+    padding: 3px 0.65rem 3px 3px;
+    background: var(--hud-fill);
+    border: 1px solid var(--hud-edge);
+    border-radius: 999px;
+    box-shadow: var(--hud-rim);
+  }
+  .peril__emblem {
+    width: 22px;
+    height: 22px;
+    padding: 4px;
+  }
+  .peril__name {
+    display: none;
+  }
+  .peril__status {
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+
+  /* -------------------------- In play: the map -------------------------- */
+
+  /* A drag pans and a pinch zooms, so the arrow pad goes; what remains is a
+     short stack of thumb-sized buttons: zoom in, zoom out, reset. */
+  .map__controls {
+    right: calc(10px + env(safe-area-inset-right));
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+  .map__pad {
+    display: contents;
+  }
+  .map__pad-spacer,
+  .map__ctrl--pan {
+    display: none;
+  }
+  .map__zoom {
+    order: -1;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .map__ctrl,
+  .map__zoom .map__ctrl {
+    width: 40px;
+    height: 40px;
+    font-size: 1.25rem;
+    border-radius: 9px;
+    box-shadow: 0 3px 8px rgba(28, 20, 10, 0.3);
+  }
+
+  /* Feedback sits at the foot of the map, clear of the zoom buttons. */
+  .toast {
+    left: calc(12px + env(safe-area-inset-left));
+    right: calc(62px + env(safe-area-inset-right));
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    width: fit-content;
+    max-width: calc(100% - 74px);
+    margin: 0 auto;
+    padding: 0.55rem 1rem;
+    font-size: 0.92rem;
+    text-align: center;
+    transform: translateY(10px);
+  }
+  .toast--show {
+    transform: translateY(0);
+  }
+
+  /* ----------------------- Population (conquest) ----------------------- */
+
+  /* Header, top to bottom: Depart · share held · the glass · End; the claim
+     box (up here so the keyboard cannot cover it); then the roll as one line. */
+  .game__hud.conquest {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .conquest-panel {
+    border-radius: 7px;
+    box-shadow: 0 2px 5px rgba(28, 20, 10, 0.22), var(--hud-rim);
+  }
+  /* Share held, boiled down to the figure, the realm count, and the bar. */
+  .conquest-held {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    gap: 3px 0.5rem;
+    padding: 0.36rem 0.6rem 0.4rem;
+  }
+  .conquest-held__head,
+  .conquest-held__figure {
+    display: contents;
+  }
+  .conquest-held .conquest-panel__eyebrow,
+  .conquest-held__souls,
+  .conquest-bar__scale {
+    display: none;
+  }
+  .conquest-held__pct {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 1.2rem;
+  }
+  .conquest-held__realms {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right;
+    font-size: 0.54rem;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .conquest-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .conquest-bar__track {
+    height: 7px;
+  }
+  .conquest-glass {
+    flex: none;
+  }
+  .conquest-glass .hud__label {
+    display: none;
+  }
+  .conquest-glass__clock {
+    font-size: 1.1rem;
+  }
+  /* "End the run" shortens to "End". */
+  .conquest-glass__end {
+    flex: none;
+    padding: 0 0.75rem;
+    font-size: 0;
+  }
+  .conquest-glass__end::after {
+    content: "End";
+    font-size: 0.74rem;
+  }
+
+  .conquest-claim {
+    position: static;
+    order: 1;
+    transform: none;
+    width: auto;
+  }
+  .conquest-claim__field {
+    border-radius: 9px;
+    padding: 0.3rem 0.35rem 0.3rem 0.75rem;
+    box-shadow: 0 2px 5px rgba(28, 20, 10, 0.22);
+  }
+  .conquest-claim__input {
+    min-width: 0;
+    font-size: 1.05rem;
+    padding: 0.35rem 0.2rem;
+  }
+  .conquest-claim__btn {
+    padding: 0.55rem 0.7rem;
+    font-size: 0.74rem;
+    white-space: nowrap;
+  }
+  .conquest-claim__hint {
+    display: none;
+  }
+
+  .conquest-roll {
+    position: static;
+    order: 2;
+    width: auto;
+    display: flex;
+    align-items: center;
+    min-height: 1.8rem;
+    padding: 0.2rem 0.7rem;
+    overflow: hidden;
+  }
+  /* Its title stands in only until the first claim lands. */
+  .conquest-roll:has(.conquest-roll__row) .conquest-panel__eyebrow {
+    display: none;
+  }
+  .conquest-roll__list {
+    flex-direction: row;
+    gap: 1rem;
+    margin: 0;
+    white-space: nowrap;
+  }
+  .conquest-roll__row {
+    flex: none;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+  }
+  .conquest-roll__flavor {
+    display: none;
+  }
+
+  /* The closing card scrolls within the overlay; its three breakdown columns
+     become a sideways-swiped strip rather than three slivers. */
+  .conquest-end {
+    z-index: 20;
+    align-items: flex-start;
+    padding: calc(0.75rem + env(safe-area-inset-top)) 0.75rem
+      calc(0.75rem + env(safe-area-inset-bottom));
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+  }
+  .conquest-end__card {
+    margin: auto;
+  }
+  .conquest-end__card .results__stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .conquest-end__card .results__stat:first-child {
+    grid-column: 1 / -1;
+  }
+  .conquest-recap {
+    display: flex;
+    gap: 0.6rem;
+    margin: 0 -1.1rem 1.3rem;
+    padding: 0 1.1rem 0.3rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y;
+  }
+  .conquest-recap::-webkit-scrollbar {
+    display: none;
+  }
+  .conquest-recap__col {
+    flex: 1 0 80%;
+    min-width: 0;
+    scroll-snap-align: center;
+    padding: 0.7rem 0.8rem;
+    background: var(--parchment);
+    border-radius: var(--radius);
+  }
+  .conquest-recap__list {
+    max-height: none;
+  }
+  .conquest-recap__row {
+    font-size: 0.84rem;
+    padding: 0.16rem 0;
+  }
+  /* Reviewing the map: the way back sits at its foot, beside the zoom stack. */
+  .conquest-review {
+    top: auto;
+    left: calc(10px + env(safe-area-inset-left));
+    right: calc(60px + env(safe-area-inset-right));
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    transform: none;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.4rem 0.4rem 0.4rem 0.8rem;
+  }
+  .conquest-review__note {
+    font-size: 0.74rem;
+    line-height: 1.25;
+  }
+  .conquest-review__back {
+    flex: none;
+    padding: 0.55rem 0.8rem;
+    font-size: 0.74rem;
+    white-space: nowrap;
+  }
+
+  /* ------------------------------ Results ------------------------------ */
+
+  .results {
+    padding: calc(1rem + env(safe-area-inset-top)) 0.85rem
+      calc(1rem + env(safe-area-inset-bottom));
+  }
+  .results__card {
+    padding: 1.5rem 1.1rem 1.3rem;
+  }
+  .results__title {
+    font-size: 1.7rem;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .results__subtitle {
+    margin-bottom: 1.1rem;
+  }
+  .results__stats {
+    gap: 0.6rem;
+    margin-bottom: 1.3rem;
+  }
+  .results__stat {
+    padding: 0.7rem 0.5rem;
+  }
+  .results__stat-value {
+    font-size: 1.4rem;
+  }
+  .results__actions .btn--primary,
+  .results__actions .btn--ghost {
+    width: 100%;
+  }
+  .error {
+    margin: 1rem;
+    padding: 1.2rem 1.3rem;
+  }
+}
+
+@keyframes tc-sheet-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* A phone on its side has no height to spare for a header: the HUD becomes a
+   rail down the left edge and the map takes the rest of the width. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .game {
+    flex-direction: row;
+  }
+  .game__hud {
+    width: 236px;
+    overflow-y: auto;
+    padding: calc(6px + env(safe-area-inset-top)) 6px calc(6px + env(safe-area-inset-bottom))
+      calc(8px + env(safe-area-inset-left));
+    scrollbar-width: none;
+  }
+  .hud__top {
+    align-content: flex-start;
+  }
+  .conquest-held {
+    flex: 1 0 100%;
+    order: 1;
+  }
+  .toast {
+    left: calc(248px + env(safe-area-inset-left));
+  }
+  .conquest-review {
+    left: calc(246px + env(safe-area-inset-left));
+  }
+}
+
+/* A touchscreen has no hover, but a tap leaves :hover stuck on whatever was
+   touched — a gold land that was never chosen, a pill left lifted. Undo those. */
+@media (hover: none) {
+  .map__region:not([data-state]):hover {
+    fill: var(--rest-fill, var(--land));
+  }
+  .map__region--unavailable:hover {
+    fill: var(--land-context);
+  }
+  .map__halo:not([data-state]):hover {
+    fill-opacity: 0.2;
+    stroke-opacity: 0.6;
+  }
+  .map__halo-blob:not([data-state]):hover .map__halo-hull {
+    fill-opacity: 0.2;
+    stroke-opacity: 0.6;
+  }
+  .map__river-group:not([data-state]):hover .map__river {
+    stroke: var(--river);
+    stroke-width: 1.6;
+  }
+  .map__peak-marker:hover .map__peak:not([data-state]) {
+    fill: var(--peak);
+  }
+  .pill:not(.pill--disabled):hover:not(:active),
+  .variation:hover:not(:active) {
+    transform: none;
+    box-shadow: none;
+  }
 }

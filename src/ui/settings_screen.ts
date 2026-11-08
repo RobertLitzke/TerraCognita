@@ -3,6 +3,7 @@ import {
   BORDERS_KEY,
   DatasetMeta,
   datasetSupports,
+  FLAGS_KEY,
   Manifest,
 } from "../core/geography";
 import { Challenge, SelectedChallenge } from "../game/challenge";
@@ -27,6 +28,12 @@ export interface SettingsSelection {
   includeTerritories: boolean;
   /** Round length for a timed (conquest) pursuit; ignored by round pursuits. */
   durationMs: number;
+  /**
+   * The deeper "plant country flags" setting: fly each solved realm's own flag
+   * on the map. `undefined` ⇒ follow the per-pursuit default (on for Flags, off
+   * elsewhere); the runner resolves it. Persisted/shared only when chosen.
+   */
+  plantCountryFlag?: boolean;
 }
 
 /**
@@ -43,6 +50,8 @@ export interface StoredSettings {
   includeTerritories: boolean;
   /** Round length in minutes for a timed pursuit; matches the duration picker. */
   durationMin: number;
+  /** Plant national flags on solved realms; omitted ⇒ per-pursuit default. */
+  plantCountryFlag?: boolean;
 }
 
 /** The landing screen: pick a region, a pursuit + variant, trials, and options. */
@@ -56,6 +65,17 @@ export class SettingsScreen {
   private includeTerritories = false;
   private durationMin = DEFAULT_DURATION_MIN;
   private query = "";
+  /**
+   * The deeper "plant country flags" choice. `undefined` means the user hasn't
+   * touched it, so the per-pursuit default applies (see effectivePlantFlag).
+   */
+  private plantCountryFlag: boolean | undefined;
+  /** The open settings modal + its Escape handler, while it's up. */
+  private settingsOverlay: HTMLElement | null = null;
+  private settingsKeydown: ((e: KeyboardEvent) => void) | null = null;
+  /** The phone layout's region picker: the chosen-region row and the sheet it opens. */
+  private regionSummary: HTMLElement | null = null;
+  private regionSheet: HTMLElement | null = null;
 
   constructor(
     private readonly root: HTMLElement,
@@ -91,6 +111,9 @@ export class SettingsScreen {
       this.selectedDatasetId = initial.dataset;
     }
     this.includeTerritories = initial.includeTerritories;
+    if (typeof initial.plantCountryFlag === "boolean") {
+      this.plantCountryFlag = initial.plantCountryFlag;
+    }
     if (DURATION_CHOICES.includes(initial.durationMin)) {
       this.durationMin = initial.durationMin;
     }
@@ -111,6 +134,28 @@ export class SettingsScreen {
     this.syncDataset();
 
     const list = el("div", { class: "regions" });
+    // The catalogue is too long to sit inline on a phone: there the column shows
+    // only the chosen region (the summary), which opens the search and list as a
+    // full-screen sheet. On desktop the summary is hidden and the sheet's wrapper
+    // dissolves (display: contents), leaving the search and list in the column.
+    this.regionSummary = el("button", {
+      class: "region region--active region-summary",
+      attrs: { type: "button", "aria-haspopup": "dialog" },
+      on: { click: () => this.openRegionSheet(list) },
+    });
+    this.regionSheet = el("div", { class: "region-sheet" }, [
+      el("div", { class: "region-sheet__head" }, [
+        el("h2", { class: "modal__title", text: "Choose a Region" }),
+        el("button", {
+          class: "modal__close",
+          attrs: { type: "button", "aria-label": "Close" },
+          html: "&times;",
+          on: { click: () => this.closeRegionSheet() },
+        }),
+      ]),
+      this.renderSearch(list),
+      list,
+    ]);
 
     const screen = el("main", { class: "screen settings" }, [
       el("div", { class: "config" }, [
@@ -120,8 +165,8 @@ export class SettingsScreen {
           el("div", { class: "config__body" }, [
             el("section", { class: "config__col config__col--regions" }, [
               this.sectionHead("Regions"),
-              this.renderSearch(list),
-              list,
+              this.regionSummary,
+              this.regionSheet,
             ]),
             el("section", { class: "config__col config__col--pursuit" }, [
               this.sectionHead("Pursuit"),
@@ -139,6 +184,7 @@ export class SettingsScreen {
     ]);
 
     this.renderList(list);
+    this.syncRegionSummary();
     this.root.append(screen);
   }
 
@@ -164,13 +210,17 @@ export class SettingsScreen {
   }
 
   /**
-   * The perils offered under the selected pursuit: every unscoped challenge, plus
-   * any whose `pursuits` list names this pursuit. Keeps a flag-only aid (Named
-   * Banners) off pursuits where it would do nothing.
+   * The perils offered under the selected pursuit and variant: every unscoped
+   * challenge, plus any whose `pursuits` (and `variants`, when it has them) name
+   * the current choice. Keeps a flag-only aid (Named Banners) off pursuits where
+   * it would do nothing, and off the variant where it would give the answer away.
    */
   private visibleChallenges(): Challenge[] {
+    const variantId = this.currentVariant()?.id ?? "";
     return this.challenges.filter(
-      (c) => !c.pursuits || c.pursuits.includes(this.selectedPursuitId)
+      (c) =>
+        (!c.pursuits || c.pursuits.includes(this.selectedPursuitId)) &&
+        (!c.variants || c.variants.includes(variantId))
     );
   }
 
@@ -199,15 +249,119 @@ export class SettingsScreen {
         }),
         el("h1", { class: "config__title", text: "Terra Cognita" }),
       ]),
-      el("div", { class: "config__surprise" }, [
-        el("p", { class: "config__surprise-eyebrow", text: "Surprise me" }),
+      el("div", { class: "config__actions" }, [
+        el("div", { class: "config__surprise" }, [
+          el("p", { class: "config__surprise-eyebrow", text: "Surprise me" }),
+          el("button", {
+            class: "config__surprise-link",
+            html: "&#10022; Chart an unknown course",
+            on: { click: () => this.surprise() },
+          }),
+        ]),
         el("button", {
-          class: "config__surprise-link",
-          html: "&#10022; Chart an unknown course",
-          on: { click: () => this.surprise() },
-        }),
+          class: "config__settings",
+          attrs: {
+            type: "button",
+            "aria-label": "Expedition settings",
+            title: "Expedition settings",
+          },
+          on: { click: () => this.openSettingsModal() },
+        }, [icon("sliders", "config__settings-icon")]),
       ]),
     ]);
+  }
+
+  // ------------------------------------------------------------- settings ---
+
+  /** Whether the selected pursuit flies flags (its mode prompts with a banner). */
+  private isFlagsPursuit(): boolean {
+    return this.currentVariant()?.regionKey === FLAGS_KEY;
+  }
+
+  /**
+   * The resolved "plant country flags" state for the UI: the user's explicit
+   * choice when made, else the per-pursuit default (on for Flags, off elsewhere).
+   * Mirrors how the runner resolves it, so the toggle reflects what will happen.
+   */
+  private effectivePlantFlag(): boolean {
+    return this.plantCountryFlag ?? this.isFlagsPursuit();
+  }
+
+  /**
+   * Opens the deeper-settings modal: a parchment dialog over the menu carrying
+   * the finer adjustments. Dismissed by the close control, a backdrop click, or
+   * Escape. Toggles here mutate state directly — they don't touch the visible
+   * setup screen, so no re-render is needed.
+   */
+  private openSettingsModal(): void {
+    if (this.settingsOverlay) return;
+
+    const flagOption = this.trialCard({
+      iconName: "banner",
+      title: "Plant country flags",
+      blurb:
+        "Solved realms fly their own national flag in place of a plain pennant — " +
+        "a touch larger than the marker it replaces, larger still in the Flags pursuit.",
+      checked: this.effectivePlantFlag(),
+      onToggle: (on) => (this.plantCountryFlag = on),
+    });
+
+    const closeBtn = el("button", {
+      class: "modal__close",
+      attrs: { type: "button", "aria-label": "Close" },
+      html: "&times;",
+      on: { click: () => this.closeSettingsModal() },
+    });
+
+    const dialog = el(
+      "div",
+      {
+        class: "modal",
+        attrs: { role: "dialog", "aria-modal": "true", "aria-label": "Expedition settings" },
+      },
+      [
+        el("div", { class: "modal__head" }, [
+          el("h2", { class: "modal__title", text: "Expedition Settings" }),
+          closeBtn,
+        ]),
+        el("p", {
+          class: "modal__intro",
+          text: "Finer adjustments for the discerning cartographer.",
+        }),
+        el("div", { class: "modal__options" }, [flagOption]),
+      ]
+    );
+
+    const overlay = el(
+      "div",
+      {
+        class: "modal-overlay",
+        on: {
+          click: (e) => {
+            if (e.target === overlay) this.closeSettingsModal();
+          },
+        },
+      },
+      [dialog]
+    );
+
+    this.settingsKeydown = (e) => {
+      if (e.key === "Escape") this.closeSettingsModal();
+    };
+    window.addEventListener("keydown", this.settingsKeydown);
+
+    this.settingsOverlay = overlay;
+    this.root.append(overlay);
+    closeBtn.focus();
+  }
+
+  private closeSettingsModal(): void {
+    if (this.settingsKeydown) {
+      window.removeEventListener("keydown", this.settingsKeydown);
+      this.settingsKeydown = null;
+    }
+    this.settingsOverlay?.remove();
+    this.settingsOverlay = null;
   }
 
   /** A section heading: a small-caps label, a trailing rule, an optional aside. */
@@ -267,19 +421,56 @@ export class SettingsScreen {
           click: () => {
             this.selectedDatasetId = dataset.id;
             this.renderList(list);
+            this.syncRegionSummary();
+            this.closeRegionSheet();
           },
         },
       },
-      [
-        icon(regionIconName(dataset), "region__icon"),
-        el("span", { class: "region__name" }, [
-          el("span", { class: "region__title", text: regionName(dataset) }),
-          el("span", { class: "region__desc", text: " · " + descriptor(dataset) }),
-        ]),
-        el("span", { class: "region__count", text: `${dataset.count}` }),
-        active ? icon("check_circle", "region__check") : null,
-      ]
+      this.regionRow(dataset, active ? icon("check_circle", "region__check") : null)
     );
+  }
+
+  /** A region row's contents: silhouette, name and qualifier, count, and a trailing mark. */
+  private regionRow(dataset: DatasetMeta, trailing: HTMLElement | null): (HTMLElement | null)[] {
+    return [
+      icon(regionIconName(dataset), "region__icon"),
+      el("span", { class: "region__name" }, [
+        el("span", { class: "region__title", text: regionName(dataset) }),
+        // The separator is its own span: the phone layout stacks the qualifier
+        // under the name, where a leading dot would dangle.
+        el("span", { class: "region__desc" }, [
+          el("span", { class: "region__sep", text: " · " }),
+          descriptor(dataset),
+        ]),
+      ]),
+      el("span", { class: "region__count", text: `${dataset.count}` }),
+      trailing,
+    ];
+  }
+
+  /** Repaints the phone layout's chosen-region row to match the selection. */
+  private syncRegionSummary(): void {
+    const dataset = this.manifest.datasets.find((d) => d.id === this.selectedDatasetId);
+    if (!this.regionSummary || !dataset) return;
+    const change = el("span", {
+      class: "region-summary__change",
+      text: "›",
+      attrs: { "aria-hidden": "true" },
+    });
+    this.regionSummary.setAttribute("aria-label", `Region: ${regionName(dataset)}. Change`);
+    this.regionSummary.replaceChildren(
+      ...this.regionRow(dataset, change).filter((node): node is HTMLElement => node !== null)
+    );
+  }
+
+  /** Raises the region sheet (phone layout), with the current choice in view. */
+  private openRegionSheet(list: HTMLElement): void {
+    this.regionSheet?.classList.add("is-open");
+    list.querySelector(".region--active")?.scrollIntoView({ block: "center" });
+  }
+
+  private closeRegionSheet(): void {
+    this.regionSheet?.classList.remove("is-open");
   }
 
   // -------------------------------------------------------------- pursuit ---
@@ -496,8 +687,9 @@ export class SettingsScreen {
   // ----------------------------------------------------------- selection ---
 
   private selectedChallenges(): SelectedChallenge[] {
-    // Only perils on offer for this pursuit count — a flag-only aid left ticked
-    // from an earlier pursuit shouldn't ride along into one it can't apply to.
+    // Only perils on offer for this pursuit and variant count — a flag-only aid
+    // left ticked from an earlier choice shouldn't ride along into one it can't
+    // apply to.
     return this.visibleChallenges()
       .filter((c) => this.selectedChallengeIds.has(c.id))
       .map((c) => {
@@ -522,6 +714,7 @@ export class SettingsScreen {
       showTimer: this.showTimer,
       includeTerritories: usesTrials ? this.includeTerritories : false,
       durationMs: this.durationMin * 60_000,
+      plantCountryFlag: this.plantCountryFlag,
     };
   }
 

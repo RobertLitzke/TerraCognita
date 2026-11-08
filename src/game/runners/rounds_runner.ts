@@ -1,4 +1,4 @@
-import { isNaturalDataset } from "../../core/geography";
+import { AdminLevel, isNaturalDataset } from "../../core/geography";
 import { FlagSet, loadFlags } from "../../core/dataset_loader";
 import { GameScreen } from "../../ui/game_screen";
 import { Challenge } from "../challenge";
@@ -24,9 +24,18 @@ export const ROUNDS_RUNNER: PursuitRunner = {
       ? await loadWorldBackdrop(manifest, selection.dataset, "natural-backdrop")
       : null;
 
-    // A flag-prompt mode needs the national flag set; load it lazily here, only
-    // when such a pursuit is actually entered (it's memoised across replays).
-    const flags: FlagSet | null = mode.promptKind === "flag" ? await loadFlags() : null;
+    // Whether to fly real national flags on solved realms. The "plant country
+    // flags" deeper setting governs it (defaulting on for the Flags pursuit, off
+    // elsewhere), but it only applies to country sets — the flag file is keyed
+    // by realm id, so it matches nothing on a city/peak/sub-country map.
+    const isCountrySet = selection.dataset.adminLevel === AdminLevel.Country;
+    const plantCountryFlags =
+      isCountrySet && (selection.plantCountryFlag ?? mode.promptKind === "flag");
+
+    // The flag set backs both a flag-prompt mode and planted country flags; load
+    // it lazily here, only when one of them needs it (memoised across replays).
+    const flags: FlagSet | null =
+      mode.promptKind === "flag" || plantCountryFlags ? await loadFlags() : null;
 
     // The perils panel needs the chosen challenges in selection order; drop any
     // that no longer resolve (a retired trial in an old save or share link).
@@ -42,6 +51,7 @@ export const ROUNDS_RUNNER: PursuitRunner = {
         showTimer: selection.showTimer,
         includeTerritories: selection.includeTerritories,
         rules: applyChallenges(selection.challenges),
+        plantCountryFlags,
       },
       perils,
       ctx.onResults,

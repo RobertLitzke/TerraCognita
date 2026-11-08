@@ -18,6 +18,7 @@ import type { GeoProjection } from "d3-geo";
 const GRID_LABEL_TOP_DY = 10; // meridian label's drop below the top frame edge
 const GRID_LABEL_LEFT_DX = 4; // parallel label's inset from the left frame edge
 const GRID_LABEL_CLEAR = 1.5; // px of breathing room knocked out around a label
+const GRID_LABEL_GAP = 2; // least space kept between neighbours when thinning labels
 
 /**
  * A drawn graticule line: its projected polyline runs (split where the
@@ -119,7 +120,9 @@ export class GridRenderer {
    * parallels down the left edge, each tracking its line. The label sits at the
    * line's topmost (meridian) / leftmost (parallel) point currently inside the
    * frame, clamped to the edge strip; a line panned fully off-frame hides its
-   * label until it slides back in.
+   * label until it slides back in. With `thin` set (a phone's tall frame, where
+   * a whole world's meridians can meet the top edge in a huddle), a label that
+   * would overprint one already placed on its edge is hidden too.
    */
   updateLabels(
     scale: number,
@@ -127,16 +130,25 @@ export class GridRenderer {
     ty: number,
     width: number,
     height: number,
-    inset: number
+    inset: number,
+    thin = false
   ): void {
     if (!this.labelsLayer) return;
     const loX = inset;
     const hiX = width - inset;
     const loY = inset;
     const hiY = height - inset;
+    /** Spans (along each edge) already taken by a label this pass. */
+    const taken: Record<GridLine["axis"], [number, number][]> = { meridian: [], parallel: [] };
     for (const line of this.lines) {
       const top = line.axis === "meridian";
-      const along = anchorAlongEdge(line.runs, scale, tx, ty, top, loX, hiX, loY, hiY);
+      let along = anchorAlongEdge(line.runs, scale, tx, ty, top, loX, hiX, loY, hiY);
+      if (thin && along !== null) {
+        const from = along + (top ? line.box.x : line.box.y) - GRID_LABEL_GAP;
+        const to = from + (top ? line.box.w : line.box.h) + GRID_LABEL_GAP * 2;
+        if (taken[line.axis].some(([a, b]) => from < b && to > a)) along = null;
+        else taken[line.axis].push([from, to]);
+      }
       if (along === null) {
         line.labelEl.classList.add("map__grid-label--hidden");
         line.maskRect.setAttribute("width", "0"); // clear no line while hidden

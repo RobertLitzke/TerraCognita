@@ -19,6 +19,7 @@
 // in one of the override tables below — where it re-applies on every rebuild:
 //
 //   Country code / name / alias .... reshapeWorld + COUNTRY_ALIASES
+//   Two countries sharing one code ... COUNTRY_ID_FIXES
 //   Which continent a country sits on  CONTINENT_OVERRIDES
 //   Splitting a bundled feature ...... carveFrenchOverseas / FRENCH_DEPARTMENTS
 //   Island-chain nation losing isles   ISLAND_NATIONS (re-sourced from 10m)
@@ -27,11 +28,13 @@
 //   A wrong sub-country (admin-1) code  ADMIN1_ID_FIXES
 //   The canonical ISO country list ... ISO_ALPHA2
 //   City inclusion thresholds ........ CITY_POP_FLOOR / CITY_COUNTRY_MIN
+//   A capital (national or state) .... scripts/capitals.mjs
 //
 // No table fits? Add a new override keyed by the smallest stable thing (ISO code
 // or name) rather than patching output — see ADMIN1_ID_FIXES for the pattern.
-// A duplicate id within any one dataset fails the build (assertUniqueIds), so a
-// collision like Berlin/Brandenburg can never silently ship again.
+// A duplicate id within any one dataset — the world included — fails the build
+// (assertUniqueIds), so a collision like Berlin/Brandenburg can never silently
+// ship again.
 // =============================================================================
 
 import { writeFile, mkdir } from "node:fs/promises";
@@ -39,6 +42,12 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import mapshaper from "mapshaper";
 import { deriveContinentRegions, deriveCityRegions, centroidRotate } from "./continents.mjs";
+import {
+  NATIONAL_CAPITALS,
+  SUBNATIONAL_CAPITALS,
+  applyCapitals,
+  indexPlaces,
+} from "./capitals.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -60,7 +69,8 @@ const SOURCES = {
   admin1: `${NE}/ne_10m_admin_1_states_provinces_lakes.geojson`,
   // 10m populated places: ~7.3k cities as Point features carrying NAME, POP_MAX,
   // ISO_A2/ADM0NAME, ADM0CAP (national-capital flag) and NAMEALT. We keep the
-  // larger places (and every capital) for the Population pursuit's Cities set.
+  // larger places (and every capital) for the Population pursuit's Cities set,
+  // and read each curated capital's coordinates off them (see capitals.mjs).
   cities: `${NE}/ne_10m_populated_places.geojson`,
 };
 
@@ -110,6 +120,18 @@ const COUNTRY_ALIASES = {
   GM: ["Gambia"],
   BS: ["Bahamas"],
   FM: ["Micronesia"],
+};
+
+// Country code corrections, keyed by Natural Earth's English name — the world's
+// counterpart to ADMIN1_ID_FIXES. A dependency with no ISO code of its own comes
+// through `ISO_A2_EH` wearing its sovereign's, so two uninhabited Australian
+// territories both arrived as "AU": three features answering to one id, which is
+// a feature's whole identity in play (clicking Australia solved a round asking
+// for the Ashmore and Cartier Islands, and setting either territory aside set
+// Australia aside with it). Each takes its own Natural Earth ADM0_A3 instead.
+const COUNTRY_ID_FIXES = {
+  "Australian Indian Ocean Territories": "IOA",
+  "Ashmore and Cartier Islands": "ATC",
 };
 
 // Visvalingam simplification, as a fraction of vertices to *keep*. Tuned so each
@@ -284,6 +306,8 @@ function reshapeWorld(fc) {
     if (!code || code === "-99") code = get(p, "ISO_A3_EH", "ISO_A3");
     const name = get(p, "NAME_EN", "NAME", "ADMIN", "NAME_LONG") || "Unknown";
     if (!code || code === "-99") code = slug(name);
+    // A correction wins over whatever Natural Earth supplied for the code.
+    code = COUNTRY_ID_FIXES[name] ?? code;
 
     const raw = get(p, "CONTINENT", "REGION_UN");
     const derived = raw
@@ -728,15 +752,24 @@ async function main() {
   console.log("Generating Country enum (%d codes)…", ISO_ALPHA2.length);
   await writeText("src/core/countries.ts", countriesTs());
 
+  // Fetched up front: the Cities set is built from these at the end, but every
+  // capital's coordinates are looked up in them along the way.
+  console.log("Fetching populated places…");
+  const places = await fetchJson(SOURCES.cities);
+  const placeIndex = indexPlaces(places);
+
   console.log("Fetching world countries…");
   const world = await simplify(
     carveFrenchOverseas(reshapeWorld(await fetchJson(SOURCES.world))),
     SIMPLIFY.world
   );
+  assertUniqueIds(world.features, "world");
   // Re-source the small island-chain nations from the 10m set so their scattered
   // atolls survive the simplification that the 50m bulk would otherwise drop.
   console.log("Re-sourcing %d island-chain nations from 10m…", ISLAND_NATIONS.length);
   applyIslandGeometries(world, await buildIslandGeometries(await fetchJson(SOURCES.world10)));
+  // Stamped on after simplifying, so the capital rides the final geometry.
+  applyCapitals(world, NATIONAL_CAPITALS, placeIndex, "world");
   await writeJson("data/geometry/world.json", world);
   console.log("  -> %d countries, %d vertices", world.features.length, vertexCount(world));
 
@@ -783,6 +816,9 @@ async function main() {
     // of the antimeridian (Russia) don't smear; composites like albersUsa opt out.
     const rotate = row.autoCenter === false ? undefined : centroidRotate(shaped);
     const collection = await simplify(shaped, SIMPLIFY.admin1);
+    // A set with a capitals table is also playable under the Capitals pursuit.
+    const capitals = SUBNATIONAL_CAPITALS[row.id];
+    if (capitals) applyCapitals(collection, capitals, placeIndex, row.id);
     await writeJson(`data/geometry/${row.id}.json`, collection);
     console.log(
       "  -> %s: %d units, %d vertices",
@@ -796,13 +832,13 @@ async function main() {
       projection: row.projection ?? "naturalEarth1",
       ...(rotate ? { rotate } : {}),
       count: collection.features.length,
-      pursuits: ["borders"],
+      pursuits: capitals ? ["borders", "capitals"] : ["borders"],
       keywords: [continent.toLowerCase().replace(/_/g, " "), row.noun.toLowerCase(), "subdivisions"],
     });
   }
 
-  console.log("Fetching populated places…");
-  const cities = reshapeCities(await fetchJson(SOURCES.cities), { continentOf, codeByName });
+  console.log("Reshaping populated places…");
+  const cities = reshapeCities(places, { continentOf, codeByName });
   await writeJson("data/geometry/cities.json", cities);
   console.log("  -> %d cities", cities.features.length);
   // One Cities region for the whole world, one per continent, and one per
@@ -810,9 +846,10 @@ async function main() {
   // scoped by `focus` (continent slug or ISO2).
   const cityRegions = deriveCityRegions(cities, world, CITY_COUNTRY_MIN);
 
-  // world.json (countries) doubles as the Borders geometry, the Flags pursuit's
-  // realm list, and the Population pursuit's Countries set; continents inherit all.
-  const COUNTRY_PURSUITS = ["borders", "flags", "population:country"];
+  // world.json (countries) doubles as the Borders geometry, the Flags and Capitals
+  // pursuits' realm list, and the Population pursuit's Countries set; continents
+  // inherit all.
+  const COUNTRY_PURSUITS = ["borders", "flags", "capitals", "population:country"];
   const manifest = {
     datasets: [
       {

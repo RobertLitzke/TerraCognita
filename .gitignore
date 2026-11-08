@@ -4,6 +4,9 @@ node_modules/
 # Build output (rebuilt with `npm run build` / `npm run build:standalone`)
 dist/
 
+# Test build output (rebuilt with `npm test`)
+dist-test/
+
 # Dev tool build artifact (rebuilt with `npm run build:devmap`)
 _devmap.bundle.js
 _devmap.bundle.js.map

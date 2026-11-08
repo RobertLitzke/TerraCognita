@@ -41,6 +41,13 @@ const ICONS: Record<string, string> = {
       `<path fill="currentColor" stroke="none" d="M12 4.5 13.6 12 12 19.5 10.4 12z"/>` +
       `<path fill="currentColor" stroke="none" d="M4.5 12 12 10.4 19.5 12 12 13.6z"/></g>`
   ),
+  sliders: svg(
+    `<g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">` +
+      `<path d="M4 7h16M4 12h16M4 17h16" fill="none"/>` +
+      `<circle cx="15" cy="7" r="2.4" fill="currentColor"/>` +
+      `<circle cx="9" cy="12" r="2.4" fill="currentColor"/>` +
+      `<circle cx="16" cy="17" r="2.4" fill="currentColor"/></g>`
+  ),
 
   // ----- Trial (peril) emblems -----
   skull: svg(

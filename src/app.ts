@@ -12,6 +12,7 @@ import { SUDDEN_DEATH } from "./game/challenges/sudden_death";
 import { TRACKLESS_WILDS } from "./game/challenges/trackless_wilds";
 import { SessionSummary } from "./game/game_engine";
 import { BORDERS_MODE } from "./game/modes/borders_mode";
+import { CAPITALS_PURSUIT } from "./game/modes/capitals_modes";
 import { FLAGS_PURSUIT } from "./game/modes/flags_modes";
 import { NAME_REGION_MODE } from "./game/modes/name_region_mode";
 import { NATURAL_PURSUIT } from "./game/modes/natural_modes";
@@ -42,6 +43,7 @@ registerPursuit({
   variants: [BORDERS_MODE, NAME_REGION_MODE],
 });
 registerPursuit(FLAGS_PURSUIT);
+registerPursuit(CAPITALS_PURSUIT);
 registerPursuit(POPULATION_PURSUIT);
 registerPursuit(NATURAL_PURSUIT);
 registerChallenge(SUDDEN_DEATH);

@@ -118,11 +118,12 @@ export class ConquestScreen {
 
   private buildQuit(): HTMLElement {
     return el("div", { class: "hud__corner hud__corner--tl" }, [
+      // The label is its own span so the phone layout can keep just the arrow.
       el("button", {
-        class: "hud__quit",
-        text: "← Depart",
+        class: "hud__quit hud__quit--depart",
+        attrs: { "aria-label": "Depart" },
         on: { click: () => this.quit() },
-      }),
+      }, ["← ", el("span", { class: "hud__quit-label", text: "Depart" })]),
     ]);
   }
 

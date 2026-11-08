@@ -36,7 +36,7 @@ const TOKEN_ALIASES: Record<string, string> = { saint: "st", ste: "st", mount: "
 /**
  * Folds a name to a comparable key: lowercase, accents stripped, punctuation to
  * spaces, filler words dropped, a few tokens unified. "Côte d'Ivoire" →
- * "cote divoire"… → "cote divoire"; "St. Petersburg" → "st petersburg".
+ * "cote d ivoire"; "St. Petersburg" → "st petersburg".
  */
 export function normalize(input: string): string {
   return input

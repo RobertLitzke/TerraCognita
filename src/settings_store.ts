@@ -27,6 +27,9 @@ export function toStored(sel: SettingsSelection): StoredSettings {
     ),
     includeTerritories: sel.includeTerritories,
     durationMin: Math.round(sel.durationMs / 60_000),
+    // Carried only when the user chose it; undefined keys drop out of JSON, and
+    // the share/load paths treat absence as "follow the per-pursuit default".
+    plantCountryFlag: sel.plantCountryFlag,
   };
 }
 
@@ -89,6 +92,8 @@ function settingsToParams(s: StoredSettings): Record<string, string | undefined>
     terr: s.includeTerritories ? "1" : undefined,
     dur: String(s.durationMin),
     trials: s.challenges.length ? s.challenges.map(serializeTrial).join(",") : undefined,
+    // Tri-state: absent ⇒ per-pursuit default, "1" ⇒ on, "0" ⇒ off.
+    flag: s.plantCountryFlag === undefined ? undefined : s.plantCountryFlag ? "1" : "0",
   };
 }
 
@@ -112,10 +117,18 @@ export function readSharedSettings(mgr: UrlParamManager): StoredSettings | null 
     challenges: parseTrials(mgr.get("trials")),
     includeTerritories: mgr.getBool("terr"),
     durationMin: mgr.getInt("dur") ?? 0,
+    plantCountryFlag: parseTriBool(mgr.get("flag")),
   };
 }
 
 // --- helpers -----------------------------------------------------------------
+
+/** A share-link tri-state flag: "1" ⇒ true, "0" ⇒ false, anything else ⇒ unset. */
+function parseTriBool(raw: string | null): boolean | undefined {
+  if (raw === "1") return true;
+  if (raw === "0") return false;
+  return undefined;
+}
 
 function serializeTrial(c: { id: string; param?: number }): string {
   return c.param !== undefined ? `${c.id}:${c.param}` : c.id;
@@ -148,6 +161,7 @@ function coerceStored(value: unknown): StoredSettings | null {
     challenges: Array.isArray(v.challenges) ? v.challenges.filter(isTrial) : [],
     includeTerritories: v.includeTerritories === true,
     durationMin: typeof v.durationMin === "number" ? v.durationMin : 0,
+    plantCountryFlag: typeof v.plantCountryFlag === "boolean" ? v.plantCountryFlag : undefined,
   };
 }
 

@@ -13,7 +13,7 @@ import { pointsForAttempt } from "../game/scoring";
 import { formatClock } from "../game/timer";
 import { clear, el } from "./components/dom";
 import { icon, trialIconName } from "./components/icons";
-import { NamePicker } from "./components/name_picker";
+import { NameOption, NamePicker } from "./components/name_picker";
 
 /** One row of the in-play perils panel: an emblem, a name, a live status line. */
 interface PerilEntry {
@@ -26,6 +26,12 @@ export interface GameScreenOptions {
   showTimer: boolean;
   includeTerritories: boolean;
   rules: GameRules;
+  /**
+   * Fly each solved realm's own national flag on the map in place of the
+   * generic pennant (the "plant country flags" deeper setting). Resolved by the
+   * runner; only true for country sets, where the flag set is keyed by realm id.
+   */
+  plantCountryFlags: boolean;
 }
 
 /** The in-game screen: a full-bleed map under a HUD, driven by the engine. */
@@ -46,6 +52,8 @@ export class GameScreen {
   private roundClockEl: HTMLElement | null = null;
   private countdownStatEl: HTMLElement | null = null;
   private namePicker: NamePicker | null = null;
+  /** The places the mode can't quiz, worked out once at start (see setAside). */
+  private excluded: ExcludedFeatures | undefined;
 
   /** The perils on display, with the status spans whose text they drive. */
   private perilEntries: PerilEntry[] = [];
@@ -73,6 +81,9 @@ export class GameScreen {
 
   start(): void {
     clear(this.root);
+    // Settled before anything is built: both the name roll and the engine leave
+    // these places out.
+    this.excluded = this.setAside();
 
     const mapWrap = el("div", { class: "game__map" });
 
@@ -88,11 +99,12 @@ export class GameScreen {
     this.perilView.misclickBudget = this.options.rules.misclickBudget;
     const topLeft = el("div", { class: "hud__corner hud__corner--tl" }, [
       el("div", { class: "hud__cluster" }, [
+        // The label is its own span so the phone layout can keep just the arrow.
         el("button", {
-          class: "hud__quit",
-          text: "← Depart",
+          class: "hud__quit hud__quit--depart",
+          attrs: { "aria-label": "Depart" },
           on: { click: () => this.quit() },
-        }),
+        }, ["← ", el("span", { class: "hud__quit-label", text: "Depart" })]),
         el("div", { class: "hud__stat" }, [
           el("span", { class: "hud__label", text: "Round" }),
           this.progressEl,
@@ -144,6 +156,12 @@ export class GameScreen {
     this.root.append(el("main", { class: "screen game" }, [mapWrap, hud]));
 
     const renderer = new MapRenderer(mapWrap);
+    // Fly real national flags on solved realms when the setting calls for it.
+    // The cloth is larger in the Flags pursuit (placing flags is the point
+    // there) than in an ordinary country mode, but tiny either way.
+    if (this.options.plantCountryFlags && this.flags) {
+      renderer.configureFlags(this.flags, this.mode.promptKind === "flag" ? 1.4 : 1.2);
+    }
     this.engine = new GameEngine(
       this.dataset,
       this.mode,
@@ -160,7 +178,7 @@ export class GameScreen {
         },
         onFinish: (summary) => this.onFinish(summary),
       },
-      { includeTerritories: this.options.includeTerritories, excluded: this.flaglessExclusion() },
+      { includeTerritories: this.options.includeTerritories, excluded: this.excluded },
       this.options.rules,
       this.backdrop
     );
@@ -168,20 +186,28 @@ export class GameScreen {
   }
 
   /**
-   * In a flag-prompt mode, the realms with no flag on file (a couple of
-   * unrecognised states) can't be quizzed — set them aside so they're left out
-   * of the rounds and drawn greyed, with a hover note, rather than clicked in vain.
+   * The places this mode can't quiz — set aside so they're left out of the
+   * rounds and drawn greyed, with a hover note, rather than clicked in vain. A
+   * mode may turn places away itself (the Capitals pursuit, those with no
+   * capital); a flag-prompt mode sets aside the realms with no flag on file (a
+   * couple of unrecognised states).
    */
-  private flaglessExclusion(): ExcludedFeatures | undefined {
-    if (this.mode.promptKind !== "flag" || !this.flags) return undefined;
-    const flags = this.flags;
-    const ids = new Set(
-      activeFeatures(this.dataset, { includeTerritories: this.options.includeTerritories })
-        .filter((f) => !flags[f.properties.id])
-        .map((f) => f.properties.id)
-    );
-    if (ids.size === 0) return undefined;
-    return { ids, reason: "flies no flag in our atlas — set aside for this pursuit" };
+  private setAside(): ExcludedFeatures | undefined {
+    const active = activeFeatures(this.dataset, {
+      includeTerritories: this.options.includeTerritories,
+    });
+    const { mode, flags } = this;
+    let unplayable: typeof active = [];
+    let reason = "";
+    if (mode.playable) {
+      unplayable = active.filter((f) => !mode.playable!(f));
+      reason = mode.unplayableReason ?? "set aside for this pursuit";
+    } else if (mode.promptKind === "flag" && flags) {
+      unplayable = active.filter((f) => !flags[f.properties.id]);
+      reason = "flies no flag in our atlas — set aside for this pursuit";
+    }
+    if (unplayable.length === 0) return undefined;
+    return { ids: new Set(unplayable.map((f) => f.properties.id)), reason };
   }
 
   destroy(): void {
@@ -189,31 +215,37 @@ export class GameScreen {
     this.engine?.destroy();
   }
 
-  /** The banner reads as a click prompt, or hosts a name picker for Name the Land. */
+  /**
+   * The banner, top to bottom: a lead-in, the cue (a name or a flag), a name
+   * picker when the answer is typed rather than clicked, and the scoring rule.
+   */
   private buildBannerChildren(): HTMLElement[] {
-    if (this.mode.answer === "name") {
-      return [
-        this.eyebrow("What land lies highlighted?"),
-        this.buildNameSelector(),
-        el("p", { class: "prompt__rule", text: "first name 3 · second 2 · third 1" }),
-      ];
+    const byName = this.mode.answer === "name";
+    const byFlag = this.mode.promptKind === "flag";
+    const stockEyebrow = byName
+      ? "What land lies highlighted?"
+      : byFlag
+        ? "Plant this banner upon its realm"
+        : "Plant your flag upon";
+
+    const children: HTMLElement[] = [this.eyebrow(this.mode.eyebrow ?? stockEyebrow)];
+    if (byFlag) {
+      // The banner raises a flag in place of a name. The realm is named beneath
+      // it only when the Named Banners peril reveals it — and never where the
+      // name is itself the answer.
+      children.push(this.promptFlagEl);
+      if (this.options.rules.revealName && !byName) children.push(this.promptNameEl);
+    } else if (!byName || this.mode.showPrompt) {
+      children.push(this.promptNameEl);
     }
-    // Flags pursuit: the banner raises a flag in place of a name. The realm is
-    // named beneath it only when the Named Banners peril reveals it.
-    if (this.mode.promptKind === "flag") {
-      const children: HTMLElement[] = [
-        this.eyebrow("Plant this banner upon its realm"),
-        this.promptFlagEl,
-      ];
-      if (this.options.rules.revealName) children.push(this.promptNameEl);
-      children.push(el("p", { class: "prompt__rule", text: "first find 3 · second 2 · third 1" }));
-      return children;
-    }
-    return [
-      this.eyebrow("Plant your flag upon"),
-      this.promptNameEl,
-      el("p", { class: "prompt__rule", text: "first find 3 · second 2 · third 1" }),
-    ];
+    if (byName) children.push(this.buildNameSelector());
+    children.push(
+      el("p", {
+        class: "prompt__rule",
+        text: `first ${byName ? "name" : "find"} 3 · second 2 · third 1`,
+      })
+    );
+    return children;
   }
 
   /** The banner's small-caps eyebrow, flanked by a pair of gold lozenges. */
@@ -225,13 +257,35 @@ export class GameScreen {
     ]);
   }
 
-  /** A text field with a ranked dropdown of every land in the region. Choosing
-   * one answers the round. */
+  /** A text field with a ranked dropdown of every answer in the region — its
+   * lands, or whatever the mode lists for them. Choosing one answers the round. */
   private buildNameSelector(): HTMLElement {
     const features = activeFeatures(this.dataset, {
       includeTerritories: this.options.includeTerritories,
+      excluded: this.excluded,
     });
-    this.namePicker = new NamePicker(features, (id) => this.engine?.guess(id));
+    const { mode } = this;
+    const options: NameOption[] = [];
+    const listed = new Set<string>();
+    for (const f of features) {
+      const { id, name, names } = f.properties;
+      if (!mode.answerName) {
+        options.push({ id, name, alts: names });
+        continue;
+      }
+      // A mode's own listing may repeat (two realms sharing a capital): one
+      // entry serves both, since such a mode judges by the name, not the id.
+      const answer = mode.answerName(f);
+      const key = answer.name.toLowerCase();
+      if (listed.has(key)) continue;
+      listed.add(key);
+      options.push({ id, name: answer.name, alts: answer.alts });
+    }
+    this.namePicker = new NamePicker(
+      options,
+      (id) => this.engine?.guess(id),
+      mode.answerPlaceholder
+    );
     return this.namePicker.element;
   }
 
@@ -256,7 +310,11 @@ export class GameScreen {
       } else {
         this.promptFlagEl.textContent = s.promptText;
       }
-      this.promptFlagEl.setAttribute("aria-label", s.promptText);
+      // The label names the realm — except where that name is the answer sought.
+      this.promptFlagEl.setAttribute(
+        "aria-label",
+        this.mode.answer === "name" ? "The banner to name" : s.promptText
+      );
     }
     this.setRoundClock(s.roundRemainingMs);
     // Ready the name field for the next answer.

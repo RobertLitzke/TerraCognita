@@ -39,6 +39,21 @@ and pursuits come in two shapes: *rounds* (one place at a time, scored) and
 - **Borders** *(rounds)* — the heart of the game.
   - **Plant the Flag** — a land is named; click its location on the map.
   - **Name the Land** — a land is lit on the map; name it from the roll.
+- **Flags** *(rounds)* — whose banner is this? Played over the world or a
+  continent.
+  - **Plant the Flag** — a flag is raised; click the country it belongs to.
+  - **Name the Banner** — a flag is raised; name its country from the roll.
+- **Capitals** *(rounds)* — seats of government, asked in either direction. As
+  each realm is solved, a star marks where its capital actually stands.
+  - **Find the Realm** — a capital is named; click the land it governs.
+  - **Name the Capital** — a land is lit and named; name its capital from the
+    roll.
+
+  Played over the world, a continent, or the states and provinces of the United
+  States, Canada, Mexico, Brazil, Colombia, Germany, France, Spain, Russia,
+  India, China, Japan, and Indonesia. Where a government is split between
+  cities (South Africa, Bolivia) or a capital has an older name (Kyiv, Astana),
+  any of them is accepted.
 - **Natural Features** *(rounds)* — find the named feature on a map of borders.
   - **Mountains** — a summit is named; click it among the peaks.
   - **Water Bodies** — a river, lake, or gulf is named; click it.
@@ -71,6 +86,8 @@ the results screen.
   a tunable seconds-per-land. *(The Fleet Compass)*
 - **Trackless Wilds** — solved lands leave no flag or tint, so you chart from
   memory. *(The Unaided Eye)*
+- **Named Banners** — an aid rather than a trial, offered under *Flags · Plant
+  the Flag*: each flag is inscribed with its country's name. It earns no medal.
 
 You can also fold **territories** into a region (off by default) for a longer,
 harder list, and copy a **shareable link** that pre-fills the menu with your
@@ -83,7 +100,7 @@ npm install      # one time
 npm start        # dev server with hot reload
 ```
 
-Then open **http://localhost:4100**.
+Then open **http://localhost:5340**.
 
 > The app loads its map data with `fetch()`, so it must be served over HTTP.
 > Opening `index.html` directly via `file://` will fail (the browser blocks the
@@ -114,13 +131,22 @@ npm run build:standalone   # -> dist/terracognita.html (one self-contained file)
 ```
 
 This "compiles" the whole app — HTML, CSS, the JS bundle, and every map dataset —
-into a single `dist/terracognita.html` (~4.7 MB). It embeds the data and shims
+into a single `dist/terracognita.html` (~7 MB). It embeds the data and shims
 `fetch()` to serve it from the page, so there's **no server and no `file://`
 restriction**: double-click the file, or hand it to someone, and it just opens.
 
 Use this when you want to share or archive a frozen copy of the game. For an
 actual website, prefer the multi-file `npm run build` above — it keeps the data
 as separate, cacheable files instead of one large download.
+
+## Tests
+
+```bash
+npm test         # compiles test/ -> dist-test/, then runs it with node --test
+```
+
+Tests cover the DOM-free logic (so far the free-text name matcher) with Node's
+built-in test runner — no browser needed.
 
 ## Regenerating the map data (optional)
 
@@ -134,6 +160,15 @@ npm run build:data
 This writes `data/geometry/world.json`, `data/geometry/us-states.json`,
 `data/manifest.json`, and `src/core/countries.ts`. It then regenerates the menu's
 region silhouettes (see below).
+
+The capitals behind the *Capitals* pursuit are curated by hand in
+`scripts/capitals.mjs` (Natural Earth only supplies each one's coordinates) and
+stamped onto the geometry by that same build. After editing one, re-stamp the
+committed data without regenerating everything else:
+
+```bash
+npm run build:capitals
+```
 
 The little continent/country glyphs beside each entry in the Regions list are
 real outlines projected from `world.json` into a 24×24 icon box (not hand-drawn).
@@ -157,6 +192,13 @@ target so they're not impossible to hit; and you can pan and zoom the map to
 hunt for a stubborn land. Depart at any time to change region or pursuit, or
 replay the same setup straight from the results screen.
 
+On a phone the same game wears a different layout (the "Mobile" section at the
+foot of `style/style.css`, switched on by the query in `src/core/device.ts`): the
+menu is one scrolling page with the region list in a sheet, and in play the HUD
+is a compact header above a map cut to the screen's own shape. Drag to pan,
+pinch to zoom; typed answers sit in the header so the keyboard never covers
+them. On its side, the header becomes a rail down the left.
+
 ## Project structure
 
 ```
@@ -165,6 +207,7 @@ data/
   manifest.json         # catalogue of datasets (drives the menu)
   geometry/*.json       # GeoJSON FeatureCollections (committed)
 scripts/build-data.mjs  # dev-only Natural Earth -> GeoJSON pipeline
+scripts/capitals.mjs    # curated national + state capitals (Capitals pursuit)
 scripts/build-region-icons.mjs  # world.json -> tiny menu silhouettes (generated .ts)
 scripts/build-standalone.mjs  # bundles everything into one dist/terracognita.html
 src/
@@ -174,6 +217,7 @@ src/
   game/                 # engine, scoring, timer, mode interface + registry, modes/
   ui/                   # settings/game/results screens + DOM helpers
 style/style.css         # antique theme (plain CSS)
+test/                   # node:test suites for the DOM-free logic (npm test)
 ```
 
 ## Extending
@@ -188,7 +232,9 @@ style/style.css         # antique theme (plain CSS)
   `PursuitVariant` (`src/game/pursuit.ts`). Group the variants under a `Pursuit`
   and `registerPursuit(...)` it in `src/app.ts` — the **Borders** pursuit already
   bundles two variants this way. The engine, scoring, and map renderer are reused
-  unchanged.
+  unchanged. A variant that needs its own regions names a `regionKey`, and the
+  datasets that list that key under `pursuits` in the manifest are the ones
+  offered for it (see `src/game/modes/capitals_modes.ts`).
 - **New trial:** implement the `Challenge` interface
   (`src/game/challenge.ts`) — its rules twist and its medal — and
   `registerChallenge(...)` it in `src/app.ts`.

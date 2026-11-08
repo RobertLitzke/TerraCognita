@@ -221,11 +221,16 @@ export class GameEngine {
     return Math.max(0, this.roundDeadline - this.timer.elapsedMs);
   }
 
-  /** Retires a region: records its grade and (unless hidden) plants its flag. */
+  /**
+   * Retires a region: records its grade and (unless hidden) plants its flag,
+   * along with a star on any landmark the mode marks for it (its capital).
+   */
   private complete(feature: PlaceFeature, grade: number): void {
     this.completed.set(feature.properties.id, grade);
     if (this.rules.retainProgress) {
       this.renderer.plantFlag(feature.properties.id, feature.properties.name);
+      const landmark = this.mode.landmark?.(feature);
+      if (landmark) this.renderer.plotLandmark(landmark.at, landmark.name);
     }
   }
 

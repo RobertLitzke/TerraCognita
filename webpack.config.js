@@ -26,7 +26,9 @@ module.exports = {
       directory: path.resolve(__dirname),
     },
     compress: true,
-    port: 4100,
+    // Part of the F:\Programming local-dev port scheme: 5200 + 10 * alphabetical
+    // index across all web projects (see PROJECTS.md).
+    port: 5340,
     hot: true,
   },
 };

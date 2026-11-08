@@ -2,8 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- viewport-fit=cover exposes the notch/home-bar insets (the phone layout pads for them);
+         interactive-widget lets an on-screen keyboard resize the page instead of covering it. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" media="(max-width: 760px), (max-height: 500px)" content="#e9dcbf" />
     <title>Terra Cognita</title>
+    <!-- Inline parchment/compass favicon (kept embedded so the standalone single-file build stays self-contained). -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Ccircle%20cx='32'%20cy='32'%20r='30.5'%20fill='%23f3e7cd'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='30.5'%20fill='none'%20stroke='%234a5d3a'%20stroke-width='3'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='26'%20fill='none'%20stroke='%234a5d3a'%20stroke-width='1'/%3E%3Cpath%20fill='%234a5d3a'%20d='M%2032%208%20L%2033.53%2028.3%20L%2041.55%2022.45%20L%2035.7%2030.47%20L%2056%2032%20L%2035.7%2033.53%20L%2041.55%2041.55%20L%2033.53%2035.7%20L%2032%2056%20L%2030.47%2035.7%20L%2022.45%2041.55%20L%2028.3%2033.53%20L%208%2032%20L%2028.3%2030.47%20L%2022.45%2022.45%20L%2030.47%2028.3%20Z'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='2.6'%20fill='%23f3e7cd'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='1.2'%20fill='%234a5d3a'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="style/style.css" />
   </head>
   <body>

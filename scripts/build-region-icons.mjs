@@ -266,9 +266,9 @@ async function dissolveContinent(worldFc, slug) {
 
 async function main() {
   const world = JSON.parse(await readFile(resolve(ROOT, "data/geometry/world.json"), "utf8"));
-  // Natural Earth codes a few sovereigns and their far-flung specks under the
-  // same ISO2 (e.g. AU = Australia + "Ashmore and Cartier Islands"). For a single
-  // icon we want the country itself, so key on the best feature per id: the
+  // Ids are unique in world.json today (build-data.mjs asserts it), but should a
+  // sovereign and one of its far-flung specks ever share one again, the icon
+  // wants the country itself — so key on the best feature per id: the
   // non-territory sovereign, then whichever has the most vertices (the mainland).
   const byId = new Map();
   for (const f of world.features) {

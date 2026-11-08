@@ -38,6 +38,22 @@ export type WorldRoot = typeof WORLD;
  */
 export type HierarchyId = WorldRoot | Continent | Country;
 
+/**
+ * A place's seat of government, for the Capitals pursuit. Curated in
+ * scripts/capitals.mjs and stamped onto the feature it governs.
+ */
+export interface Capital {
+  /** The capital as prompted and listed in the roll. */
+  name: string;
+  /**
+   * Other accepted names — alternate spellings ("Kiev"), and the other seats of
+   * a split government ("Cape Town" for Pretoria). Typing one surfaces `name`.
+   */
+  names?: string[];
+  /** Where it stands, as [lon, lat] — the star dropped on a solved realm. */
+  at: [number, number];
+}
+
 /** Properties carried on every GeoJSON feature in our datasets. */
 export interface PlaceProperties {
   /** Stable key: ISO code (countries) or postal/FIPS (sub-country). */
@@ -62,6 +78,12 @@ export interface PlaceProperties {
    * matcher (which has no dropdown to lean on); ignored by round modes.
    */
   names?: string[];
+  /**
+   * The place's capital. Carried by countries and by the sub-country sets that
+   * have seats worth quizzing; a place without one (Antarctica, Hong Kong) is
+   * set aside by the Capitals pursuit.
+   */
+  capital?: Capital;
   /**
    * Drawn-as-scenery, never quizzed: a landmark rendered for orientation but not
    * a target (the Great Lakes on the Mountains map). Excluded from the round pool
@@ -103,8 +125,8 @@ export interface DatasetMeta {
   focus?: Continent | Country;
   /**
    * Which pursuit/variant keys this dataset can be played under — `"borders"`,
-   * `"population:country"`, `"population:city"`. Drives the region list per
-   * pursuit. Absent ⇒ treated as `["borders"]` (every legacy geometry set).
+   * `"capitals"`, `"population:country"`, `"population:city"`. Drives the region
+   * list per pursuit. Absent ⇒ treated as `["borders"]` (every legacy geometry set).
    */
   pursuits?: string[];
   /** Extra search terms (beyond the title) that surface this dataset. */
@@ -124,8 +146,9 @@ export interface Dataset {
 /**
  * Features a mode sets aside: not quizzed, and drawn greyed with a hover reason
  * rather than as a playable land. Used by the Flags pursuit for the few realms
- * with no flag on file (Somaliland, N. Cyprus) — still drawn so the map reads
- * whole, but plainly out of play.
+ * with no flag on file (Somaliland, N. Cyprus) and by the Capitals pursuit for
+ * those with no capital — still drawn so the map reads whole, but plainly out
+ * of play.
  */
 export interface ExcludedFeatures {
   /** Feature ids to drop from play and grey out. */
@@ -138,7 +161,7 @@ export interface ExcludedFeatures {
 export interface PlayOptions {
   /** Include dependencies/territories (Guernsey, Greenland, …). Default false. */
   includeTerritories: boolean;
-  /** Features the active mode can't quiz (e.g. realms with no flag). Optional. */
+  /** Features the active mode can't quiz (e.g. realms with no flag or capital). Optional. */
   excluded?: ExcludedFeatures;
 }
 
@@ -147,6 +170,7 @@ export const DEFAULT_PLAY_OPTIONS: PlayOptions = { includeTerritories: false };
 /** The pursuit/variant key a dataset must list to appear under that pursuit. */
 export const BORDERS_KEY = "borders";
 export const FLAGS_KEY = "flags";
+export const CAPITALS_KEY = "capitals";
 export const POP_COUNTRY_KEY = "population:country";
 export const POP_CITY_KEY = "population:city";
 export const NATURAL_MOUNTAINS_KEY = "natural:mountains";

@@ -10,8 +10,8 @@ export interface PursuitVariant {
   readonly blurb?: string;
   /**
    * Which dataset family this variant plays — a `DatasetMeta.pursuits` key
-   * (`"borders"`, `"population:country"`, `"population:city"`). Drives the region
-   * list shown for the variant. Omitted ⇒ `"borders"`.
+   * (`"borders"`, `"capitals"`, `"population:country"`, `"population:city"`).
+   * Drives the region list shown for the variant. Omitted ⇒ `"borders"`.
    */
   readonly regionKey?: string;
 }
@@ -22,7 +22,7 @@ export type PursuitKind = "rounds" | "conquest";
 /**
  * A pursuit groups one or more variant modes under a single banner — the chip
  * shown in the "Pursuit" row. Selecting a pursuit reveals its variants; the
- * first variant is the default. New pursuits (e.g. a Flags game) = register one.
+ * first variant is the default. New pursuits = register one.
  */
 export interface Pursuit {
   readonly id: string;

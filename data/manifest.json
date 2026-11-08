@@ -10,6 +10,7 @@
       "pursuits": [
         "borders",
         "flags",
+        "capitals",
         "population:country"
       ]
     },
@@ -28,6 +29,7 @@
       "pursuits": [
         "borders",
         "flags",
+        "capitals",
         "population:country"
       ],
       "keywords": [
@@ -49,6 +51,7 @@
       "pursuits": [
         "borders",
         "flags",
+        "capitals",
         "population:country"
       ],
       "keywords": [
@@ -70,6 +73,7 @@
       "pursuits": [
         "borders",
         "flags",
+        "capitals",
         "population:country"
       ],
       "keywords": [
@@ -91,6 +95,7 @@
       "pursuits": [
         "borders",
         "flags",
+        "capitals",
         "population:country"
       ],
       "keywords": [
@@ -112,6 +117,7 @@
       "pursuits": [
         "borders",
         "flags",
+        "capitals",
         "population:country"
       ],
       "keywords": [
@@ -133,6 +139,7 @@
       "pursuits": [
         "borders",
         "flags",
+        "capitals",
         "population:country"
       ],
       "keywords": [
@@ -147,7 +154,8 @@
       "projection": "albersUsa",
       "count": 50,
       "pursuits": [
-        "borders"
+        "borders",
+        "capitals"
       ],
       "keywords": [
         "north america",
@@ -167,7 +175,8 @@
       ],
       "count": 27,
       "pursuits": [
-        "borders"
+        "borders",
+        "capitals"
       ],
       "keywords": [
         "south america",
@@ -187,7 +196,8 @@
       ],
       "count": 13,
       "pursuits": [
-        "borders"
+        "borders",
+        "capitals"
       ],
       "keywords": [
         "north america",
@@ -207,7 +217,8 @@
       ],
       "count": 32,
       "pursuits": [
-        "borders"
+        "borders",
+        "capitals"
       ],
       "keywords": [
         "asia",
@@ -227,7 +238,8 @@
       ],
       "count": 33,
       "pursuits": [
-        "borders"
+        "borders",
+        "capitals"
       ],
       "keywords": [
         "south america",
@@ -247,7 +259,8 @@
       ],
       "count": 16,
       "pursuits": [
-        "borders"
+        "borders",
+        "capitals"
       ],
       "keywords": [
         "europe",
@@ -267,7 +280,8 @@
       ],
       "count": 19,
       "pursuits": [
-        "borders"
+        "borders",
+        "capitals"
       ],
       "keywords": [
         "europe",
@@ -287,7 +301,8 @@
       ],
       "count": 13,
       "pursuits": [
-        "borders"
+        "borders",
+        "capitals"
       ],
       "keywords": [
         "europe",
@@ -327,7 +342,8 @@
       ],
       "count": 33,
       "pursuits": [
-        "borders"
+        "borders",
+        "capitals"
       ],
       "keywords": [
         "asia",
@@ -347,7 +363,8 @@
       ],
       "count": 36,
       "pursuits": [
-        "borders"
+        "borders",
+        "capitals"
       ],
       "keywords": [
         "asia",
@@ -367,7 +384,8 @@
       ],
       "count": 47,
       "pursuits": [
-        "borders"
+        "borders",
+        "capitals"
       ],
       "keywords": [
         "asia",
@@ -387,7 +405,8 @@
       ],
       "count": 32,
       "pursuits": [
-        "borders"
+        "borders",
+        "capitals"
       ],
       "keywords": [
         "north america",
@@ -427,7 +446,8 @@
       ],
       "count": 85,
       "pursuits": [
-        "borders"
+        "borders",
+        "capitals"
       ],
       "keywords": [
         "asia",
@@ -699,7 +719,7 @@
         "population:city"
       ],
       "id": "cities-au",
-      "title": "Ashmore and Cartier Islands · Cities",
+      "title": "Australia · Cities",
       "focus": "AU",
       "rotate": [
         -145.7,
@@ -708,7 +728,7 @@
       "count": 14,
       "keywords": [
         "cities",
-        "ashmore and cartier islands"
+        "australia"
       ]
     },
     {

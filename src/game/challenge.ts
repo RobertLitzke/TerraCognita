@@ -18,7 +18,7 @@ export interface GameRules {
   /**
    * When true, a flag-prompt mode also names the realm beneath its banner — an
    * aid for the unsure (the Named Banners peril). No effect on text prompts,
-   * whose name is always shown.
+   * whose name is always shown, nor where the name is the answer being asked for.
    */
   revealName: boolean;
 }
@@ -83,6 +83,13 @@ export interface Challenge {
    * it isn't a no-op toggle on pursuits whose answer is already named.
    */
   readonly pursuits?: string[];
+  /**
+   * Variant (mode) ids this peril is offered under, narrowing {@link pursuits}
+   * further. Omitted ⇒ every variant of those pursuits. Named Banners names the
+   * one flag variant answered on the map — where the name is itself the answer,
+   * inscribing it would give the round away.
+   */
+  readonly variants?: string[];
 
   /** Folds this challenge's effect into the rules. `param` is the chosen value. */
   applyRules(rules: GameRules, param?: number): GameRules;
