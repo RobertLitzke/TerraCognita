@@ -1,5 +1,6 @@
 import {
   geoPath,
+  geoAlbers,
   geoNaturalEarth1,
   geoAlbersUsa,
   geoEqualEarth,
@@ -20,6 +21,35 @@ const FACTORIES: Record<ProjectionName, () => GeoProjection> = {
 export function createProjection(name: ProjectionName): GeoProjection {
   const factory = FACTORIES[name] ?? geoNaturalEarth1;
   return factory();
+}
+
+/** A box in projected units: left, top, right, bottom. */
+export type Box = [number, number, number, number];
+
+/**
+ * How to draw the lands around a fitted map. The composite `albersUsa` cuts
+ * everything outside its own three panels, so its neighbours are drawn with the
+ * plain conic that its main panel is made from, and must be kept out of the
+ * boxes where it sets Alaska and Hawaii. Any other projection serves as it is.
+ */
+export function surroundings(
+  name: ProjectionName,
+  fitted: GeoProjection
+): { path: GeoPath; insets: Box[] } {
+  if (name !== "albersUsa") return { path: geoPath(fitted), insets: [] };
+  const k = fitted.scale();
+  const [x, y] = fitted.translate();
+  // d3's own panel bounds, as fractions of the scale (see d3-geo albersUsa.js).
+  const box = (l: number, t: number, r: number, b: number): Box => [
+    x + l * k,
+    y + t * k,
+    x + r * k,
+    y + b * k,
+  ];
+  return {
+    path: geoPath(geoAlbers().scale(k).translate([x, y])),
+    insets: [box(-0.425, 0.12, -0.214, 0.234), box(-0.214, 0.166, -0.115, 0.234)],
+  };
 }
 
 /**

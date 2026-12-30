@@ -10,7 +10,8 @@ import { loadWorldBackdrop } from "./world_backdrop";
 /**
  * The classic round-based loop: every region is a round, scored per attempt,
  * with optional perils. Natural Features (peaks/waters) carry no borders of
- * their own, so they play over a world backdrop framed to the same scope.
+ * their own, so they play over a world backdrop framed to the same scope. States
+ * and provinces get the same world, drawn faintly around their country.
  */
 export const ROUNDS_RUNNER: PursuitRunner = {
   kind: "rounds",
@@ -20,8 +21,11 @@ export const ROUNDS_RUNNER: PursuitRunner = {
     const { selection, dataset, manifest, root } = ctx;
     const mode = selection.mode as GameMode;
 
-    const backdrop = isNaturalDataset(selection.dataset)
-      ? await loadWorldBackdrop(manifest, selection.dataset, "natural-backdrop")
+    const needsWorld =
+      isNaturalDataset(selection.dataset) ||
+      selection.dataset.adminLevel === AdminLevel.SubCountry;
+    const backdrop = needsWorld
+      ? await loadWorldBackdrop(manifest, selection.dataset, "world-backdrop")
       : null;
 
     // Whether to fly real national flags on solved realms. The "plant country
@@ -52,6 +56,7 @@ export const ROUNDS_RUNNER: PursuitRunner = {
         includeTerritories: selection.includeTerritories,
         rules: applyChallenges(selection.challenges),
         plantCountryFlags,
+        rounds: { limit: selection.rounds, onlyIds: selection.onlyIds },
       },
       perils,
       ctx.onResults,

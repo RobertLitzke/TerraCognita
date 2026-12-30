@@ -10,14 +10,16 @@
   --panel: #efe4ca;
   --ink: #3a2c1c;
   --ink-soft: #6b5840;
-  --ink-faint: #9b8568;
+  --ink-faint: #75614a; /* the lightest ink that still reads on parchment (4.5:1) */
 
   /* Map */
   --land: #d9c79b;
   --land-line: #6f5d34; /* darker ink for region borders */
   --land-context: #cabd97; /* out-of-scope land: muted, border-less */
+  --land-abroad: #bfc3ba; /* the countries around a map of states or provinces */
   --sea: #aac6c6;
-  --grid-ink: rgba(107, 88, 64, 0.5); /* faint graticule lines + their labels */
+  --grid-ink: rgba(112, 66, 20, 0.2); /* graticule lines: a faint sepia, well behind the borders */
+  --grid-label: rgba(94, 54, 18, 0.62); /* their degree labels, a little stronger to stay readable */
 
   /* Accents */
   --gold: #c79a3b;
@@ -60,7 +62,7 @@
   --peak: #8a6f47;
   --peak-edge: #54421f;
 
-  --radius: 8px;
+  --radius: 3px;
   --shadow: 0 10px 30px rgba(58, 44, 28, 0.25);
 
   /* In-game HUD chrome: a raised brown panel echoing the Set Forth button,
@@ -70,9 +72,21 @@
   --hud-edge: rgba(199, 154, 59, 0.3);
   --hud-rim: inset 0 0 0 1px rgba(212, 180, 110, 0.42);
   --hud-shadow: 0 6px 16px rgba(28, 20, 10, 0.34);
-  --hud-radius: 9px;
+  --hud-radius: 3px;
 
   --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+  /* Headline type: a high-contrast "modern" face where the machine has one. */
+  --display: "Bodoni 72", "Bodoni MT", "Didot", "Playfair Display", var(--serif);
+
+  /* Printed matter: the paper, its ornamented corners, and the damask it lies on. */
+  --paper: radial-gradient(140% 120% at 50% 0%, #f5ecd4 0%, var(--panel) 60%, var(--parchment) 100%);
+  --corner-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='%237a3f29'%3E%3Cpath d='M9.0 9.4Q15.8 9.8 19.1 9.7Q22.3 9.6 25.6 9.3Q28.9 9.0 32.1 8.7Q35.3 8.3 38.2 8.2Q41.1 8.1 43.6 8.2Q46.1 8.4 48.2 8.8Q50.2 9.2 51.8 9.8Q53.4 10.4 54.6 11.3Q55.9 12.1 56.7 13.0Q57.5 13.8 58.0 14.7Q58.5 15.6 58.7 16.6Q58.9 17.5 58.9 18.3Q58.9 19.1 58.6 19.8Q58.4 20.5 58.0 21.1Q57.5 21.7 57.0 22.1Q56.5 22.5 56.0 22.7Q55.5 22.9 55.0 22.9Q54.5 23.0 54.0 22.8Q53.5 22.7 53.0 22.5Q52.6 22.2 52.2 21.8Q51.9 21.4 51.8 21.0Q51.6 20.6 51.6 20.2Q51.6 19.7 51.7 19.3Q51.8 18.9 52.1 18.6Q52.3 18.3 52.6 18.1Q52.8 17.9 53.3 17.8Q53.7 17.6 54.0 17.6Q54.3 17.6 54.6 17.8Q54.9 17.9 55.2 18.0L55.4 18.2L56.0 17.7Q55.3 17.1 54.9 16.9Q54.4 16.7 54.0 16.7Q53.5 16.7 52.9 16.8Q52.3 17.0 52.0 17.2Q51.6 17.5 51.2 18.0Q50.8 18.4 50.6 19.0Q50.4 19.6 50.4 20.2Q50.4 20.8 50.5 21.4Q50.7 22.0 51.2 22.7Q51.6 23.3 52.2 23.7Q52.9 24.2 53.6 24.4Q54.4 24.6 55.1 24.6Q55.9 24.6 56.6 24.3Q57.4 24.1 58.1 23.6Q58.9 23.1 59.5 22.3Q60.2 21.4 60.6 20.4Q60.9 19.4 61.0 18.4Q61.1 17.4 60.9 16.1Q60.6 14.8 60.0 13.6Q59.5 12.4 58.5 11.3Q57.6 10.2 56.1 9.1Q54.6 8.0 52.8 7.3Q51.0 6.5 48.7 6.0Q46.5 5.5 43.8 5.4Q41.1 5.2 38.1 5.3Q35.0 5.5 31.7 6.0Q28.5 6.4 25.3 7.0Q22.1 7.5 18.9 7.9Q15.7 8.2 12.4 8.4L9.0 8.6ZM53.9 18.0a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM26.9 8.7Q29.8 10.4 30.9 11.2Q32.1 12.1 32.9 12.9Q33.7 13.7 34.2 14.5Q34.7 15.2 34.9 16.0Q35.2 16.7 35.2 17.4Q35.1 18.0 35.0 18.6Q34.8 19.1 34.4 19.5Q34.1 19.9 33.7 20.1Q33.3 20.4 32.9 20.4Q32.4 20.5 32.1 20.4Q31.7 20.3 31.4 20.0Q31.1 19.8 31.0 19.5Q30.8 19.2 30.8 18.8Q30.8 18.5 30.9 18.2Q31.1 17.9 31.3 17.7Q31.5 17.5 31.8 17.4Q32.0 17.3 32.3 17.4L32.6 17.4L32.8 16.9Q32.0 16.7 31.6 16.8Q31.2 16.8 30.8 17.1Q30.4 17.4 30.2 17.9Q29.9 18.3 29.9 18.8Q29.9 19.4 30.1 19.9Q30.3 20.4 30.7 20.8Q31.2 21.2 31.7 21.4Q32.3 21.6 33.0 21.6Q33.6 21.6 34.3 21.3Q35.0 21.0 35.5 20.4Q36.0 19.8 36.3 19.1Q36.6 18.3 36.6 17.4Q36.7 16.5 36.4 15.5Q36.1 14.5 35.5 13.6Q34.9 12.6 33.9 11.8Q33.0 10.9 31.6 10.1Q30.3 9.4 28.7 8.8L27.1 8.1ZM31.5 17.1a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0ZM12.5 12.5C13.3 17.7 17.9 21.5 24.5 24.5C21.5 17.9 17.7 13.3 12.5 12.5Z'/%3E%3Cpath d='M9.4 9.0Q9.8 15.8 9.7 19.1Q9.6 22.3 9.3 25.6Q9.0 28.9 8.7 32.1Q8.3 35.3 8.2 38.2Q8.1 41.1 8.2 43.6Q8.4 46.1 8.8 48.2Q9.2 50.2 9.8 51.8Q10.4 53.4 11.3 54.6Q12.1 55.9 13.0 56.7Q13.8 57.5 14.7 58.0Q15.6 58.5 16.6 58.7Q17.5 58.9 18.3 58.9Q19.1 58.9 19.8 58.6Q20.5 58.4 21.1 58.0Q21.7 57.5 22.1 57.0Q22.5 56.5 22.7 56.0Q22.9 55.5 22.9 55.0Q23.0 54.5 22.8 54.0Q22.7 53.5 22.5 53.0Q22.2 52.6 21.8 52.2Q21.4 51.9 21.0 51.8Q20.6 51.6 20.2 51.6Q19.7 51.6 19.3 51.7Q18.9 51.8 18.6 52.1Q18.3 52.3 18.1 52.6Q17.9 52.8 17.8 53.3Q17.6 53.7 17.6 54.0Q17.6 54.3 17.8 54.6Q17.9 54.9 18.0 55.2L18.2 55.4L17.7 56.0Q17.1 55.3 16.9 54.9Q16.7 54.4 16.7 54.0Q16.7 53.5 16.8 52.9Q17.0 52.3 17.2 52.0Q17.5 51.6 18.0 51.2Q18.4 50.8 19.0 50.6Q19.6 50.4 20.2 50.4Q20.8 50.4 21.4 50.5Q22.0 50.7 22.7 51.2Q23.3 51.6 23.7 52.2Q24.2 52.9 24.4 53.6Q24.6 54.4 24.6 55.1Q24.6 55.9 24.3 56.6Q24.1 57.4 23.6 58.1Q23.1 58.9 22.3 59.5Q21.4 60.2 20.4 60.6Q19.4 60.9 18.4 61.0Q17.4 61.1 16.1 60.9Q14.8 60.6 13.6 60.0Q12.4 59.5 11.3 58.5Q10.2 57.6 9.1 56.1Q8.0 54.6 7.3 52.8Q6.5 51.0 6.0 48.7Q5.5 46.5 5.4 43.8Q5.2 41.1 5.3 38.1Q5.5 35.0 6.0 31.7Q6.4 28.5 7.0 25.3Q7.5 22.1 7.9 18.9Q8.2 15.7 8.4 12.4L8.6 9.0ZM16.2 55.7a1.8 1.8 0 1 1 3.6 0a1.8 1.8 0 1 1 -3.6 0ZM8.7 26.9Q10.4 29.8 11.2 30.9Q12.1 32.1 12.9 32.9Q13.7 33.7 14.5 34.2Q15.2 34.7 16.0 34.9Q16.7 35.2 17.4 35.2Q18.0 35.1 18.6 35.0Q19.1 34.8 19.5 34.4Q19.9 34.1 20.1 33.7Q20.4 33.3 20.4 32.9Q20.5 32.4 20.4 32.1Q20.3 31.7 20.0 31.4Q19.8 31.1 19.5 31.0Q19.2 30.8 18.8 30.8Q18.5 30.8 18.2 30.9Q17.9 31.1 17.7 31.3Q17.5 31.5 17.4 31.8Q17.3 32.0 17.4 32.3L17.4 32.6L16.9 32.8Q16.7 32.0 16.8 31.6Q16.8 31.2 17.1 30.8Q17.4 30.4 17.9 30.2Q18.3 29.9 18.8 29.9Q19.4 29.9 19.9 30.1Q20.4 30.3 20.8 30.7Q21.2 31.2 21.4 31.7Q21.6 32.3 21.6 33.0Q21.6 33.6 21.3 34.3Q21.0 35.0 20.4 35.5Q19.8 36.0 19.1 36.3Q18.3 36.6 17.4 36.6Q16.5 36.7 15.5 36.4Q14.5 36.1 13.6 35.5Q12.6 34.9 11.8 33.9Q10.9 33.0 10.1 31.6Q9.4 30.3 8.8 28.7L8.1 27.1ZM15.9 32.7a1.25 1.25 0 1 1 2.5 0a1.25 1.25 0 1 1 -2.5 0Z'/%3E%3Ccircle cx='8.6' cy='8.6' r='2.7' fill='%23a87f2b'/%3E%3C/g%3E%3C/svg%3E");
+  --corner-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='%237a3f29' transform='translate(64 0) scale(-1 1)'%3E%3Cpath d='M9.0 9.4Q15.8 9.8 19.1 9.7Q22.3 9.6 25.6 9.3Q28.9 9.0 32.1 8.7Q35.3 8.3 38.2 8.2Q41.1 8.1 43.6 8.2Q46.1 8.4 48.2 8.8Q50.2 9.2 51.8 9.8Q53.4 10.4 54.6 11.3Q55.9 12.1 56.7 13.0Q57.5 13.8 58.0 14.7Q58.5 15.6 58.7 16.6Q58.9 17.5 58.9 18.3Q58.9 19.1 58.6 19.8Q58.4 20.5 58.0 21.1Q57.5 21.7 57.0 22.1Q56.5 22.5 56.0 22.7Q55.5 22.9 55.0 22.9Q54.5 23.0 54.0 22.8Q53.5 22.7 53.0 22.5Q52.6 22.2 52.2 21.8Q51.9 21.4 51.8 21.0Q51.6 20.6 51.6 20.2Q51.6 19.7 51.7 19.3Q51.8 18.9 52.1 18.6Q52.3 18.3 52.6 18.1Q52.8 17.9 53.3 17.8Q53.7 17.6 54.0 17.6Q54.3 17.6 54.6 17.8Q54.9 17.9 55.2 18.0L55.4 18.2L56.0 17.7Q55.3 17.1 54.9 16.9Q54.4 16.7 54.0 16.7Q53.5 16.7 52.9 16.8Q52.3 17.0 52.0 17.2Q51.6 17.5 51.2 18.0Q50.8 18.4 50.6 19.0Q50.4 19.6 50.4 20.2Q50.4 20.8 50.5 21.4Q50.7 22.0 51.2 22.7Q51.6 23.3 52.2 23.7Q52.9 24.2 53.6 24.4Q54.4 24.6 55.1 24.6Q55.9 24.6 56.6 24.3Q57.4 24.1 58.1 23.6Q58.9 23.1 59.5 22.3Q60.2 21.4 60.6 20.4Q60.9 19.4 61.0 18.4Q61.1 17.4 60.9 16.1Q60.6 14.8 60.0 13.6Q59.5 12.4 58.5 11.3Q57.6 10.2 56.1 9.1Q54.6 8.0 52.8 7.3Q51.0 6.5 48.7 6.0Q46.5 5.5 43.8 5.4Q41.1 5.2 38.1 5.3Q35.0 5.5 31.7 6.0Q28.5 6.4 25.3 7.0Q22.1 7.5 18.9 7.9Q15.7 8.2 12.4 8.4L9.0 8.6ZM53.9 18.0a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM26.9 8.7Q29.8 10.4 30.9 11.2Q32.1 12.1 32.9 12.9Q33.7 13.7 34.2 14.5Q34.7 15.2 34.9 16.0Q35.2 16.7 35.2 17.4Q35.1 18.0 35.0 18.6Q34.8 19.1 34.4 19.5Q34.1 19.9 33.7 20.1Q33.3 20.4 32.9 20.4Q32.4 20.5 32.1 20.4Q31.7 20.3 31.4 20.0Q31.1 19.8 31.0 19.5Q30.8 19.2 30.8 18.8Q30.8 18.5 30.9 18.2Q31.1 17.9 31.3 17.7Q31.5 17.5 31.8 17.4Q32.0 17.3 32.3 17.4L32.6 17.4L32.8 16.9Q32.0 16.7 31.6 16.8Q31.2 16.8 30.8 17.1Q30.4 17.4 30.2 17.9Q29.9 18.3 29.9 18.8Q29.9 19.4 30.1 19.9Q30.3 20.4 30.7 20.8Q31.2 21.2 31.7 21.4Q32.3 21.6 33.0 21.6Q33.6 21.6 34.3 21.3Q35.0 21.0 35.5 20.4Q36.0 19.8 36.3 19.1Q36.6 18.3 36.6 17.4Q36.7 16.5 36.4 15.5Q36.1 14.5 35.5 13.6Q34.9 12.6 33.9 11.8Q33.0 10.9 31.6 10.1Q30.3 9.4 28.7 8.8L27.1 8.1ZM31.5 17.1a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0ZM12.5 12.5C13.3 17.7 17.9 21.5 24.5 24.5C21.5 17.9 17.7 13.3 12.5 12.5Z'/%3E%3Cpath d='M9.4 9.0Q9.8 15.8 9.7 19.1Q9.6 22.3 9.3 25.6Q9.0 28.9 8.7 32.1Q8.3 35.3 8.2 38.2Q8.1 41.1 8.2 43.6Q8.4 46.1 8.8 48.2Q9.2 50.2 9.8 51.8Q10.4 53.4 11.3 54.6Q12.1 55.9 13.0 56.7Q13.8 57.5 14.7 58.0Q15.6 58.5 16.6 58.7Q17.5 58.9 18.3 58.9Q19.1 58.9 19.8 58.6Q20.5 58.4 21.1 58.0Q21.7 57.5 22.1 57.0Q22.5 56.5 22.7 56.0Q22.9 55.5 22.9 55.0Q23.0 54.5 22.8 54.0Q22.7 53.5 22.5 53.0Q22.2 52.6 21.8 52.2Q21.4 51.9 21.0 51.8Q20.6 51.6 20.2 51.6Q19.7 51.6 19.3 51.7Q18.9 51.8 18.6 52.1Q18.3 52.3 18.1 52.6Q17.9 52.8 17.8 53.3Q17.6 53.7 17.6 54.0Q17.6 54.3 17.8 54.6Q17.9 54.9 18.0 55.2L18.2 55.4L17.7 56.0Q17.1 55.3 16.9 54.9Q16.7 54.4 16.7 54.0Q16.7 53.5 16.8 52.9Q17.0 52.3 17.2 52.0Q17.5 51.6 18.0 51.2Q18.4 50.8 19.0 50.6Q19.6 50.4 20.2 50.4Q20.8 50.4 21.4 50.5Q22.0 50.7 22.7 51.2Q23.3 51.6 23.7 52.2Q24.2 52.9 24.4 53.6Q24.6 54.4 24.6 55.1Q24.6 55.9 24.3 56.6Q24.1 57.4 23.6 58.1Q23.1 58.9 22.3 59.5Q21.4 60.2 20.4 60.6Q19.4 60.9 18.4 61.0Q17.4 61.1 16.1 60.9Q14.8 60.6 13.6 60.0Q12.4 59.5 11.3 58.5Q10.2 57.6 9.1 56.1Q8.0 54.6 7.3 52.8Q6.5 51.0 6.0 48.7Q5.5 46.5 5.4 43.8Q5.2 41.1 5.3 38.1Q5.5 35.0 6.0 31.7Q6.4 28.5 7.0 25.3Q7.5 22.1 7.9 18.9Q8.2 15.7 8.4 12.4L8.6 9.0ZM16.2 55.7a1.8 1.8 0 1 1 3.6 0a1.8 1.8 0 1 1 -3.6 0ZM8.7 26.9Q10.4 29.8 11.2 30.9Q12.1 32.1 12.9 32.9Q13.7 33.7 14.5 34.2Q15.2 34.7 16.0 34.9Q16.7 35.2 17.4 35.2Q18.0 35.1 18.6 35.0Q19.1 34.8 19.5 34.4Q19.9 34.1 20.1 33.7Q20.4 33.3 20.4 32.9Q20.5 32.4 20.4 32.1Q20.3 31.7 20.0 31.4Q19.8 31.1 19.5 31.0Q19.2 30.8 18.8 30.8Q18.5 30.8 18.2 30.9Q17.9 31.1 17.7 31.3Q17.5 31.5 17.4 31.8Q17.3 32.0 17.4 32.3L17.4 32.6L16.9 32.8Q16.7 32.0 16.8 31.6Q16.8 31.2 17.1 30.8Q17.4 30.4 17.9 30.2Q18.3 29.9 18.8 29.9Q19.4 29.9 19.9 30.1Q20.4 30.3 20.8 30.7Q21.2 31.2 21.4 31.7Q21.6 32.3 21.6 33.0Q21.6 33.6 21.3 34.3Q21.0 35.0 20.4 35.5Q19.8 36.0 19.1 36.3Q18.3 36.6 17.4 36.6Q16.5 36.7 15.5 36.4Q14.5 36.1 13.6 35.5Q12.6 34.9 11.8 33.9Q10.9 33.0 10.1 31.6Q9.4 30.3 8.8 28.7L8.1 27.1ZM15.9 32.7a1.25 1.25 0 1 1 2.5 0a1.25 1.25 0 1 1 -2.5 0Z'/%3E%3Ccircle cx='8.6' cy='8.6' r='2.7' fill='%23a87f2b'/%3E%3C/g%3E%3C/svg%3E");
+  --corner-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='%237a3f29' transform='translate(0 64) scale(1 -1)'%3E%3Cpath d='M9.0 9.4Q15.8 9.8 19.1 9.7Q22.3 9.6 25.6 9.3Q28.9 9.0 32.1 8.7Q35.3 8.3 38.2 8.2Q41.1 8.1 43.6 8.2Q46.1 8.4 48.2 8.8Q50.2 9.2 51.8 9.8Q53.4 10.4 54.6 11.3Q55.9 12.1 56.7 13.0Q57.5 13.8 58.0 14.7Q58.5 15.6 58.7 16.6Q58.9 17.5 58.9 18.3Q58.9 19.1 58.6 19.8Q58.4 20.5 58.0 21.1Q57.5 21.7 57.0 22.1Q56.5 22.5 56.0 22.7Q55.5 22.9 55.0 22.9Q54.5 23.0 54.0 22.8Q53.5 22.7 53.0 22.5Q52.6 22.2 52.2 21.8Q51.9 21.4 51.8 21.0Q51.6 20.6 51.6 20.2Q51.6 19.7 51.7 19.3Q51.8 18.9 52.1 18.6Q52.3 18.3 52.6 18.1Q52.8 17.9 53.3 17.8Q53.7 17.6 54.0 17.6Q54.3 17.6 54.6 17.8Q54.9 17.9 55.2 18.0L55.4 18.2L56.0 17.7Q55.3 17.1 54.9 16.9Q54.4 16.7 54.0 16.7Q53.5 16.7 52.9 16.8Q52.3 17.0 52.0 17.2Q51.6 17.5 51.2 18.0Q50.8 18.4 50.6 19.0Q50.4 19.6 50.4 20.2Q50.4 20.8 50.5 21.4Q50.7 22.0 51.2 22.7Q51.6 23.3 52.2 23.7Q52.9 24.2 53.6 24.4Q54.4 24.6 55.1 24.6Q55.9 24.6 56.6 24.3Q57.4 24.1 58.1 23.6Q58.9 23.1 59.5 22.3Q60.2 21.4 60.6 20.4Q60.9 19.4 61.0 18.4Q61.1 17.4 60.9 16.1Q60.6 14.8 60.0 13.6Q59.5 12.4 58.5 11.3Q57.6 10.2 56.1 9.1Q54.6 8.0 52.8 7.3Q51.0 6.5 48.7 6.0Q46.5 5.5 43.8 5.4Q41.1 5.2 38.1 5.3Q35.0 5.5 31.7 6.0Q28.5 6.4 25.3 7.0Q22.1 7.5 18.9 7.9Q15.7 8.2 12.4 8.4L9.0 8.6ZM53.9 18.0a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM26.9 8.7Q29.8 10.4 30.9 11.2Q32.1 12.1 32.9 12.9Q33.7 13.7 34.2 14.5Q34.7 15.2 34.9 16.0Q35.2 16.7 35.2 17.4Q35.1 18.0 35.0 18.6Q34.8 19.1 34.4 19.5Q34.1 19.9 33.7 20.1Q33.3 20.4 32.9 20.4Q32.4 20.5 32.1 20.4Q31.7 20.3 31.4 20.0Q31.1 19.8 31.0 19.5Q30.8 19.2 30.8 18.8Q30.8 18.5 30.9 18.2Q31.1 17.9 31.3 17.7Q31.5 17.5 31.8 17.4Q32.0 17.3 32.3 17.4L32.6 17.4L32.8 16.9Q32.0 16.7 31.6 16.8Q31.2 16.8 30.8 17.1Q30.4 17.4 30.2 17.9Q29.9 18.3 29.9 18.8Q29.9 19.4 30.1 19.9Q30.3 20.4 30.7 20.8Q31.2 21.2 31.7 21.4Q32.3 21.6 33.0 21.6Q33.6 21.6 34.3 21.3Q35.0 21.0 35.5 20.4Q36.0 19.8 36.3 19.1Q36.6 18.3 36.6 17.4Q36.7 16.5 36.4 15.5Q36.1 14.5 35.5 13.6Q34.9 12.6 33.9 11.8Q33.0 10.9 31.6 10.1Q30.3 9.4 28.7 8.8L27.1 8.1ZM31.5 17.1a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0ZM12.5 12.5C13.3 17.7 17.9 21.5 24.5 24.5C21.5 17.9 17.7 13.3 12.5 12.5Z'/%3E%3Cpath d='M9.4 9.0Q9.8 15.8 9.7 19.1Q9.6 22.3 9.3 25.6Q9.0 28.9 8.7 32.1Q8.3 35.3 8.2 38.2Q8.1 41.1 8.2 43.6Q8.4 46.1 8.8 48.2Q9.2 50.2 9.8 51.8Q10.4 53.4 11.3 54.6Q12.1 55.9 13.0 56.7Q13.8 57.5 14.7 58.0Q15.6 58.5 16.6 58.7Q17.5 58.9 18.3 58.9Q19.1 58.9 19.8 58.6Q20.5 58.4 21.1 58.0Q21.7 57.5 22.1 57.0Q22.5 56.5 22.7 56.0Q22.9 55.5 22.9 55.0Q23.0 54.5 22.8 54.0Q22.7 53.5 22.5 53.0Q22.2 52.6 21.8 52.2Q21.4 51.9 21.0 51.8Q20.6 51.6 20.2 51.6Q19.7 51.6 19.3 51.7Q18.9 51.8 18.6 52.1Q18.3 52.3 18.1 52.6Q17.9 52.8 17.8 53.3Q17.6 53.7 17.6 54.0Q17.6 54.3 17.8 54.6Q17.9 54.9 18.0 55.2L18.2 55.4L17.7 56.0Q17.1 55.3 16.9 54.9Q16.7 54.4 16.7 54.0Q16.7 53.5 16.8 52.9Q17.0 52.3 17.2 52.0Q17.5 51.6 18.0 51.2Q18.4 50.8 19.0 50.6Q19.6 50.4 20.2 50.4Q20.8 50.4 21.4 50.5Q22.0 50.7 22.7 51.2Q23.3 51.6 23.7 52.2Q24.2 52.9 24.4 53.6Q24.6 54.4 24.6 55.1Q24.6 55.9 24.3 56.6Q24.1 57.4 23.6 58.1Q23.1 58.9 22.3 59.5Q21.4 60.2 20.4 60.6Q19.4 60.9 18.4 61.0Q17.4 61.1 16.1 60.9Q14.8 60.6 13.6 60.0Q12.4 59.5 11.3 58.5Q10.2 57.6 9.1 56.1Q8.0 54.6 7.3 52.8Q6.5 51.0 6.0 48.7Q5.5 46.5 5.4 43.8Q5.2 41.1 5.3 38.1Q5.5 35.0 6.0 31.7Q6.4 28.5 7.0 25.3Q7.5 22.1 7.9 18.9Q8.2 15.7 8.4 12.4L8.6 9.0ZM16.2 55.7a1.8 1.8 0 1 1 3.6 0a1.8 1.8 0 1 1 -3.6 0ZM8.7 26.9Q10.4 29.8 11.2 30.9Q12.1 32.1 12.9 32.9Q13.7 33.7 14.5 34.2Q15.2 34.7 16.0 34.9Q16.7 35.2 17.4 35.2Q18.0 35.1 18.6 35.0Q19.1 34.8 19.5 34.4Q19.9 34.1 20.1 33.7Q20.4 33.3 20.4 32.9Q20.5 32.4 20.4 32.1Q20.3 31.7 20.0 31.4Q19.8 31.1 19.5 31.0Q19.2 30.8 18.8 30.8Q18.5 30.8 18.2 30.9Q17.9 31.1 17.7 31.3Q17.5 31.5 17.4 31.8Q17.3 32.0 17.4 32.3L17.4 32.6L16.9 32.8Q16.7 32.0 16.8 31.6Q16.8 31.2 17.1 30.8Q17.4 30.4 17.9 30.2Q18.3 29.9 18.8 29.9Q19.4 29.9 19.9 30.1Q20.4 30.3 20.8 30.7Q21.2 31.2 21.4 31.7Q21.6 32.3 21.6 33.0Q21.6 33.6 21.3 34.3Q21.0 35.0 20.4 35.5Q19.8 36.0 19.1 36.3Q18.3 36.6 17.4 36.6Q16.5 36.7 15.5 36.4Q14.5 36.1 13.6 35.5Q12.6 34.9 11.8 33.9Q10.9 33.0 10.1 31.6Q9.4 30.3 8.8 28.7L8.1 27.1ZM15.9 32.7a1.25 1.25 0 1 1 2.5 0a1.25 1.25 0 1 1 -2.5 0Z'/%3E%3Ccircle cx='8.6' cy='8.6' r='2.7' fill='%23a87f2b'/%3E%3C/g%3E%3C/svg%3E");
+  --corner-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='%237a3f29' transform='translate(64 64) scale(-1 -1)'%3E%3Cpath d='M9.0 9.4Q15.8 9.8 19.1 9.7Q22.3 9.6 25.6 9.3Q28.9 9.0 32.1 8.7Q35.3 8.3 38.2 8.2Q41.1 8.1 43.6 8.2Q46.1 8.4 48.2 8.8Q50.2 9.2 51.8 9.8Q53.4 10.4 54.6 11.3Q55.9 12.1 56.7 13.0Q57.5 13.8 58.0 14.7Q58.5 15.6 58.7 16.6Q58.9 17.5 58.9 18.3Q58.9 19.1 58.6 19.8Q58.4 20.5 58.0 21.1Q57.5 21.7 57.0 22.1Q56.5 22.5 56.0 22.7Q55.5 22.9 55.0 22.9Q54.5 23.0 54.0 22.8Q53.5 22.7 53.0 22.5Q52.6 22.2 52.2 21.8Q51.9 21.4 51.8 21.0Q51.6 20.6 51.6 20.2Q51.6 19.7 51.7 19.3Q51.8 18.9 52.1 18.6Q52.3 18.3 52.6 18.1Q52.8 17.9 53.3 17.8Q53.7 17.6 54.0 17.6Q54.3 17.6 54.6 17.8Q54.9 17.9 55.2 18.0L55.4 18.2L56.0 17.7Q55.3 17.1 54.9 16.9Q54.4 16.7 54.0 16.7Q53.5 16.7 52.9 16.8Q52.3 17.0 52.0 17.2Q51.6 17.5 51.2 18.0Q50.8 18.4 50.6 19.0Q50.4 19.6 50.4 20.2Q50.4 20.8 50.5 21.4Q50.7 22.0 51.2 22.7Q51.6 23.3 52.2 23.7Q52.9 24.2 53.6 24.4Q54.4 24.6 55.1 24.6Q55.9 24.6 56.6 24.3Q57.4 24.1 58.1 23.6Q58.9 23.1 59.5 22.3Q60.2 21.4 60.6 20.4Q60.9 19.4 61.0 18.4Q61.1 17.4 60.9 16.1Q60.6 14.8 60.0 13.6Q59.5 12.4 58.5 11.3Q57.6 10.2 56.1 9.1Q54.6 8.0 52.8 7.3Q51.0 6.5 48.7 6.0Q46.5 5.5 43.8 5.4Q41.1 5.2 38.1 5.3Q35.0 5.5 31.7 6.0Q28.5 6.4 25.3 7.0Q22.1 7.5 18.9 7.9Q15.7 8.2 12.4 8.4L9.0 8.6ZM53.9 18.0a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM26.9 8.7Q29.8 10.4 30.9 11.2Q32.1 12.1 32.9 12.9Q33.7 13.7 34.2 14.5Q34.7 15.2 34.9 16.0Q35.2 16.7 35.2 17.4Q35.1 18.0 35.0 18.6Q34.8 19.1 34.4 19.5Q34.1 19.9 33.7 20.1Q33.3 20.4 32.9 20.4Q32.4 20.5 32.1 20.4Q31.7 20.3 31.4 20.0Q31.1 19.8 31.0 19.5Q30.8 19.2 30.8 18.8Q30.8 18.5 30.9 18.2Q31.1 17.9 31.3 17.7Q31.5 17.5 31.8 17.4Q32.0 17.3 32.3 17.4L32.6 17.4L32.8 16.9Q32.0 16.7 31.6 16.8Q31.2 16.8 30.8 17.1Q30.4 17.4 30.2 17.9Q29.9 18.3 29.9 18.8Q29.9 19.4 30.1 19.9Q30.3 20.4 30.7 20.8Q31.2 21.2 31.7 21.4Q32.3 21.6 33.0 21.6Q33.6 21.6 34.3 21.3Q35.0 21.0 35.5 20.4Q36.0 19.8 36.3 19.1Q36.6 18.3 36.6 17.4Q36.7 16.5 36.4 15.5Q36.1 14.5 35.5 13.6Q34.9 12.6 33.9 11.8Q33.0 10.9 31.6 10.1Q30.3 9.4 28.7 8.8L27.1 8.1ZM31.5 17.1a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0ZM12.5 12.5C13.3 17.7 17.9 21.5 24.5 24.5C21.5 17.9 17.7 13.3 12.5 12.5Z'/%3E%3Cpath d='M9.4 9.0Q9.8 15.8 9.7 19.1Q9.6 22.3 9.3 25.6Q9.0 28.9 8.7 32.1Q8.3 35.3 8.2 38.2Q8.1 41.1 8.2 43.6Q8.4 46.1 8.8 48.2Q9.2 50.2 9.8 51.8Q10.4 53.4 11.3 54.6Q12.1 55.9 13.0 56.7Q13.8 57.5 14.7 58.0Q15.6 58.5 16.6 58.7Q17.5 58.9 18.3 58.9Q19.1 58.9 19.8 58.6Q20.5 58.4 21.1 58.0Q21.7 57.5 22.1 57.0Q22.5 56.5 22.7 56.0Q22.9 55.5 22.9 55.0Q23.0 54.5 22.8 54.0Q22.7 53.5 22.5 53.0Q22.2 52.6 21.8 52.2Q21.4 51.9 21.0 51.8Q20.6 51.6 20.2 51.6Q19.7 51.6 19.3 51.7Q18.9 51.8 18.6 52.1Q18.3 52.3 18.1 52.6Q17.9 52.8 17.8 53.3Q17.6 53.7 17.6 54.0Q17.6 54.3 17.8 54.6Q17.9 54.9 18.0 55.2L18.2 55.4L17.7 56.0Q17.1 55.3 16.9 54.9Q16.7 54.4 16.7 54.0Q16.7 53.5 16.8 52.9Q17.0 52.3 17.2 52.0Q17.5 51.6 18.0 51.2Q18.4 50.8 19.0 50.6Q19.6 50.4 20.2 50.4Q20.8 50.4 21.4 50.5Q22.0 50.7 22.7 51.2Q23.3 51.6 23.7 52.2Q24.2 52.9 24.4 53.6Q24.6 54.4 24.6 55.1Q24.6 55.9 24.3 56.6Q24.1 57.4 23.6 58.1Q23.1 58.9 22.3 59.5Q21.4 60.2 20.4 60.6Q19.4 60.9 18.4 61.0Q17.4 61.1 16.1 60.9Q14.8 60.6 13.6 60.0Q12.4 59.5 11.3 58.5Q10.2 57.6 9.1 56.1Q8.0 54.6 7.3 52.8Q6.5 51.0 6.0 48.7Q5.5 46.5 5.4 43.8Q5.2 41.1 5.3 38.1Q5.5 35.0 6.0 31.7Q6.4 28.5 7.0 25.3Q7.5 22.1 7.9 18.9Q8.2 15.7 8.4 12.4L8.6 9.0ZM16.2 55.7a1.8 1.8 0 1 1 3.6 0a1.8 1.8 0 1 1 -3.6 0ZM8.7 26.9Q10.4 29.8 11.2 30.9Q12.1 32.1 12.9 32.9Q13.7 33.7 14.5 34.2Q15.2 34.7 16.0 34.9Q16.7 35.2 17.4 35.2Q18.0 35.1 18.6 35.0Q19.1 34.8 19.5 34.4Q19.9 34.1 20.1 33.7Q20.4 33.3 20.4 32.9Q20.5 32.4 20.4 32.1Q20.3 31.7 20.0 31.4Q19.8 31.1 19.5 31.0Q19.2 30.8 18.8 30.8Q18.5 30.8 18.2 30.9Q17.9 31.1 17.7 31.3Q17.5 31.5 17.4 31.8Q17.3 32.0 17.4 32.3L17.4 32.6L16.9 32.8Q16.7 32.0 16.8 31.6Q16.8 31.2 17.1 30.8Q17.4 30.4 17.9 30.2Q18.3 29.9 18.8 29.9Q19.4 29.9 19.9 30.1Q20.4 30.3 20.8 30.7Q21.2 31.2 21.4 31.7Q21.6 32.3 21.6 33.0Q21.6 33.6 21.3 34.3Q21.0 35.0 20.4 35.5Q19.8 36.0 19.1 36.3Q18.3 36.6 17.4 36.6Q16.5 36.7 15.5 36.4Q14.5 36.1 13.6 35.5Q12.6 34.9 11.8 33.9Q10.9 33.0 10.1 31.6Q9.4 30.3 8.8 28.7L8.1 27.1ZM15.9 32.7a1.25 1.25 0 1 1 2.5 0a1.25 1.25 0 1 1 -2.5 0Z'/%3E%3Ccircle cx='8.6' cy='8.6' r='2.7' fill='%23a87f2b'/%3E%3C/g%3E%3C/svg%3E");
+  --wall: #22372f;
+  --damask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='180' viewBox='0 0 120 180'%3E%3Cg fill='%232b443a'%3E%3Cg%3E%3Cpath d='M60 14c5 9 17 15 17 29 0 9-7 15-17 17zM60 64c14-5 31-3 38 10 5 10-1 21-11 21-7 0-11-6-9-12 1 5 9 4 9-2 0-8-14-10-27-3zM60 84c7 7 16 13 16 26 0 10-8 17-16 26zM81 38c9-2 17 3 19 12-8 1-15-2-19-12zM82 104c10-1 17 4 18 14-9 0-16-4-18-14zM60 142c3 5 6 8 6 13s-3 8-6 11z'/%3E%3Cg transform='translate(120 0) scale(-1 1)'%3E%3Cpath d='M60 14c5 9 17 15 17 29 0 9-7 15-17 17zM60 64c14-5 31-3 38 10 5 10-1 21-11 21-7 0-11-6-9-12 1 5 9 4 9-2 0-8-14-10-27-3zM60 84c7 7 16 13 16 26 0 10-8 17-16 26zM81 38c9-2 17 3 19 12-8 1-15-2-19-12zM82 104c10-1 17 4 18 14-9 0-16-4-18-14zM60 142c3 5 6 8 6 13s-3 8-6 11z'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(-60 -90)'%3E%3Cg%3E%3Cpath d='M60 14c5 9 17 15 17 29 0 9-7 15-17 17zM60 64c14-5 31-3 38 10 5 10-1 21-11 21-7 0-11-6-9-12 1 5 9 4 9-2 0-8-14-10-27-3zM60 84c7 7 16 13 16 26 0 10-8 17-16 26zM81 38c9-2 17 3 19 12-8 1-15-2-19-12zM82 104c10-1 17 4 18 14-9 0-16-4-18-14zM60 142c3 5 6 8 6 13s-3 8-6 11z'/%3E%3Cg transform='translate(120 0) scale(-1 1)'%3E%3Cpath d='M60 14c5 9 17 15 17 29 0 9-7 15-17 17zM60 64c14-5 31-3 38 10 5 10-1 21-11 21-7 0-11-6-9-12 1 5 9 4 9-2 0-8-14-10-27-3zM60 84c7 7 16 13 16 26 0 10-8 17-16 26zM81 38c9-2 17 3 19 12-8 1-15-2-19-12zM82 104c10-1 17 4 18 14-9 0-16-4-18-14zM60 142c3 5 6 8 6 13s-3 8-6 11z'/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(60 -90)'%3E%3Cg%3E%3Cpath d='M60 14c5 9 17 15 17 29 0 9-7 15-17 17zM60 64c14-5 31-3 38 10 5 10-1 21-11 21-7 0-11-6-9-12 1 5 9 4 9-2 0-8-14-10-27-3zM60 84c7 7 16 13 16 26 0 10-8 17-16 26zM81 38c9-2 17 3 19 12-8 1-15-2-19-12zM82 104c10-1 17 4 18 14-9 0-16-4-18-14zM60 142c3 5 6 8 6 13s-3 8-6 11z'/%3E%3Cg transform='translate(120 0) scale(-1 1)'%3E%3Cpath d='M60 14c5 9 17 15 17 29 0 9-7 15-17 17zM60 64c14-5 31-3 38 10 5 10-1 21-11 21-7 0-11-6-9-12 1 5 9 4 9-2 0-8-14-10-27-3zM60 84c7 7 16 13 16 26 0 10-8 17-16 26zM81 38c9-2 17 3 19 12-8 1-15-2-19-12zM82 104c10-1 17 4 18 14-9 0-16-4-18-14zM60 142c3 5 6 8 6 13s-3 8-6 11z'/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(-60 90)'%3E%3Cg%3E%3Cpath d='M60 14c5 9 17 15 17 29 0 9-7 15-17 17zM60 64c14-5 31-3 38 10 5 10-1 21-11 21-7 0-11-6-9-12 1 5 9 4 9-2 0-8-14-10-27-3zM60 84c7 7 16 13 16 26 0 10-8 17-16 26zM81 38c9-2 17 3 19 12-8 1-15-2-19-12zM82 104c10-1 17 4 18 14-9 0-16-4-18-14zM60 142c3 5 6 8 6 13s-3 8-6 11z'/%3E%3Cg transform='translate(120 0) scale(-1 1)'%3E%3Cpath d='M60 14c5 9 17 15 17 29 0 9-7 15-17 17zM60 64c14-5 31-3 38 10 5 10-1 21-11 21-7 0-11-6-9-12 1 5 9 4 9-2 0-8-14-10-27-3zM60 84c7 7 16 13 16 26 0 10-8 17-16 26zM81 38c9-2 17 3 19 12-8 1-15-2-19-12zM82 104c10-1 17 4 18 14-9 0-16-4-18-14zM60 142c3 5 6 8 6 13s-3 8-6 11z'/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(60 90)'%3E%3Cg%3E%3Cpath d='M60 14c5 9 17 15 17 29 0 9-7 15-17 17zM60 64c14-5 31-3 38 10 5 10-1 21-11 21-7 0-11-6-9-12 1 5 9 4 9-2 0-8-14-10-27-3zM60 84c7 7 16 13 16 26 0 10-8 17-16 26zM81 38c9-2 17 3 19 12-8 1-15-2-19-12zM82 104c10-1 17 4 18 14-9 0-16-4-18-14zM60 142c3 5 6 8 6 13s-3 8-6 11z'/%3E%3Cg transform='translate(120 0) scale(-1 1)'%3E%3Cpath d='M60 14c5 9 17 15 17 29 0 9-7 15-17 17zM60 64c14-5 31-3 38 10 5 10-1 21-11 21-7 0-11-6-9-12 1 5 9 4 9-2 0-8-14-10-27-3zM60 84c7 7 16 13 16 26 0 10-8 17-16 26zM81 38c9-2 17 3 19 12-8 1-15-2-19-12zM82 104c10-1 17 4 18 14-9 0-16-4-18-14zM60 142c3 5 6 8 6 13s-3 8-6 11z'/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  --chosen: linear-gradient(180deg, #4b6040 0%, #3a4c30 100%); /* whatever is picked */
 }
 
 * {
@@ -89,8 +103,33 @@ body {
 body {
   font-family: var(--serif);
   color: var(--ink);
+  /* A lamplit study wall: damask, darkening toward the corners. */
   background:
-    radial-gradient(120% 120% at 50% 0%, var(--panel) 0%, var(--parchment) 55%, var(--parchment-dark) 100%);
+    radial-gradient(110% 100% at 50% 40%, transparent 30%, rgba(8, 16, 12, 0.6) 100%) fixed,
+    var(--damask) center / 120px 180px,
+    var(--wall);
+}
+
+/* One focus ring for everything operable by keyboard. */
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* A sheet of printed matter: a heavy double rule set in from the edge, with an
+   engraver's flourish in each corner. */
+.plate {
+  border: 1px solid var(--brown-dark);
+  border-radius: 2px;
+  outline: 4px double rgba(94, 47, 30, 0.75);
+  outline-offset: -13px;
+  background:
+    var(--corner-tl) 18px 18px / 46px no-repeat,
+    var(--corner-tr) right 18px top 18px / 46px no-repeat,
+    var(--corner-bl) left 18px bottom 18px / 46px no-repeat,
+    var(--corner-br) right 18px bottom 18px / 46px no-repeat,
+    var(--paper);
+  box-shadow: 0 18px 50px rgba(6, 12, 9, 0.55);
 }
 
 #app {
@@ -124,8 +163,8 @@ body {
    clipped to its interior, so nothing draws past it. */
 .map__frame {
   fill: none;
-  stroke: var(--ink-soft);
-  stroke-width: 2.5;
+  stroke: var(--ink);
+  stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
   pointer-events: none;
 }
@@ -148,10 +187,90 @@ body {
 .map__grid-label {
   font-family: var(--serif);
   font-size: 7px;
-  fill: var(--grid-ink);
+  fill: var(--grid-label);
 }
 .map__grid-label--hidden {
   display: none;
+}
+
+/* The shoreline: pale bands under the land, as an engraver shades a coast. */
+.map__coast {
+  fill: none;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.map__coast--outer {
+  stroke: #b8d0cc;
+  stroke-width: 13;
+}
+.map__coast--inner {
+  stroke: #cbdcd3;
+  stroke-width: 6;
+}
+
+/* The neighbours of a country shown by its states: a faint grey, there only so
+   the country doesn't look like an island. */
+.map__abroad {
+  fill: var(--land-abroad);
+  stroke: rgba(80, 84, 76, 0.22);
+  stroke-width: 0.6;
+  pointer-events: none;
+}
+.map__abroad path:not(.map__seam) {
+  vector-effect: non-scaling-stroke;
+}
+.map__abroad .map__seam {
+  fill: none;
+  stroke: var(--land-abroad);
+  stroke-linejoin: round;
+}
+/* The boxes that set Alaska and Hawaii apart from the main map. */
+.map__inset {
+  fill: none;
+  stroke: var(--land-line);
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+/* The graduated border, dark and light divisions by turns. */
+.map__neatline {
+  fill: none;
+  pointer-events: none;
+}
+.map__neatline-paper {
+  stroke: var(--panel);
+  stroke-width: 5;
+}
+.map__neatline-ink {
+  stroke: var(--ink);
+  stroke-width: 3.4;
+  stroke-dasharray: 24 24;
+}
+
+.map__rose {
+  pointer-events: none;
+  opacity: 0.8;
+}
+.map__rose-ring {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 0.7;
+}
+.map__rose-dark {
+  fill: var(--brown-dark);
+}
+.map__rose-light {
+  fill: var(--panel);
+  stroke: var(--brown-dark);
+  stroke-width: 0.5;
+}
+.map__rose-north {
+  font-family: var(--display);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--brown-dark);
 }
 
 .map__region {
@@ -610,10 +729,10 @@ body {
   font-size: 0.95rem;
   line-height: 1;
   color: #f1e6cd;
-  background: rgba(58, 44, 28, 0.78);
-  border: none;
-  border-radius: 6px;
-  box-shadow: var(--shadow);
+  background: var(--hud-fill);
+  border: 1px solid var(--hud-edge);
+  border-radius: var(--hud-radius);
+  box-shadow: var(--hud-shadow), var(--hud-rim);
   cursor: pointer;
   transition: background 120ms ease, transform 80ms ease;
 }
@@ -622,7 +741,7 @@ body {
   font-size: 1.2rem;
 }
 .map__ctrl:hover {
-  background: var(--brown-dark);
+  filter: brightness(1.15);
 }
 .map__ctrl:active {
   transform: translateY(1px);
@@ -644,17 +763,13 @@ body {
 
 .loading {
   font-size: 1.2rem;
-  color: var(--ink-soft);
+  color: var(--parchment);
   font-style: italic;
 }
 
 .error {
   max-width: 30rem;
-  background: var(--panel);
-  border: 1px solid var(--land-line);
-  border-radius: var(--radius);
-  padding: 1.5rem 2rem;
-  box-shadow: var(--shadow);
+  padding: 3.5rem 4rem;
 }
 .error h1 {
   margin-top: 0;
@@ -672,23 +787,25 @@ code {
 
 .btn {
   font-family: var(--serif);
-  font-size: 1rem;
+  font-size: 0.95rem;
   border: none;
   cursor: pointer;
   border-radius: var(--radius);
 }
 .btn--primary {
-  background: var(--brown);
+  background: var(--hud-fill);
   color: #f3e7cd;
-  padding: 0.85rem 1.5rem;
+  padding: 0.8rem 1.6rem;
+  border: 1px solid var(--brown-dark);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   font-weight: 700;
-  box-shadow: var(--shadow);
-  transition: background 120ms ease, transform 80ms ease;
+  box-shadow: 0 4px 12px rgba(58, 44, 28, 0.25), inset 0 0 0 3px #6b3523,
+    inset 0 0 0 4px rgba(212, 180, 110, 0.55);
+  transition: filter 120ms ease, transform 80ms ease;
 }
 .btn--primary:hover {
-  background: var(--brown-dark);
+  filter: brightness(1.12);
 }
 .btn--primary:active {
   transform: translateY(1px);
@@ -706,8 +823,8 @@ code {
 .btn--ghost {
   background: none;
   color: var(--brown);
-  border: 1.5px solid var(--brown);
-  padding: 0.6rem 1.3rem;
+  border: 1px solid var(--brown);
+  padding: 0.8rem 1.4rem;
   letter-spacing: 0.04em;
   transition: background 120ms ease, color 120ms ease;
 }
@@ -739,103 +856,101 @@ code {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
+  padding: 1rem 1.5rem;
 }
 
-/* The framed panel: an outer card with a second inset rule, antique-map style. */
+/* The playbill: a scrolling sheet of paper with the ruled frame inside it. */
 .config {
-  width: min(76rem, 100%);
-  max-height: 96vh;
+  width: min(78rem, 100%);
+  max-height: 100%;
   overflow-y: auto;
-  background:
-    radial-gradient(140% 120% at 50% 0%, #f3ead0 0%, var(--panel) 60%, var(--parchment) 100%);
-  border: 1.5px solid var(--frame-line);
-  border-radius: 16px;
-  box-shadow: var(--shadow);
-  padding: 11px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(122, 63, 41, 0.4) transparent;
+  background: var(--paper);
+  border: 1px solid var(--brown-dark);
+  border-radius: 2px;
+  box-shadow: 0 18px 50px rgba(6, 12, 9, 0.55);
+  padding: 9px;
 }
 .config__frame {
-  border: 1px solid rgba(122, 63, 41, 0.28);
-  border-radius: 10px;
-  padding: 1.6rem 2.1rem 1.9rem;
+  border: 4px double rgba(94, 47, 30, 0.75);
+  padding: 1.1rem 2.4rem 1.2rem;
+  background:
+    var(--corner-tl) 5px 5px / 56px no-repeat,
+    var(--corner-tr) right 5px top 5px / 56px no-repeat,
+    var(--corner-bl) left 5px bottom 5px / 34px no-repeat,
+    var(--corner-br) right 5px bottom 5px / 34px no-repeat;
 }
 
-/* ---- Header ---- */
+/* ---- Masthead ---- */
 .config__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1.5rem;
+  position: relative;
+  text-align: center;
+  padding-bottom: 0.7rem;
+  margin-bottom: 1.1rem;
+  border-bottom: 4px double rgba(94, 47, 30, 0.6);
 }
 .config__eyebrow {
   margin: 0;
   text-transform: uppercase;
-  letter-spacing: 0.3em;
-  font-size: 0.66rem;
-  color: var(--gold-dark);
-}
-.config__title {
-  margin: 0.12rem 0 0;
-  font-size: 2.9rem;
-  font-variant: small-caps;
-  letter-spacing: 0.05em;
-  line-height: 1;
-  color: var(--ink);
-}
-.config__surprise {
-  text-align: right;
-  padding-top: 0.2rem;
-}
-.config__surprise-eyebrow {
-  margin: 0;
-  text-transform: uppercase;
-  letter-spacing: 0.22em;
-  font-size: 0.6rem;
-  color: var(--ink-faint);
-}
-.config__surprise-link {
-  font-family: var(--serif);
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-style: italic;
-  font-size: 1.02rem;
+  letter-spacing: 0.24em;
+  font-size: 0.7rem;
   color: var(--brown);
-  padding: 0.1rem 0;
 }
-.config__surprise-link:hover {
-  color: var(--brown-dark);
-}
-
-/* The right-hand header cluster: the "surprise" link beside the gear button. */
-.config__actions {
+.config__masthead {
   display: flex;
-  align-items: flex-start;
-  gap: 0.9rem;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
+}
+.config__flourish {
+  width: 126px;
+  height: 27px;
+  color: var(--brown);
+}
+.config__flourish--right {
+  transform: scaleX(-1);
+}
+/* Shaded type, as on a trade card: a paper gap, then a cast shadow. */
+.config__title {
+  margin: 0.1rem 0;
+  font-family: var(--display);
+  font-size: 3.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  line-height: 1.05;
+  color: var(--brown-dark);
+  text-shadow: 1.5px 1.5px 0 #f5ecd4, 3px 3px 0 rgba(168, 127, 43, 0.75);
+}
+.config__tagline {
+  margin: 0.15rem 0 0;
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+.config__actions {
+  position: absolute;
+  right: 0;
+  bottom: 0.7rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
 }
 .config__settings {
-  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.2rem;
-  height: 2.2rem;
-  margin-top: 0.1rem;
+  width: 2.1rem;
+  height: 2.1rem;
   color: var(--brown);
-  background: rgba(233, 220, 191, 0.55);
-  border: 1px solid rgba(122, 63, 41, 0.3);
-  border-radius: 8px;
+  background: none;
+  border: 1px solid rgba(122, 63, 41, 0.45);
+  border-radius: 2px;
   cursor: pointer;
-  transition: color 120ms, border-color 120ms, background 120ms;
 }
 .config__settings:hover {
-  color: var(--brown-dark);
-  border-color: rgba(122, 63, 41, 0.55);
-  background: rgba(221, 203, 163, 0.7);
-}
-.config__settings-icon {
-  width: 1.2rem;
-  height: 1.2rem;
+  background: rgba(122, 63, 41, 0.1);
 }
 
 /* ---- Settings modal ---- */
@@ -847,17 +962,12 @@ code {
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  background: rgba(28, 20, 10, 0.5);
+  background: rgba(8, 16, 12, 0.7);
   animation: tc-fade-in 160ms ease both;
 }
 .modal {
-  width: min(30rem, 100%);
-  background:
-    radial-gradient(140% 120% at 50% 0%, #f3ead0 0%, var(--panel) 60%, var(--parchment) 100%);
-  border: 1.5px solid var(--frame-line);
-  border-radius: 14px;
-  box-shadow: var(--shadow);
-  padding: 1.3rem 1.5rem 1.5rem;
+  width: min(34rem, 100%);
+  padding: 2.4rem 2.6rem 2.6rem;
   animation: tc-modal-rise 180ms cubic-bezier(0.2, 0.85, 0.3, 1.1) both;
 }
 @keyframes tc-fade-in {
@@ -886,7 +996,8 @@ code {
 }
 .modal__title {
   margin: 0;
-  font-size: 1.45rem;
+  font-family: var(--display);
+  font-size: 1.6rem;
   font-variant: small-caps;
   letter-spacing: 0.04em;
   color: var(--ink);
@@ -918,53 +1029,56 @@ code {
   flex-direction: column;
   gap: 0.6rem;
 }
-.config__ornament {
-  text-align: center;
-  color: var(--gold);
-  letter-spacing: 0.45em;
-  font-size: 0.95rem;
-  margin: 0.4rem 0 1.3rem;
-}
-
 /* ---- Two-column body ---- */
 .config__body {
   display: grid;
-  grid-template-columns: 0.86fr 1fr;
-  gap: 2.4rem;
-  align-items: start;
+  grid-template-columns: 0.62fr 1fr;
+  gap: 2.2rem;
+  align-items: stretch;
+  counter-reset: step;
 }
 .config__col {
   min-width: 0;
 }
+.config__col--regions {
+  display: flex;
+  flex-direction: column;
+}
 
-/* ---- Section headings (label · rule · aside) ---- */
+/* ---- Section headings: numbered steps, since the page is worked through in order ---- */
 .section-head {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
-  margin: 0 0 0.75rem;
+  gap: 0.7rem;
+  margin: 0.9rem 0 0.5rem;
+  counter-increment: step;
 }
-.config__col--pursuit .section-head {
-  margin-top: 1.5rem;
-}
-.config__col--pursuit .section-head:first-child {
+.section-head:first-child {
   margin-top: 0;
 }
 .section-head__label {
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  font-size: 0.7rem;
-  color: var(--ink-soft);
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink);
   white-space: nowrap;
+}
+.section-head__label::before {
+  content: counter(step, upper-roman) ".";
+  margin-right: 0.45em;
+  color: var(--brown);
 }
 .section-head__rule {
   flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(122, 63, 41, 0.35), rgba(122, 63, 41, 0.04));
+  height: 3px;
+  border: solid rgba(94, 47, 30, 0.4);
+  border-width: 1px 0;
 }
 .section-head__aside {
   font-style: italic;
-  font-size: 0.74rem;
+  font-size: 0.82rem;
   color: var(--ink-faint);
   white-space: nowrap;
 }
@@ -972,11 +1086,11 @@ code {
 /* ---- Search ---- */
 .search {
   position: relative;
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.5rem;
 }
 .search__icon {
   position: absolute;
-  left: 0.85rem;
+  left: 0.75rem;
   top: 50%;
   transform: translateY(-50%);
   width: 1rem;
@@ -987,59 +1101,41 @@ code {
 .search__input {
   width: 100%;
   font-family: var(--serif);
-  font-style: italic;
   font-size: 0.95rem;
-  padding: 0.62rem 1rem 0.62rem 2.45rem;
+  padding: 0.5rem 1rem 0.5rem 2.3rem;
   border: 1px solid var(--frame-line);
-  border-radius: 999px;
-  background: var(--parchment);
+  border-radius: 2px;
+  background: rgba(255, 250, 235, 0.55);
   color: var(--ink);
 }
 .search__input::placeholder {
   color: var(--ink-faint);
   font-style: italic;
 }
-.search__input:focus {
-  outline: none;
-  border-color: var(--gold-dark);
-}
 
-/* ---- Region list ---- */
+/* ---- Region list: a gazetteer's ruled index ---- */
 .regions {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  /* Cap the now-longer catalogue and let it scroll; the search box above stays
-     put. Right padding keeps the active row's gold edge clear of the scrollbar. */
-  max-height: clamp(280px, 52vh, 560px);
+  /* Takes the height the other column sets, never less than a useful run of rows. */
+  flex: 1 1 18rem;
+  min-height: 18rem;
+  height: 0;
   overflow-y: auto;
   padding-right: 0.35rem;
   scrollbar-width: thin;
-  scrollbar-color: rgba(122, 63, 41, 0.4) transparent;
+  scrollbar-color: rgba(122, 63, 41, 0.45) transparent;
 }
-.regions::-webkit-scrollbar {
-  width: 8px;
-}
-.regions::-webkit-scrollbar-thumb {
-  background: rgba(122, 63, 41, 0.32);
-  border-radius: 999px;
-}
-/* Section labels (World · Continents · Countries) pinned while the list scrolls. */
 .regions__group {
   position: sticky;
   top: 0;
   z-index: 1;
-  margin: 0.5rem 0 0.05rem;
-  padding: 0.2rem 0.2rem 0.25rem;
+  margin: 0;
+  padding: 0.45rem 0.2rem 0.25rem;
   background: var(--panel);
   text-transform: uppercase;
-  letter-spacing: 0.2em;
-  font-size: 0.66rem;
-  color: var(--ink-soft);
-  border-bottom: 1px solid rgba(122, 63, 41, 0.18);
-}
-.regions__group:first-child {
-  margin-top: 0;
+  letter-spacing: 0.16em;
+  font-size: 0.7rem;
+  color: var(--brown);
+  border-bottom: 1px solid rgba(94, 47, 30, 0.5);
 }
 .regions__empty {
   color: var(--ink-soft);
@@ -1048,27 +1144,29 @@ code {
 .region {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: 0.7rem;
   width: 100%;
   text-align: left;
   font-family: var(--serif);
-  padding: 0.5rem 0.85rem;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: var(--parchment);
+  padding: 0.36rem 0.6rem;
+  border: none;
+  border-bottom: 1px solid rgba(94, 47, 30, 0.16);
+  border-radius: 0;
+  background: none;
   color: var(--ink);
   cursor: pointer;
-  transition: background 120ms ease, border-color 120ms ease;
 }
 .region:hover {
-  border-color: var(--frame-line);
+  background: rgba(199, 154, 59, 0.2);
+}
+.region:focus-visible,
+.pill:focus-visible,
+.duration:focus-visible {
+  outline-offset: -3px;
 }
 .region__icon {
-  width: 30px;
-  height: 30px;
-  padding: 5px;
-  border-radius: 7px;
-  background: rgba(122, 63, 41, 0.09);
+  width: 22px;
+  height: 22px;
   color: var(--brown);
 }
 .region__name {
@@ -1076,46 +1174,31 @@ code {
   min-width: 0;
   display: flex;
   align-items: baseline;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  gap: 0.6rem;
 }
 .region__title {
-  font-variant: small-caps;
-  letter-spacing: 0.04em;
-  font-weight: 700;
   font-size: 1.05rem;
+  white-space: nowrap;
 }
 .region__desc {
   font-style: italic;
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   color: var(--ink-faint);
+  white-space: nowrap;
 }
-.region__count {
-  font-size: 0.92rem;
-  color: var(--ink-soft);
+.region__best {
+  font-size: 0.82rem;
   font-variant-numeric: tabular-nums;
+  color: var(--brown);
+  white-space: nowrap;
 }
 .region__check {
-  width: 20px;
-  height: 20px;
-  color: var(--brown-dark);
+  width: 18px;
+  height: 18px;
+  color: var(--gold);
 }
-.region--active {
-  background: linear-gradient(180deg, #dcb456 0%, #c89b39 100%);
-  border-color: var(--gold-dark);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
-}
-.region--active .region__icon {
-  background: rgba(58, 44, 28, 0.16);
-  color: var(--brown-dark);
-}
-.region--active .region__desc {
-  color: var(--ink-soft);
-}
-.region--active .region__count {
-  color: var(--ink);
-  font-weight: 700;
+.region__check path {
+  stroke: #2f3f27;
 }
 
 /* The phone layout's region picker (see "Mobile" at the foot of this file): a
@@ -1131,65 +1214,51 @@ code {
   display: none;
 }
 
-/* ---- Pursuit pills ---- */
+/* ---- Pursuits: a row of emblems, the page's largest choice ---- */
 .pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border: 1px solid var(--brown);
 }
 .pill {
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: center;
+  gap: 0.35rem;
   font-family: var(--serif);
-  font-variant: small-caps;
-  letter-spacing: 0.1em;
-  font-size: 0.96rem;
-  font-weight: 700;
-  padding: 0.5rem 1.1rem;
-  border-radius: 999px;
-  border: 1px solid var(--frame-line);
-  background: var(--parchment);
+  font-size: 0.95rem;
+  line-height: 1.1;
+  padding: 0.6rem 0.3rem 0.5rem;
+  border: none;
+  border-radius: 0;
+  background: none;
   color: var(--ink);
   cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
-/* Hovering or tabbing in lifts the pill off the parchment with a soft shadow. */
-.pill:not(.pill--disabled):hover,
-.pill:not(.pill--disabled):focus-visible {
-  transform: translateY(-1.5px);
-  box-shadow: 0 4px 10px rgba(58, 44, 28, 0.18);
+.pill + .pill {
+  border-left: 1px solid rgba(122, 63, 41, 0.4);
 }
-/* Committing presses it back down like a wax stamp. */
-.pill:not(.pill--disabled):active {
-  transform: translateY(0) scale(0.96);
-  box-shadow: 0 2px 5px rgba(58, 44, 28, 0.2);
+.pill:not(.pill--active):hover {
+  background: rgba(199, 154, 59, 0.2);
 }
 .pill__icon {
-  width: 1rem;
-  height: 1rem;
+  width: 2rem;
+  height: 2rem;
+  color: var(--brown);
 }
-.pill--active {
-  background: var(--green);
-  border-color: var(--green);
-  color: #f3e7cd;
+.pill--active .pill__icon {
+  color: #e3c57d;
 }
-.pill--disabled {
-  border-style: dashed;
-  background: transparent;
-  color: var(--ink-faint);
-  font-variant: normal;
-  font-weight: 400;
-  font-style: italic;
-  letter-spacing: 0.02em;
-  cursor: not-allowed;
+.pill--active .pill__label {
+  font-weight: 700;
 }
 
 /* ---- Variations ---- */
 .variations {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.8rem;
+  gap: 0.7rem;
 }
 .variation {
   display: flex;
@@ -1197,118 +1266,129 @@ code {
   gap: 0.6rem;
   text-align: left;
   font-family: var(--serif);
-  padding: 0.85rem 1rem;
+  padding: 0.65rem 0.85rem;
   border: 1px solid var(--frame-line);
-  border-radius: 12px;
-  background: var(--parchment);
+  border-radius: 2px;
+  background: rgba(255, 250, 235, 0.35);
   color: var(--ink);
   cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
-/* Same lift-and-press as the pursuit pills: rise on hover/focus, settle on click. */
-.variation:hover,
-.variation:focus-visible {
-  transform: translateY(-1.5px);
-  box-shadow: 0 4px 10px rgba(58, 44, 28, 0.18);
-}
-.variation:active {
-  transform: translateY(0) scale(0.99);
-  box-shadow: 0 2px 5px rgba(58, 44, 28, 0.2);
+.variation:not(.variation--active):hover {
+  background: rgba(199, 154, 59, 0.2);
 }
 .variation__radio {
-  width: 22px;
-  height: 22px;
-  margin-top: 1px;
-  color: var(--ink-soft);
+  width: 20px;
+  height: 20px;
+  color: var(--ink-faint);
+}
+.variation--active .variation__radio {
+  color: #e3c57d;
+}
+.variation--active .variation__radio path {
+  stroke: #2f3f27;
 }
 .variation__body {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.1rem;
 }
 .variation__title {
-  font-variant: small-caps;
-  letter-spacing: 0.06em;
   font-weight: 700;
-  font-size: 1.08rem;
+  font-size: 1.05rem;
 }
 .variation__blurb {
   font-style: italic;
-  font-size: 0.82rem;
+  font-size: 0.86rem;
   color: var(--ink-faint);
 }
-.variation--active {
-  background: var(--green);
-  border-color: var(--green);
-  color: #f3e7cd;
-}
-.variation--active .variation__radio {
-  color: #f3e7cd;
-}
-.variation--active .variation__radio .icon__svg path {
-  stroke: var(--green);
-}
 .variation--active .variation__blurb {
-  color: rgba(243, 231, 205, 0.85);
+  color: #e9dfc4;
 }
 
-/* ---- Duration (the timed pursuit's glass) ---- */
+/* ---- Either/or rows: the length of a game, the length of the glass ---- */
 .durations {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
+  border: 1px solid var(--frame-line);
 }
 .duration {
+  flex: 1;
   font-family: var(--serif);
-  font-variant: small-caps;
-  letter-spacing: 0.08em;
-  font-size: 0.92rem;
-  font-weight: 700;
-  padding: 0.45rem 1rem;
-  border-radius: 999px;
-  border: 1px solid var(--frame-line);
-  background: var(--parchment);
+  font-size: 0.95rem;
+  padding: 0.45rem 0.6rem;
+  border: none;
+  border-radius: 0;
+  background: none;
   color: var(--ink);
   cursor: pointer;
 }
-.duration:hover {
-  border-color: var(--gold-dark);
+.duration + .duration {
+  border-left: 1px solid rgba(122, 63, 41, 0.3);
+}
+.duration:not(.duration--active):hover {
+  background: rgba(199, 154, 59, 0.2);
 }
 .duration--active {
-  background: var(--green);
-  border-color: var(--green);
-  color: #f3e7cd;
+  font-weight: 700;
+}
+
+/* Whatever is chosen, in any section, looks the same: bottle green, gold keyline. */
+.region--active,
+.region--active:hover,
+.pill--active,
+.variation--active,
+.duration--active {
+  background: var(--chosen);
+  color: #f6ecd2;
+  box-shadow: inset 0 0 0 2px #40533a, inset 0 0 0 3px rgba(212, 180, 110, 0.7);
+}
+.region--active .region__title {
+  font-weight: 700;
+}
+.region--active .region__icon,
+.region--active .region__desc,
+.region--active .region__best {
+  color: #e6d6ab;
 }
 
 /* ---- Trials (perils) ---- */
 .trials {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 1.4rem;
 }
 .trial {
   display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  padding: 0.6rem 0.85rem;
-  border: 1px solid var(--frame-line);
-  border-radius: 10px;
-  background: var(--parchment);
+  flex-wrap: wrap;
+  align-items: flex-start;
+  align-content: center;
+  gap: 0.2rem 0.6rem;
+  padding: 0.4rem 0.2rem;
+  border-bottom: 1px solid rgba(94, 47, 30, 0.2);
   cursor: pointer;
 }
+.trial:hover {
+  background: rgba(199, 154, 59, 0.14);
+}
+/* A box on a printed form, crossed in ink. */
 .trial__check {
+  appearance: none;
+  flex: none;
   width: 18px;
   height: 18px;
-  margin: 0;
-  accent-color: var(--green);
+  margin: 0.15rem 0 0;
+  border: 1px solid var(--brown);
+  background: rgba(255, 250, 235, 0.7);
   cursor: pointer;
 }
+.trial__check:checked {
+  background:
+    linear-gradient(45deg, transparent 44%, var(--brown-dark) 44% 56%, transparent 56%) center / 12px 12px no-repeat,
+    linear-gradient(-45deg, transparent 44%, var(--brown-dark) 44% 56%, transparent 56%) center / 12px 12px no-repeat,
+    rgba(255, 250, 235, 0.7);
+}
 .trial__icon {
-  width: 32px;
-  height: 32px;
-  padding: 6px;
-  border-radius: 7px;
-  background: rgba(199, 154, 59, 0.2);
+  width: 22px;
+  height: 22px;
   color: var(--brown);
 }
 .trial__body {
@@ -1316,114 +1396,113 @@ code {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.08rem;
 }
 .trial__title {
-  font-variant: small-caps;
-  letter-spacing: 0.05em;
-  font-weight: 700;
   font-size: 1rem;
-  color: var(--ink);
+}
+.trial:has(:checked) .trial__title {
+  font-weight: 700;
 }
 .trial__blurb {
   font-style: italic;
-  font-size: 0.8rem;
+  font-size: 0.84rem;
+  line-height: 1.3;
   color: var(--ink-faint);
 }
+/* A peril's tunable, on a line of its own beneath the blurb once it's in force. */
 .trial__param-wrap {
-  display: inline-flex;
+  display: none;
+  flex-basis: 100%;
   align-items: center;
   gap: 0.4rem;
-  white-space: nowrap;
+  padding-left: calc(40px + 1.2rem);
+}
+.trial:has(:checked) .trial__param-wrap {
+  display: flex;
 }
 .trial__param {
-  width: 3rem;
+  width: 3.4rem;
   font-family: var(--serif);
+  font-size: 0.95rem;
   text-align: center;
-  padding: 0.3rem;
+  padding: 0.2rem;
   border: 1px solid var(--frame-line);
-  border-radius: 6px;
-  background: var(--panel);
+  border-radius: 2px;
+  background: rgba(255, 250, 235, 0.7);
   color: var(--ink);
-}
-.trial__param:disabled {
-  opacity: 0.5;
 }
 .trial__param-label {
   font-style: italic;
-  font-size: 0.75rem;
+  font-size: 0.84rem;
   color: var(--ink-faint);
 }
 
-/* ---- Set Forth ---- */
+/* ---- Departure: kept in reach however far the page is scrolled ---- */
+.departure {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: 1rem;
+  padding-top: 0.4rem;
+  background: linear-gradient(180deg, transparent 0, var(--panel) 0.8rem);
+}
 .setforth {
-  position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
+  gap: 0.1rem;
   width: 100%;
-  margin-top: 1.5rem;
   font-family: var(--serif);
-  font-variant: small-caps;
-  letter-spacing: 0.18em;
-  font-size: 1.3rem;
-  font-weight: 700;
-  color: #f4e8ce;
-  padding: 1.05rem 1.5rem;
-  border: none;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #7c4029 0%, #5d2e1d 100%);
-  box-shadow: var(--shadow);
+  color: #f6ecd2;
+  padding: 0.75rem 1.5rem 0.8rem;
+  border: 1px solid var(--brown-dark);
+  border-radius: 2px;
+  background: var(--hud-fill);
+  box-shadow: 0 6px 16px rgba(58, 44, 28, 0.3), inset 0 0 0 4px #6b3523,
+    inset 0 0 0 5px rgba(212, 180, 110, 0.75);
   cursor: pointer;
-  transition: transform 80ms ease, filter 120ms ease;
+  transition: filter 120ms ease, transform 80ms ease;
 }
 .setforth:hover {
-  filter: brightness(1.07);
+  filter: brightness(1.12);
 }
 .setforth:active {
   transform: translateY(1px);
 }
-.setforth__arrow {
-  width: 1.15rem;
-  height: 1.15rem;
+.setforth__label {
+  font-family: var(--display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
 }
-.setforth__badge {
-  position: absolute;
-  top: -10px;
-  right: -10px;
+.setforth__expedition {
+  font-style: italic;
+  font-size: 0.92rem;
+  color: #e9d6a8;
+}
+/* Beneath Set Forth: the alternative to it, then the link to share. */
+.departure__alt {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+.departure__surprise,
+.departure__share {
+  flex: 1 1 0;
+  padding: 0.45rem 0.6rem;
+}
+.departure__share {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: linear-gradient(180deg, var(--gold) 0%, var(--gold-dark) 100%);
-  color: #fff7e6;
-  font-size: 1rem;
-  border: 2px solid var(--panel);
-  box-shadow: var(--shadow);
+  gap: 0.5rem;
 }
-
-/* ---- Narrow screens: stack the columns ---- */
-@media (max-width: 760px) {
-  .config__body {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
-  .variations {
-    grid-template-columns: 1fr;
-  }
-  .config__header {
-    flex-direction: column;
-    gap: 0.4rem;
-  }
-  .config__surprise {
-    text-align: left;
-  }
-  .config__title {
-    font-size: 2.4rem;
-  }
+.departure__share-icon {
+  width: 1rem;
+  height: 1rem;
 }
 
 /* ============================== Game ============================== */
@@ -1462,11 +1541,13 @@ code {
 /* The stats row at the top of the left corner; the perils panel stacks below. */
 .hud__cluster {
   display: flex;
-  align-items: center;
-  gap: 14px;
+  align-items: stretch;
+  gap: 8px;
 }
 .hud__corner--tr {
   right: 16px;
+  align-items: stretch;
+  gap: 8px;
 }
 /* In the borders game the three top groups share one centred row, so they sit
    an even gap from the banner rather than out at the map's corners. The row
@@ -1489,7 +1570,7 @@ code {
   pointer-events: auto;
 }
 /* Inside the row the groups flow naturally; neutralise their corner anchoring.
-   The banner keeps `relative` so its finial and keyline rim still anchor to it. */
+   The banner keeps `relative` so its keyline rim still anchors to it. */
 .hud__top .hud__corner,
 .hud__top .prompt {
   position: relative;
@@ -1502,6 +1583,8 @@ code {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  min-height: 3rem;
   text-align: center;
   gap: 0.05rem;
   background: var(--hud-fill);
@@ -1513,10 +1596,26 @@ code {
 }
 .hud__label {
   text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-size: 0.56rem;
-  font-weight: 700;
-  color: var(--gold);
+  letter-spacing: 0.1em;
+  font-size: 0.64rem;
+  color: #dcb768;
+}
+/* How far through the expedition, as a hairline under the round count. */
+.hud__progress {
+  align-self: stretch;
+  height: 2px;
+  margin-top: 0.15rem;
+  background: rgba(20, 14, 6, 0.45);
+}
+.hud__progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  transition: width 300ms ease;
+}
+.hud__quit--rest {
+  align-self: stretch;
+  padding: 0 0.6rem;
 }
 .hud__value {
   display: inline-flex;
@@ -1542,7 +1641,7 @@ code {
 .hud__den {
   font-size: 0.78rem;
   font-weight: 600;
-  color: rgba(241, 230, 205, 0.5);
+  color: rgba(241, 230, 205, 0.7);
 }
 
 /* The Depart button wears the same chrome as the stats, in engraved caps. */
@@ -1701,30 +1800,18 @@ code {
   text-align: center;
   background: var(--hud-fill);
   color: #f3e7cd;
-  padding: 0.7rem 2.4rem 0.85rem;
-  border-radius: 10px;
-  box-shadow: var(--shadow);
+  padding: 0.75rem 2.4rem 0.75rem;
+  border: 1px solid var(--brown-dark);
+  border-radius: 3px;
+  box-shadow: 0 10px 26px rgba(28, 20, 10, 0.4);
   min-width: 17rem;
-}
-/* A short finial rising from the banner's crown. */
-.prompt::before {
-  content: "";
-  position: absolute;
-  top: -9px;
-  left: 50%;
-  width: 2px;
-  height: 9px;
-  transform: translateX(-50%);
-  background: var(--brown);
-  border-radius: 1px;
 }
 /* The inset gold keyline that double-frames the banner. */
 .prompt::after {
   content: "";
   position: absolute;
   inset: 5px;
-  border: 1px solid rgba(212, 180, 110, 0.4);
-  border-radius: 6px;
+  border: 3px double rgba(212, 180, 110, 0.65);
   pointer-events: none;
 }
 .prompt__eyebrow {
@@ -1734,9 +1821,9 @@ code {
   justify-content: center;
   gap: 0.6rem;
   text-transform: uppercase;
-  letter-spacing: 0.18em;
-  font-size: 0.62rem;
-  color: rgba(243, 231, 205, 0.82);
+  letter-spacing: 0.14em;
+  font-size: 0.7rem;
+  color: rgba(243, 231, 205, 0.88);
 }
 .prompt__orn {
   color: var(--gold);
@@ -1746,17 +1833,41 @@ code {
 }
 .prompt__name {
   display: block;
-  font-size: 2rem;
+  font-family: var(--display);
+  font-size: 2.3rem;
+  line-height: 1.1;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.07em;
   margin: 0.12rem 0;
 }
 .prompt__rule {
-  margin: 0;
-  font-size: 0.7rem;
+  position: relative;
+  z-index: 1; /* above the keyline, so Concede can be clicked */
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.9rem;
+  margin: 0.1rem 0 0;
+  font-size: 0.8rem;
   font-style: italic;
-  color: rgba(243, 231, 205, 0.8);
+  color: rgba(243, 231, 205, 0.85);
+}
+.prompt__concede {
+  font: inherit;
+  color: #e3c57d;
+  background: none;
+  border: none;
+  border-bottom: 1px solid rgba(227, 197, 125, 0.45);
+  padding: 0;
+  cursor: pointer;
+}
+.prompt__concede:hover {
+  color: #f6ecd2;
+}
+.prompt__concede:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 /* Flags pursuit: a raised banner stands in for the place name. */
 .prompt--flag {
@@ -1885,16 +1996,20 @@ code {
   background: var(--gold-dark);
 }
 
+/* Word from the field: a slip of paper, edged in the colour of the news. */
 .toast {
+  --news: var(--ink-soft);
   position: absolute;
   bottom: 28px;
   left: 50%;
   transform: translateX(-50%) translateY(10px);
-  background: rgba(58, 44, 28, 0.92);
-  color: #f3e7cd;
-  padding: 0.7rem 1.4rem;
-  border-radius: var(--radius);
-  font-style: italic;
+  background: #f5ecd4;
+  color: var(--ink);
+  padding: 0.7rem 1.6rem;
+  border: solid var(--news);
+  border-width: 1px 8px;
+  box-shadow: 0 8px 22px rgba(28, 20, 10, 0.4);
+  font-size: 1.05rem;
   opacity: 0;
   transition: opacity 160ms ease, transform 160ms ease;
   pointer-events: none;
@@ -1904,93 +2019,245 @@ code {
   transform: translateX(-50%) translateY(0);
 }
 .toast[data-kind="correct"] {
-  background: rgba(74, 93, 58, 0.95);
+  --news: var(--correct);
 }
 .toast[data-kind="wrong"] {
-  background: rgba(140, 51, 34, 0.95);
+  --news: var(--red);
 }
 .toast[data-kind="reveal"] {
-  background: rgba(167, 127, 43, 0.95);
+  --news: var(--gold-dark);
+}
+
+/* ===== Expedition at rest (the pause card; it hides the map entirely) ===== */
+.rest {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: var(--damask) center / 120px 180px, var(--wall);
+  overflow-y: auto;
+}
+.rest.is-open {
+  display: flex;
+}
+.rest__card {
+  width: min(27rem, 100%);
+  margin: auto;
+  padding: 2.8rem 3rem 2.2rem;
+  text-align: center;
+}
+.rest__emblem {
+  width: 2.4rem;
+  height: 2.4rem;
+  color: var(--brown);
+}
+.rest__title {
+  margin: 0.4rem 0 0;
+  font-family: var(--display);
+  font-size: 2rem;
+  line-height: 1.1;
+}
+.rest__note {
+  margin: 0.4rem 0 1.2rem;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+.rest__keys {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 1rem;
+  margin: 0 auto 1.4rem;
+  width: fit-content;
+  text-align: left;
+  font-size: 0.92rem;
+}
+.rest__keys dt {
+  text-align: right;
+}
+.rest__keys dd {
+  margin: 0;
+  color: var(--ink-soft);
+}
+kbd {
+  font-family: var(--serif);
+  font-size: 0.84rem;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--frame-line);
+  background: rgba(255, 250, 235, 0.7);
+}
+.rest__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
 }
 
 /* ============================ Results ============================ */
 
 .results {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
+  height: auto;
+  min-height: 100vh;
+  padding: 1.5rem;
 }
+/* The certificate: the score is the headline, everything else supports it. */
 .results__card {
-  width: min(34rem, 100%);
-  background: var(--panel);
-  border: 1px solid var(--land-line);
-  border-radius: 14px;
-  box-shadow: var(--shadow);
-  padding: 2.5rem;
+  width: min(38rem, 100%);
+  margin: auto;
+  padding: 3rem 3.4rem 2rem;
   text-align: center;
 }
 .results__eyebrow {
   margin: 0;
   text-transform: uppercase;
   letter-spacing: 0.18em;
-  font-size: 0.72rem;
-  color: var(--gold-dark);
+  font-size: 0.74rem;
+  color: var(--brown);
 }
 .results__title {
-  margin: 0.2rem 0 0;
-  font-size: 2.2rem;
+  margin: 0.3rem 0 0;
+  font-family: var(--display);
+  font-size: 2.1rem;
+  line-height: 1.1;
   color: var(--ink);
 }
 .results__subtitle {
-  margin: 0.2rem 0 1.5rem;
+  margin: 0.2rem 0 0;
   font-style: italic;
   color: var(--ink-soft);
 }
+.results__hero {
+  position: relative;
+  margin: 1rem 0 1.2rem;
+  padding: 0.7rem 0 0.8rem;
+  border: solid rgba(94, 47, 30, 0.6);
+  border-width: 4px 0;
+  border-style: double;
+}
+.results__seal {
+  position: absolute;
+  right: -0.9rem;
+  top: 50%;
+  width: 6rem;
+  height: 6rem;
+  margin-top: -3.9rem;
+  transform: rotate(-11deg);
+  filter: drop-shadow(0 3px 4px rgba(58, 20, 10, 0.5));
+  animation: tc-stamp 420ms 350ms cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+@keyframes tc-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(4deg) scale(1.7);
+  }
+}
+.results__score {
+  margin: 0;
+  line-height: 1;
+}
+.results__score-num {
+  font-family: var(--display);
+  font-size: 5rem;
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+  color: var(--brown-dark);
+  text-shadow: 1.5px 1.5px 0 #f5ecd4, 3px 3px 0 rgba(168, 127, 43, 0.75);
+}
+.results__score-den {
+  font-size: 1.3rem;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+.results__rank {
+  margin: 0.3rem 0 0;
+  font-style: italic;
+  font-size: 1.05rem;
+}
+.results__rank strong {
+  font-style: normal;
+  color: var(--brown);
+}
 .results__stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  margin-bottom: 1.8rem;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1.4rem;
 }
 .results__stat {
-  background: var(--parchment);
-  border-radius: var(--radius);
-  padding: 1rem;
+  flex: 1;
+  padding: 0 0.6rem;
 }
-/* The record bar spans the full row beneath the 2×2 of run stats. */
-.results__stat--wide {
-  grid-column: 1 / -1;
+.results__stat + .results__stat {
+  border-left: 1px solid rgba(94, 47, 30, 0.3);
 }
 .results__stat-value {
   display: block;
-  font-size: 1.8rem;
-  font-weight: 700;
-  color: var(--brown);
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
 }
 .results__stat-label {
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-size: 0.65rem;
-  color: var(--ink-soft);
+  font-style: italic;
+  font-size: 0.84rem;
+  color: var(--ink-faint);
+}
+.results__heading {
+  margin: 0 0 0.5rem;
+  font-family: var(--display);
+  font-size: 1.1rem;
 }
 .results__actions {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: 0.3rem;
   align-items: center;
+}
+.results__pair {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+}
+
+/* Places missed or found late, worst first. */
+.field-notes {
+  margin-bottom: 1.4rem;
+}
+.field-notes__list {
+  columns: 2;
+  column-gap: 2rem;
+  max-height: 11rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0 0.3rem 0 0;
+  list-style: none;
+  text-align: left;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(122, 63, 41, 0.45) transparent;
+}
+.field-notes__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.6rem;
+  break-inside: avoid;
+  padding: 0.18rem 0;
+  border-bottom: 1px solid rgba(94, 47, 30, 0.16);
+}
+.field-notes__mark {
+  flex: none;
+  font-style: italic;
+  font-size: 0.84rem;
+  color: var(--ink-faint);
+}
+.field-notes__mark--missed {
+  color: var(--red);
 }
 
 /* Trials recap: the perils taken on, echoing the config screen's pills. */
 .trials-recap {
   margin: 0 0 1.6rem;
-}
-.trials-recap__title {
-  margin: 0 0 0.6rem;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  font-size: 0.7rem;
-  color: var(--gold-dark);
 }
 .trials-recap__list {
   display: flex;
@@ -2008,9 +2275,8 @@ code {
   font-weight: 700;
   font-size: 0.9rem;
   padding: 0.35rem 0.85rem;
-  border-radius: 999px;
+  border-radius: 2px;
   border: 1px solid var(--frame-line);
-  background: var(--parchment);
   color: var(--ink);
 }
 .trial-pill__icon {
@@ -2037,13 +2303,6 @@ code {
 
 .medals {
   margin: 0 0 1.6rem;
-}
-.medals__title {
-  margin: 0 0 0.6rem;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  font-size: 0.7rem;
-  color: var(--gold-dark);
 }
 .medals__list {
   display: flex;
@@ -2351,9 +2610,9 @@ code {
 .conquest-roll__flavor {
   margin: 0.5rem 0 0;
   font-style: italic;
-  font-size: 0.66rem;
+  font-size: 0.78rem;
   line-height: 1.3;
-  color: rgba(214, 162, 90, 0.78);
+  color: rgba(227, 197, 125, 0.9);
 }
 @keyframes tc-roll-in {
   from { opacity: 0; transform: translateY(-4px); }
@@ -2375,7 +2634,7 @@ code {
   gap: 0.5rem;
   background: #f3e7cd;
   border: 1px solid var(--gold-dark);
-  border-radius: 12px;
+  border-radius: 3px;
   padding: 0.45rem 0.5rem 0.45rem 0.9rem;
   box-shadow: var(--shadow);
 }
@@ -2417,7 +2676,7 @@ code {
   color: var(--ink-soft);
   background: rgba(199, 154, 59, 0.18);
   border: 1px solid rgba(168, 127, 43, 0.4);
-  border-radius: 9px;
+  border-radius: 2px;
   padding: 0.45rem 0.8rem;
   cursor: pointer;
   transition: background 140ms ease, color 140ms ease;
@@ -2441,25 +2700,29 @@ code {
 .conquest-claim__hint {
   margin: 0.5rem 0 0;
   font-style: italic;
-  font-size: 0.66rem;
-  color: rgba(214, 162, 90, 0.7);
+  font-size: 0.84rem;
+  color: var(--ink);
+  text-shadow: 0 0 4px var(--sea), 0 0 4px var(--sea);
 }
 
 /* --- The closing card --- */
 .conquest-end {
   position: absolute;
   inset: 0;
+  z-index: 20; /* over the map's own controls */
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
   background: rgba(28, 20, 10, 0.55);
   opacity: 0;
+  visibility: hidden; /* so its buttons can't be tabbed to while closed */
   pointer-events: none;
   transition: opacity 320ms ease;
 }
 .conquest-end.is-open {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
 }
 .conquest-end {
@@ -2470,7 +2733,7 @@ code {
   animation: tc-roll-in 320ms ease both;
 }
 .conquest-end__card .results__stats {
-  grid-template-columns: 1fr 1fr 1fr;
+  margin-top: 1.2rem;
 }
 
 /* --- Map review: the floating "back to results" bar --- */
@@ -2523,8 +2786,11 @@ code {
   list-style: none;
   margin: 0;
   padding: 0;
-  max-height: 16rem;
+  max-height: 11rem;
   overflow-y: auto;
+  padding-right: 0.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(122, 63, 41, 0.45) transparent;
 }
 .conquest-recap__row {
   display: flex;
@@ -2607,52 +2873,37 @@ code {
   }
   .config__frame {
     border: none;
-    border-radius: 0;
+    background: none;
     padding: calc(1.1rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right))
       calc(1.25rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left));
   }
 
-  /* Title with the gear beside it; the "surprise" link drops to its own line. */
-  .config__header {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: start;
-    gap: 0.2rem 0.75rem;
-  }
-  .config__actions {
-    display: contents;
-  }
-  .config__eyebrow {
-    font-size: 0.56rem;
-    letter-spacing: 0.2em;
-  }
-  .config__title {
-    font-size: clamp(1.8rem, 9.4vw, 2.5rem);
-    white-space: nowrap;
-  }
-  .config__settings {
-    grid-column: 2;
-    grid-row: 1;
-    width: 2.75rem;
-    height: 2.75rem;
-    margin: 0;
-  }
-  .config__surprise {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    text-align: left;
-    padding: 0;
-  }
-  .config__surprise-eyebrow {
+  /* The masthead loses its flourishes. */
+  .config__flourish {
     display: none;
   }
-  .config__surprise-link {
-    min-height: 2.5rem;
-    padding: 0.3rem 0;
-    font-size: 1rem;
+  .config__eyebrow {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
   }
-  .config__ornament {
-    margin: 0 0 0.9rem;
+  .config__title {
+    font-size: clamp(1.7rem, 9.6vw, 2.7rem);
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+  /* Kept clear of the settings button at its right. */
+  .config__tagline {
+    padding: 0 3.2rem;
+    font-size: 0.86rem;
+    text-wrap: balance;
+  }
+  .config__actions {
+    right: 0;
+    bottom: 0.5rem;
+  }
+  .config__settings {
+    width: 2.75rem;
+    height: 2.75rem;
   }
   .config__body {
     grid-template-columns: 1fr;
@@ -2671,6 +2922,7 @@ code {
   .region__name {
     flex-direction: column;
     align-items: flex-start;
+    gap: 0;
     line-height: 1.2;
   }
   .region__title,
@@ -2679,14 +2931,11 @@ code {
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .region__sep {
-    display: none;
-  }
   .region-summary__change {
     flex: none;
     font-size: 1.7rem;
     line-height: 0.8;
-    color: var(--brown-dark);
+    color: #e6d6ab;
   }
   .region-sheet {
     display: none;
@@ -2731,11 +2980,22 @@ code {
   }
 
   /* Finger-sized targets for the pursuit, its variations, and the perils. */
-  .pills,
-  .durations {
-    gap: 0.5rem;
+  .pills {
+    grid-template-columns: repeat(6, 1fr);
   }
-  .pill,
+  .pill {
+    grid-column: span 2;
+  }
+  .pill:nth-child(n + 4) {
+    grid-column: span 3;
+    border-top: 1px solid rgba(122, 63, 41, 0.4);
+  }
+  .pill:nth-child(4) {
+    border-left: none;
+  }
+  .trials {
+    grid-template-columns: 1fr;
+  }
   .duration {
     min-height: 2.75rem;
   }
@@ -2758,10 +3018,8 @@ code {
     width: 22px;
     height: 22px;
   }
-  /* A peril's tunable drops under its blurb rather than squeezing it. */
   .trial__param-wrap {
-    flex-basis: 100%;
-    padding-left: calc(22px + 32px + 1.4rem);
+    padding-left: calc(44px + 1.2rem);
   }
   .trial__param {
     width: 4rem;
@@ -2769,26 +3027,16 @@ code {
     padding: 0.4rem 0.3rem;
   }
 
-  /* Set Forth rides the foot of the screen until the page scrolls to it; a
-     parchment glow keeps whatever passes beneath it from crowding the button. */
-  .setforth {
-    position: sticky;
-    bottom: calc(0.75rem + env(safe-area-inset-bottom));
-    z-index: 5;
-    margin-top: 1.3rem;
-    padding: 0.95rem 1.2rem;
-    font-size: 1.2rem;
-    box-shadow:
-      0 0 0 0.45rem rgba(239, 228, 202, 0.9),
-      0 0 1.2rem 0.9rem rgba(239, 228, 202, 0.85),
-      0 6px 16px rgba(58, 44, 28, 0.3);
+  /* Set Forth rides the foot of the screen until the page scrolls to it. */
+  .departure__surprise,
+  .departure__share {
+    min-height: 2.75rem;
   }
-  .setforth__badge {
-    top: -9px;
-    right: -6px;
-    width: 30px;
-    height: 30px;
-    font-size: 0.9rem;
+  .departure {
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+  }
+  .setforth__label {
+    font-size: 1.35rem;
   }
   .btn--link {
     min-height: 2.75rem;
@@ -2801,11 +3049,16 @@ code {
   }
   .modal {
     width: 100%;
-    border-width: 1.5px 0 0;
-    border-radius: 18px 18px 0 0;
-    padding: 1.1rem calc(1.1rem + env(safe-area-inset-right))
-      calc(1.4rem + env(safe-area-inset-bottom)) calc(1.1rem + env(safe-area-inset-left));
+    padding: 1.8rem calc(1.7rem + env(safe-area-inset-right))
+      calc(1.9rem + env(safe-area-inset-bottom)) calc(1.7rem + env(safe-area-inset-left));
     animation-name: tc-sheet-rise;
+  }
+  /* Clear of the corner ornaments. */
+  .modal__head {
+    padding: 0.9rem 0.6rem 0;
+  }
+  .modal__title {
+    font-size: 1.3rem;
   }
   .modal__close {
     width: 2.75rem;
@@ -2910,8 +3163,9 @@ code {
     font-size: 1.2rem;
     letter-spacing: 0;
   }
-  .hud__quit-label {
-    display: none;
+  .hud__quit-label,
+  .hud__quit--rest {
+    display: none; /* Depart opens the same card */
   }
 
   /* ------------------------- In play: the banner ------------------------- */
@@ -2923,9 +3177,6 @@ code {
     padding: 0.42rem 0.9rem 0.5rem;
     border-radius: 9px;
     box-shadow: 0 2px 5px rgba(28, 20, 10, 0.22);
-  }
-  .prompt::before {
-    display: none;
   }
   .prompt::after {
     inset: 3px;
@@ -2949,8 +3200,15 @@ code {
     text-wrap: balance;
   }
   /* The scoring rule is already told by the Worth pips. */
-  .prompt__rule {
+  .prompt__rule-text {
     display: none;
+  }
+  .prompt__concede {
+    min-height: 2rem;
+    padding: 0 0.6rem;
+    border-bottom: none;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   /* Flags pursuit: the flag sits beside its lead-in, not stacked over it. */
@@ -2994,6 +3252,10 @@ code {
   .prompt--flag .name-selector {
     grid-column: 1 / -1;
     grid-row: 3;
+  }
+  .prompt--flag .prompt__rule {
+    grid-column: 1 / -1;
+    grid-row: 4;
   }
 
   .name-selector {
@@ -3259,17 +3521,11 @@ code {
   .conquest-end__card {
     margin: auto;
   }
-  .conquest-end__card .results__stats {
-    grid-template-columns: 1fr 1fr;
-  }
-  .conquest-end__card .results__stat:first-child {
-    grid-column: 1 / -1;
-  }
   .conquest-recap {
     display: flex;
     gap: 0.6rem;
-    margin: 0 -1.1rem 1.3rem;
-    padding: 0 1.1rem 0.3rem;
+    margin: 0 0 1.3rem;
+    padding: 0 0 0.3rem;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
@@ -3288,6 +3544,7 @@ code {
   }
   .conquest-recap__list {
     max-height: none;
+    padding-right: 0;
   }
   .conquest-recap__row {
     font-size: 0.84rem;
@@ -3315,6 +3572,14 @@ code {
     white-space: nowrap;
   }
 
+  /* No keyboard, no list of keys. */
+  .rest__keys {
+    display: none;
+  }
+  .rest__card {
+    padding: 2.4rem 2rem 1.8rem;
+  }
+
   /* ------------------------------ Results ------------------------------ */
 
   .results {
@@ -3322,25 +3587,33 @@ code {
       calc(1rem + env(safe-area-inset-bottom));
   }
   .results__card {
-    padding: 1.5rem 1.1rem 1.3rem;
+    padding: 2.4rem 1.7rem 1.6rem;
   }
   .results__title {
     font-size: 1.7rem;
-    line-height: 1.15;
     text-wrap: balance;
   }
-  .results__subtitle {
-    margin-bottom: 1.1rem;
+  .results__score-num {
+    font-size: 4rem;
   }
-  .results__stats {
-    gap: 0.6rem;
-    margin-bottom: 1.3rem;
+  .results__seal {
+    right: -0.6rem;
+    width: 4.2rem;
+    height: 4.2rem;
+    margin-top: -3.4rem;
   }
   .results__stat {
-    padding: 0.7rem 0.5rem;
+    padding: 0 0.3rem;
   }
   .results__stat-value {
-    font-size: 1.4rem;
+    font-size: 1.1rem;
+  }
+  .field-notes__list {
+    columns: 1;
+    max-height: none;
+  }
+  .results__pair {
+    align-self: stretch;
   }
   .results__actions .btn--primary,
   .results__actions .btn--ghost {
@@ -3348,7 +3621,7 @@ code {
   }
   .error {
     margin: 1rem;
-    padding: 1.2rem 1.3rem;
+    padding: 2.4rem 2rem;
   }
 }
 
@@ -3378,6 +3651,10 @@ code {
   }
   .hud__top {
     align-content: flex-start;
+  }
+  /* Too narrow for the answer and its button abreast. */
+  .name-selector {
+    flex-direction: column;
   }
   .conquest-held {
     flex: 1 0 100%;
@@ -3415,9 +3692,22 @@ code {
   .map__peak-marker:hover .map__peak:not([data-state]) {
     fill: var(--peak);
   }
-  .pill:not(.pill--disabled):hover:not(:active),
-  .variation:hover:not(:active) {
-    transform: none;
-    box-shadow: none;
+  .region:not(.region--active):hover,
+  .pill:not(.pill--active):hover,
+  .duration:not(.duration--active):hover,
+  .variation:not(.variation--active):hover,
+  .trial:hover {
+    background: none;
+  }
+}
+
+/* Motion is decoration here; every state it leads to also reads when still. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
   }
 }

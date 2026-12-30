@@ -186,6 +186,30 @@ export function isNaturalDataset(meta: DatasetMeta): boolean {
 }
 
 /**
+ * The lands around a sub-country set, taken from the world's: every country but
+ * the one the set divides up. The US projection is a cone fitted to one country
+ * and can't hold the far side of the world, so there only the Americas are kept.
+ */
+export function neighbouringLands(
+  dataset: Dataset,
+  world: Dataset
+): { home: PlaceFeature | undefined; lands: PlaceFeature[] } {
+  const { hierarchy } = (dataset.collection.features[0] as PlaceFeature).properties;
+  const country = hierarchy[hierarchy.length - 1];
+  const all = world.collection.features as PlaceFeature[];
+  return {
+    home: all.find((f) => f.properties.id === country),
+    lands: all.filter(
+      ({ properties: p }) =>
+        p.id !== country &&
+        (dataset.meta.projection !== "albersUsa" ||
+          p.hierarchy.includes(Continent.NorthAmerica) ||
+          p.hierarchy.includes(Continent.SouthAmerica))
+    ),
+  };
+}
+
+/**
  * Whether a dataset may be played under a given pursuit/variant key. Legacy
  * geometry sets carry no `pursuits` field and are borders-only by default.
  */

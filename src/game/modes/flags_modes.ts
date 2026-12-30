@@ -43,7 +43,7 @@ export const FLAGS_MODE: GameMode = {
 export const NAME_BANNER_MODE: GameMode = {
   id: "name-the-banner",
   title: "Name the Banner",
-  blurb: "A banner is raised; name its realm from the roll.",
+  blurb: "A banner is raised; name its realm.",
   regionKey: FLAGS_KEY,
   promptKind: "flag",
   answer: "name",

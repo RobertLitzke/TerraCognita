@@ -10,7 +10,7 @@ import { Challenge } from "../challenge";
 export const NAMED_BANNERS: Challenge = {
   id: "named-banners",
   title: "Named Banners",
-  blurb: "Each banner is inscribed with its realm's name — a kindness for the unsure.",
+  blurb: "Each banner bears its realm's name, for the unsure.",
   pursuits: ["flags"],
   variants: ["plant-the-flag"],
 

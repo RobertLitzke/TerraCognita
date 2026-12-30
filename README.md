@@ -1,254 +1,159 @@
 # Terra Cognita
 
-A browser-based geography game with the air of an explorer's atlas. *Terra
-cognita* — "known land," the inverse of *terra incognita* — is the goal: you set
-out over an antique-styled world map and turn the unknown into the charted, one
-land at a time. Pick a corner of the world, choose how you want to test
-yourself, and **Set Forth**.
+A browser-based geography quiz styled like a Victorian explorer's atlas. *Terra cognita* means "known land", the counterpart to the blank *terra incognita* of old charts. Pick a corner of the globe, choose how you want to be tested, and fill in the map one territory at a time.
 
-The game is built around a few interchangeable parts — **regions** (what you
-play), **pursuits** (how you're quizzed), and **trials** (optional difficulty
-twists) — so new content slots in without reworking the engine or renderer. See
-[The game](#the-game) for what's there today and [Extending](#extending) for how
-to add more.
+![The world map in Name the Land: Angola is lit in orange, a list of matching names hangs under the answer box, and countries already named are green with flags.](docs/screenshots/name-the-land.png)
 
-Built with TypeScript + webpack, rendered as plain SVG, projected with
-[`d3-geo`](https://github.com/d3/d3-geo). No UI framework; the only runtime
-dependency is `d3-geo`. Geometry is public-domain
-[Natural Earth](https://www.naturalearthdata.com/) data committed under `data/`.
+Test yourself on borders, flags, capitals, mountains, rivers, or population races across the whole world, individual continents, and the internal divisions of 15 countries. Play a quick 10-place round, take on a full-continent sweep with Sudden Death turned on, or bundle the entire game into a single offline HTML file to play anywhere.
 
 ## The game
 
-### Regions
+![The menu: regions down the left; pursuit, manner of play, length and trials on the right, above the Set Forth button.](docs/screenshots/menu.png)
 
-Every game begins by choosing a **region** — the pool of places you'll be
-quizzed on. The menu offers *The Whole World*, each continent on its own, and a
-growing set of political subdivisions: **United States · States**, **Brazil ·
-States**, **Canada · Provinces**, **China · Provinces**, **Japan ·
-Prefectures**, **India · States**, and more. The *Population* pursuit adds
-city-level regions, from the whole world down to a single country's cities. Each
-entry in the list carries a tiny real silhouette of its land, projected from the
-map data rather than hand-drawn.
+Choose your region, pursuit, and rules from the menu, then press **Set Forth**. If you cannot decide where to start, **Surprise me** launches your current setup on a random region. **Share this game** copies a URL that opens the menu pre-filled with your exact settings so you can challenge a friend to the same run. The settings button in the top right toggles the running clock and controls whether solved countries fly their flags on the map.
 
 ### Pursuits
 
-A **pursuit** is a way of being quizzed. Each bundles one or more **variants**,
-and pursuits come in two shapes: *rounds* (one place at a time, scored) and
-*conquest* (one countdown, free-form).
+| Pursuit              | Manner of play   | Objective                                     |
+| -------------------- | ---------------- | --------------------------------------------- |
+| **Borders**          | Plant the Flag   | Find the named land on the map                |
+|                      | Name the Land    | Name the land that is lit                     |
+| **Flags**            | Plant the Flag   | Find the country a flag belongs to            |
+|                      | Name the Banner  | Name the country a flag belongs to            |
+| **Capitals**         | Find the Realm   | Find the land governed from the named capital |
+|                      | Name the Capital | Name the capital of the land that is lit      |
+| **Natural Features** | Mountains        | Find the named peak                           |
+|                      | Water Bodies     | Find the named river, lake, or gulf           |
+| **Population**       | Countries        | Name countries against the clock              |
+|                      | Cities           | Name cities against the clock                 |
 
-- **Borders** *(rounds)* — the heart of the game.
-  - **Plant the Flag** — a land is named; click its location on the map.
-  - **Name the Land** — a land is lit on the map; name it from the roll.
-- **Flags** *(rounds)* — whose banner is this? Played over the world or a
-  continent.
-  - **Plant the Flag** — a flag is raised; click the country it belongs to.
-  - **Name the Banner** — a flag is raised; name its country from the roll.
-- **Capitals** *(rounds)* — seats of government, asked in either direction. As
-  each realm is solved, a star marks where its capital actually stands.
-  - **Find the Realm** — a capital is named; click the land it governs.
-  - **Name the Capital** — a land is lit and named; name its capital from the
-    roll.
+In Capitals, any seat of a split government (such as South Africa or Bolivia) is accepted, along with older spellings and names (like Kiev for Kyiv or Nur-Sultan for Astana). The United Kingdom and Portugal regional maps do not include a Capitals game.
 
-  Played over the world, a continent, or the states and provinces of the United
-  States, Canada, Mexico, Brazil, Colombia, Germany, France, Spain, Russia,
-  India, China, Japan, and Indonesia. Where a government is split between
-  cities (South Africa, Bolivia) or a capital has an older name (Kyiv, Astana),
-  any of them is accepted.
-- **Natural Features** *(rounds)* — find the named feature on a map of borders.
-  - **Mountains** — a summit is named; click it among the peaks.
-  - **Water Bodies** — a river, lake, or gulf is named; click it.
-- **Population** *(conquest)* — race the clock to claim as much of the world's
-  population as you can.
-  - **Countries** — name nations against the glass; each fills the bar by its
-    millions.
-  - **Cities** — summon cities from memory; the populous fall first, the long
-    tail wins runs.
+### Regions
 
-**How a *rounds* pursuit scores:** you get three tries per place — **3 points**
-on the first correct answer, **2** on the second, **1** on the third; after a
-third miss the answer is revealed for **0**. At the end you see your score, time,
-and accuracy, and your best score for that region is remembered.
+- The entire world, or any single continent.
+- The states, provinces, or regions of Brazil, Canada, China, Colombia, France, Germany, India, Indonesia, Japan, Mexico, Portugal, Russia, Spain, the United Kingdom, and the United States. Neighbouring countries appear in faint grey for orientation.
+- Cities worldwide, by continent, or by country (available in the Population pursuit).
 
-**How a *conquest* pursuit scores:** there are no rounds — one countdown runs
-while you type names. Every fresh match adds its population to a running total,
-and you're scored on the *share* of the region's population you claimed before
-the glass emptied. Your best run is kept as a mark to beat.
+### Trials and options
 
-### Trials
+Round-based pursuits can be made harder with optional Trials. Clearing a game with a Trial active awards its medal.
 
-**Trials** are optional difficulty twists for the *rounds* pursuits. Switch any
-combination on before you depart; clear one and you're awarded its **medal** on
-the results screen.
+| Trial                 | Rule                                                                             | Medal             |
+| --------------------- | -------------------------------------------------------------------------------- | ----------------- |
+| **Sudden Death**      | One mistake is forgiven; the second ends the run. Conceding counts as a mistake. | The Steady Hand   |
+| **Against the Clock** | Each place has its own time limit, which you configure.                          | The Fleet Compass |
+| **Trackless Wilds**   | Solved lands remain unmarked on the map.                                         | The Unaided Eye   |
 
-- **Sudden Death** — one false step is forgiven; the second ends the expedition.
-  *(The Steady Hand)*
-- **Against the Clock** — each land must be found before its glass empties, with
-  a tunable seconds-per-land. *(The Fleet Compass)*
-- **Trackless Wilds** — solved lands leave no flag or tint, so you chart from
-  memory. *(The Unaided Eye)*
-- **Named Banners** — an aid rather than a trial, offered under *Flags · Plant
-  the Flag*: each flag is inscribed with its country's name. It earns no medal.
+Two extra toggles sit beside the Trials (these do not award medals): **Include Territories** adds dependencies such as Greenland and Guernsey, and **Named Banners** prints the country's name beneath each flag in *Flags: Plant the Flag*.
 
-You can also fold **territories** into a region (off by default) for a longer,
-harder list, and copy a **shareable link** that pre-fills the menu with your
-exact region, pursuit, and trials.
+### Scoring and practice
 
-## Launch the server (quick start)
+**Population** runs on a single countdown. Every place you name adds its population to your total, and your final score is the share of the region's population you claimed before time runs out.
+
+All other pursuits run in rounds of 10, 25, or 50 random places, or the full region. You earn 3 points for a first-try answer, 2 on the second try, and 1 on the third, after which the answer is revealed. Pressing **Concede** reveals it immediately for 0 points. Clicking a land you have already solved costs nothing unless Trackless Wilds is active.
+
+At the end of a run, your results certificate shows your score, time, first-try count, and rank in the Society, ranging from Stowaway up to Surveyor-General. It also lists every place you missed or needed extra tries to find. Hit **Practise these** to drill just those places without affecting your saved high scores. Best marks are stored in the browser's local storage, tracked separately for each region, mode, and length, and displayed beside each region in the menu.
+
+### Controls
+
+Drag to pan and scroll to zoom, or use the on-screen map buttons. On a phone, drag and pinch. Very small territories get enlarged click targets so you are not fighting the cursor.
+
+| Key       | Action                      |
+| --------- | --------------------------- |
+| `Esc`     | Pause or resume             |
+| Arrows    | Pan the map                 |
+| `+` / `-` | Zoom in and out             |
+| `0`       | Reset view to the whole map |
+
+Pausing stops the clock and hides the map. The game also pauses automatically when you switch browser tabs, and pressing *Depart* pauses to confirm before leaving a run.
+
+## Running it locally
 
 ```bash
-npm install      # one time
+npm install
 npm start        # dev server with hot reload
 ```
 
-Then open **http://localhost:5340**.
+Open <http://localhost:5340>. Because the game loads its map geometry via `fetch()`, opening `index.html` directly from disk will not work. If you want a file you can double-click and open offline, use the standalone build below.
 
-> The app loads its map data with `fetch()`, so it must be served over HTTP.
-> Opening `index.html` directly via `file://` will fail (the browser blocks the
-> data requests). Always use a server.
+### Building for deployment
 
-## Production build & local hosting
+For a web host, build the standard static bundle:
 
 ```bash
-npm run build    # bundles src/ -> dist/bundle.js (minified)
+npm run build    # -> dist/bundle.js
 ```
 
-This produces a small static site. To host it anywhere, serve the project root
-with any static file server, for example:
+Serve `index.html`, `dist/`, `style/`, and `data/` alongside `LICENSE` and `THIRD_PARTY_NOTICES.txt`. To test the static build locally, run `npx serve .` from the project root.
+
+If you want a portable copy with no server required, build the standalone HTML file:
 
 ```bash
-npx serve .
-# or: python -m http.server 8000
+npm run build:standalone   # -> dist/terracognita.html
 ```
 
-The files needed to host are: `index.html`, `dist/`, `style/`, and `data/`.
-Include `LICENSE` and `THIRD_PARTY_NOTICES.txt` so the bundled-dependency notices
-travel with the deployed copy.
+This packs the code, styles, and all map data into a single ~7 MB HTML file you can open directly from disk or send to someone. Stick with the static build for websites, as it loads each region's map only when needed.
 
-## Single-file build (easy distribution)
+## Under the hood
 
-```bash
-npm run build:standalone   # -> dist/terracognita.html (one self-contained file)
-```
+Terra Cognita is written in TypeScript, bundled with webpack, and rendered as plain SVG. There is no UI framework; the only runtime dependency is [`d3-geo`](https://github.com/d3/d3-geo) for map projections.
 
-This "compiles" the whole app — HTML, CSS, the JS bundle, and every map dataset —
-into a single `dist/terracognita.html` (~7 MB). It embeds the data and shims
-`fetch()` to serve it from the page, so there's **no server and no `file://`
-restriction**: double-click the file, or hand it to someone, and it just opens.
-
-Use this when you want to share or archive a frozen copy of the game. For an
-actual website, prefer the multi-file `npm run build` above — it keeps the data
-as separate, cacheable files instead of one large download.
-
-## Tests
-
-```bash
-npm test         # compiles test/ -> dist-test/, then runs it with node --test
-```
-
-Tests cover the DOM-free logic (so far the free-text name matcher) with Node's
-built-in test runner — no browser needed.
-
-## Regenerating the map data (optional)
-
-The geometry and the `Country` enum are committed, so you don't need this to run
-the app. To rebuild them from Natural Earth (requires internet):
-
-```bash
-npm run build:data
-```
-
-This writes `data/geometry/world.json`, `data/geometry/us-states.json`,
-`data/manifest.json`, and `src/core/countries.ts`. It then regenerates the menu's
-region silhouettes (see below).
-
-The capitals behind the *Capitals* pursuit are curated by hand in
-`scripts/capitals.mjs` (Natural Earth only supplies each one's coordinates) and
-stamped onto the geometry by that same build. After editing one, re-stamp the
-committed data without regenerating everything else:
-
-```bash
-npm run build:capitals
-```
-
-The little continent/country glyphs beside each entry in the Regions list are
-real outlines projected from `world.json` into a 24×24 icon box (not hand-drawn).
-They're regenerated automatically by `build:data`, or on their own with:
-
-```bash
-npm run build:icons
-```
-
-This reads `data/geometry/world.json` + `data/manifest.json` and writes
-`src/ui/components/region-shapes.generated.ts`. Far-flung specks (Canary Islands,
-Azores, Hawaii, …) are pruned so each mainland frames tightly.
-
-## How to play
-
-Pick a region, choose a pursuit (and any trials), optionally show the timer, and
-**Set Forth** — the scoring for each pursuit is covered in [The game](#the-game)
-above. A few things the screen does for you while you play: hovering highlights
-the region under your cursor; very small regions get a faint enlarged click
-target so they're not impossible to hit; and you can pan and zoom the map to
-hunt for a stubborn land. Depart at any time to change region or pursuit, or
-replay the same setup straight from the results screen.
-
-On a phone the same game wears a different layout (the "Mobile" section at the
-foot of `style/style.css`, switched on by the query in `src/core/device.ts`): the
-menu is one scrolling page with the region list in a sheet, and in play the HUD
-is a compact header above a map cut to the screen's own shape. Drag to pan,
-pinch to zoom; typed answers sit in the header so the keyboard never covers
-them. On its side, the header becomes a rail down the left.
-
-## Project structure
-
-```
-index.html              # entry; loads dist/bundle.js + style/style.css
+```text
+index.html              entry page
 data/
-  manifest.json         # catalogue of datasets (drives the menu)
-  geometry/*.json       # GeoJSON FeatureCollections (committed)
-scripts/build-data.mjs  # dev-only Natural Earth -> GeoJSON pipeline
-scripts/capitals.mjs    # curated national + state capitals (Capitals pursuit)
-scripts/build-region-icons.mjs  # world.json -> tiny menu silhouettes (generated .ts)
-scripts/build-standalone.mjs  # bundles everything into one dist/terracognita.html
+  manifest.json         region list that drives the menu
+  geometry/             GeoJSON maps
+  flags.json            national flags, loaded on demand
+docs/screenshots/       README screenshots
+scripts/                data pipeline and single-file bundler
 src/
-  main.ts               # bootstrap
-  app.ts                # screen router (settings -> game -> results)
-  core/                 # geography types, dataset loader, projection, map renderer
-  game/                 # engine, scoring, timer, mode interface + registry, modes/
-  ui/                   # settings/game/results screens + DOM helpers
-style/style.css         # antique theme (plain CSS)
-test/                   # node:test suites for the DOM-free logic (npm test)
+  app.ts                navigation between menu, game, and results
+  settings_store.ts     saved settings, best scores, and share links
+  core/                 geography types, data loading, projections, SVG map renderer
+  game/                 engines, scoring, pursuits (modes/), trials (challenges/)
+  ui/                   screens and shared components
+style/style.css         full theme; colours and ornaments are defined at the top
+test/                   unit tests
 ```
 
-## Extending
+The mobile layout lives in the "Mobile" section of `style/style.css` and is toggled by the media query in `src/core/device.ts`.
 
-- **New dataset:** add a GeoJSON `FeatureCollection` under `data/geometry/`
-  whose features carry `{ id, name, adminLevel, hierarchy }` properties, then add
-  an entry to `data/manifest.json` (with a `projection` name). It appears in the
-  menu automatically. The pipeline in `scripts/build-data.mjs` shows how features
-  are shaped.
-- **New pursuit / variant:** a *rounds* variant implements the `GameMode`
-  interface (`src/game/game_mode.ts`); a *conquest* variant extends
-  `PursuitVariant` (`src/game/pursuit.ts`). Group the variants under a `Pursuit`
-  and `registerPursuit(...)` it in `src/app.ts` — the **Borders** pursuit already
-  bundles two variants this way. The engine, scoring, and map renderer are reused
-  unchanged. A variant that needs its own regions names a `regionKey`, and the
-  datasets that list that key under `pursuits` in the manifest are the ones
-  offered for it (see `src/game/modes/capitals_modes.ts`).
-- **New trial:** implement the `Challenge` interface
-  (`src/game/challenge.ts`) — its rules twist and its medal — and
-  `registerChallenge(...)` it in `src/app.ts`.
-- **New projection:** add it to the factory in `src/core/projection.ts` and
-  reference its name from a dataset's manifest entry.
+### Tests
 
-## License & credits
+```bash
+npm test
+```
 
-TerraCognita is released under the [MIT License](LICENSE).
+Tests run on Node's built-in test runner and cover the browser-independent logic: name matching, the rounds engine, Society ranks, best marks, saved and shared settings, and the surrounding context lands drawn on regional maps.
 
-The production bundle includes [`d3-geo`](https://github.com/d3/d3-geo) and its
-dependencies (`d3-array`, `internmap`), all under the permissive ISC license
-(`d3-geo` also embeds GeographicLib under the MIT license). Their full notices
-are reproduced in [`THIRD_PARTY_NOTICES.txt`](THIRD_PARTY_NOTICES.txt).
+### Extending the atlas
 
-Map geometry is public-domain [Natural Earth](https://www.naturalearthdata.com/)
-data — "Made with Natural Earth."
+- To add a region, drop a GeoJSON `FeatureCollection` into `data/geometry/` whose features include `id`, `name`, `adminLevel`, and `hierarchy` properties, then register it in `data/manifest.json` with a projection and a `pursuits` list.
+- To add a pursuit, implement `GameMode` (`src/game/game_mode.ts`) for round-based play or extend `PursuitVariant` (`src/game/pursuit.ts`) for timed play, group them in a `Pursuit`, and register it in `src/app.ts`. `src/game/modes/capitals_modes.ts` is a good reference.
+- To add a trial, implement `Challenge` (`src/game/challenge.ts`) and register it in `src/app.ts`.
+- To add a projection, define it in `src/core/projection.ts` and reference its name in the manifest.
+
+### Regenerating map data
+
+All map data is committed to the repository, so you only need these scripts if you want to modify the datasets. Every command except `build:icons` downloads its upstream sources.
+
+| Command                  | Rebuilds                                                              |
+| ------------------------ | --------------------------------------------------------------------- |
+| `npm run build:data`     | All maps, the manifest, `src/core/countries.ts`, and menu silhouettes |
+| `npm run build:natural`  | Mountains and water bodies                                            |
+| `npm run build:flags`    | `data/flags.json`                                                     |
+| `npm run build:capitals` | Capitals on existing maps after editing `scripts/capitals.mjs`        |
+| `npm run build:icons`    | Small silhouettes in the region list                                  |
+
+See [`data/README.md`](data/README.md) for details on the data format.
+
+## License and credits
+
+Terra Cognita is released under the [MIT License](LICENSE).
+
+- Maps: public-domain [Natural Earth](https://www.naturalearthdata.com/) data.
+- Flags: [flag-icons](https://github.com/lipis/flag-icons) (MIT).
+- Projections: [`d3-geo`](https://github.com/d3/d3-geo) and its dependencies (ISC, with parts under MIT).
+
+Full notices are in [`THIRD_PARTY_NOTICES.txt`](THIRD_PARTY_NOTICES.txt).

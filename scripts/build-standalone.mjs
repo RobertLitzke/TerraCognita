@@ -91,11 +91,13 @@ async function main() {
 })();
 </script>`;
 
+  // Replacer functions, so a "$&" or "$`" inside the CSS or bundle is pasted as it
+  // is rather than read as a replacement pattern.
   const out = html
-    .replace(/<link\b[^>]*href=["']style\/style\.css["'][^>]*>/i, `<style>\n${css}\n</style>`)
+    .replace(/<link\b[^>]*href=["']style\/style\.css["'][^>]*>/i, () => `<style>\n${css}\n</style>`)
     .replace(
       /<script\b[^>]*src=["']dist\/bundle\.js["'][^>]*><\/script>/i,
-      [...dataBlocks, shim, `<script>\n${bundle}\n</script>`].join("\n")
+      () => [...dataBlocks, shim, `<script>\n${bundle}\n</script>`].join("\n")
     );
 
   if (out.includes('href="style/style.css"') || out.includes('src="dist/bundle.js"')) {

@@ -30,16 +30,19 @@ export function toStored(sel: SettingsSelection): StoredSettings {
     // Carried only when the user chose it; undefined keys drop out of JSON, and
     // the share/load paths treat absence as "follow the per-pursuit default".
     plantCountryFlag: sel.plantCountryFlag,
+    rounds: sel.rounds,
+    showTimer: sel.showTimer,
   };
 }
 
 /**
  * The localStorage key a run's best score lives under: region + permutation +
- * whether territories were in play. Trials are deliberately excluded, so a run
+ * whether territories were in play + the length, when cut short. Trials are deliberately excluded, so a run
  * with or without perils competes for the same mark.
  */
 export function topScoreKey(s: StoredSettings): string {
-  return `${s.pursuit}:${s.mode}:${s.dataset}:t${s.includeTerritories ? 1 : 0}`;
+  const length = s.rounds ? `:n${s.rounds}` : "";
+  return `${s.pursuit}:${s.mode}:${s.dataset}:t${s.includeTerritories ? 1 : 0}${length}`;
 }
 
 // --- last-used settings ------------------------------------------------------
@@ -91,6 +94,7 @@ function settingsToParams(s: StoredSettings): Record<string, string | undefined>
     mode: s.mode,
     terr: s.includeTerritories ? "1" : undefined,
     dur: String(s.durationMin),
+    rounds: s.rounds ? String(s.rounds) : undefined,
     trials: s.challenges.length ? s.challenges.map(serializeTrial).join(",") : undefined,
     // Tri-state: absent ⇒ per-pursuit default, "1" ⇒ on, "0" ⇒ off.
     flag: s.plantCountryFlag === undefined ? undefined : s.plantCountryFlag ? "1" : "0",
@@ -118,6 +122,7 @@ export function readSharedSettings(mgr: UrlParamManager): StoredSettings | null 
     includeTerritories: mgr.getBool("terr"),
     durationMin: mgr.getInt("dur") ?? 0,
     plantCountryFlag: parseTriBool(mgr.get("flag")),
+    rounds: mgr.getInt("rounds") ?? undefined,
   };
 }
 
@@ -162,6 +167,8 @@ function coerceStored(value: unknown): StoredSettings | null {
     includeTerritories: v.includeTerritories === true,
     durationMin: typeof v.durationMin === "number" ? v.durationMin : 0,
     plantCountryFlag: typeof v.plantCountryFlag === "boolean" ? v.plantCountryFlag : undefined,
+    rounds: typeof v.rounds === "number" ? v.rounds : undefined,
+    showTimer: typeof v.showTimer === "boolean" ? v.showTimer : undefined,
   };
 }
 

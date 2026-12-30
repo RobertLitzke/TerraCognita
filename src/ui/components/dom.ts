@@ -32,6 +32,11 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
+/** Whether the user is typing, when single-key shortcuts should stand aside. */
+export function isTyping(target: EventTarget | null): boolean {
+  return target instanceof HTMLInputElement && target.type !== "checkbox";
+}
+
 /** Removes all children from a node. */
 export function clear(node: HTMLElement): void {
   node.replaceChildren();

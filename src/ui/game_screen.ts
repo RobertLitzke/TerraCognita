@@ -6,14 +6,16 @@ import {
   FeedbackKind,
   GameEngine,
   GameState,
+  RoundSelection,
   SessionSummary,
 } from "../game/game_engine";
 import { GameMode } from "../game/game_mode";
 import { pointsForAttempt } from "../game/scoring";
 import { formatClock } from "../game/timer";
-import { clear, el } from "./components/dom";
+import { clear, el, isTyping } from "./components/dom";
 import { icon, trialIconName } from "./components/icons";
 import { NameOption, NamePicker } from "./components/name_picker";
+import { RestCurtain } from "./components/rest_curtain";
 
 /** One row of the in-play perils panel: an emblem, a name, a live status line. */
 interface PerilEntry {
@@ -32,11 +34,17 @@ export interface GameScreenOptions {
    * runner; only true for country sets, where the flag set is keyed by realm id.
    */
   plantCountryFlags: boolean;
+  /** Which places to ask for; all of them unless cut short or practising. */
+  rounds: RoundSelection;
 }
 
 /** The in-game screen: a full-bleed map under a HUD, driven by the engine. */
 export class GameScreen {
   private engine: GameEngine | null = null;
+  private renderer: MapRenderer | null = null;
+  private curtain: RestCurtain | null = null;
+  private concedeBtn!: HTMLButtonElement;
+  private progressFillEl!: HTMLElement;
   private toastHandle: number | null = null;
 
   private progressEl!: HTMLElement;
@@ -88,13 +96,14 @@ export class GameScreen {
     const mapWrap = el("div", { class: "game__map" });
 
     this.progressEl = el("span", { class: "hud__value", text: "—" });
+    this.progressFillEl = el("span", { class: "hud__progress-fill" });
     this.scoreEl = el("span", { class: "hud__value", text: "0" });
     this.clockEl = el("span", { class: "hud__clock", text: "0:00" });
     this.promptNameEl = el("span", { class: "prompt__name", text: "" });
     this.promptFlagEl = el("div", { class: "prompt__flag", attrs: { role: "img" } });
     this.attemptsEl = el("span", { class: "hud__dots" });
     this.worthNumEl = el("span", { class: "hud__num", text: "" });
-    this.toastEl = el("div", { class: "toast" });
+    this.toastEl = el("div", { class: "toast", attrs: { role: "status" } });
 
     this.perilView.misclickBudget = this.options.rules.misclickBudget;
     const topLeft = el("div", { class: "hud__corner hud__corner--tl" }, [
@@ -103,11 +112,17 @@ export class GameScreen {
         el("button", {
           class: "hud__quit hud__quit--depart",
           attrs: { "aria-label": "Depart" },
-          on: { click: () => this.quit() },
+          on: { click: () => this.curtain?.draw() },
         }, ["← ", el("span", { class: "hud__quit-label", text: "Depart" })]),
-        el("div", { class: "hud__stat" }, [
+        el("button", {
+          class: "hud__quit hud__quit--rest",
+          attrs: { type: "button", "aria-label": "Rest (pause)", title: "Rest (Esc)" },
+          on: { click: () => this.curtain?.draw() },
+        }, [icon("pause")]),
+        el("div", { class: "hud__stat hud__stat--round" }, [
           el("span", { class: "hud__label", text: "Round" }),
           this.progressEl,
+          el("span", { class: "hud__progress" }, [this.progressFillEl]),
         ]),
         el("div", { class: "hud__stat" }, [
           el("span", { class: "hud__label", text: "Score" }),
@@ -153,9 +168,19 @@ export class GameScreen {
       this.toastEl,
     ]);
 
-    this.root.append(el("main", { class: "screen game" }, [mapWrap, hud]));
+    this.curtain = new RestCurtain({
+      behind: [mapWrap, hud],
+      pause: () => this.engine?.pause() ?? false,
+      resume: () => this.engine?.resume(),
+      depart: () => this.quit(),
+    });
+    this.root.append(
+      el("main", { class: "screen game" }, [mapWrap, hud, this.curtain.element])
+    );
+    window.addEventListener("keydown", this.onKeydown);
 
     const renderer = new MapRenderer(mapWrap);
+    this.renderer = renderer;
     // Fly real national flags on solved realms when the setting calls for it.
     // The cloth is larger in the Flags pursuit (placing flags is the point
     // there) than in an ordinary country mode, but tiny either way.
@@ -180,7 +205,8 @@ export class GameScreen {
       },
       { includeTerritories: this.options.includeTerritories, excluded: this.excluded },
       this.options.rules,
-      this.backdrop
+      this.backdrop,
+      this.options.rounds
     );
     this.engine.start();
   }
@@ -212,8 +238,17 @@ export class GameScreen {
 
   destroy(): void {
     if (this.toastHandle !== null) window.clearTimeout(this.toastHandle);
+    window.removeEventListener("keydown", this.onKeydown);
+    this.curtain?.destroy();
     this.engine?.destroy();
   }
+
+  /** The map's keyboard controls, left alone while a name is being typed. */
+  private readonly onKeydown = (e: KeyboardEvent): void => {
+    if (isTyping(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (this.curtain?.isOpen) return;
+    if (this.renderer?.handleKey(e.key)) e.preventDefault();
+  };
 
   /**
    * The banner, top to bottom: a lead-in, the cue (a name or a flag), a name
@@ -239,11 +274,20 @@ export class GameScreen {
       children.push(this.promptNameEl);
     }
     if (byName) children.push(this.buildNameSelector());
+    this.concedeBtn = el("button", {
+      class: "prompt__concede",
+      text: "Concede",
+      attrs: { type: "button", title: "Reveal the answer for no points" },
+      on: { click: () => this.engine?.concede() },
+    });
     children.push(
-      el("p", {
-        class: "prompt__rule",
-        text: `first ${byName ? "name" : "find"} 3 · second 2 · third 1`,
-      })
+      el("p", { class: "prompt__rule" }, [
+        el("span", {
+          class: "prompt__rule-text",
+          text: `first ${byName ? "name" : "find"} 3 · second 2 · third 1`,
+        }),
+        this.concedeBtn,
+      ])
     );
     return children;
   }
@@ -296,6 +340,8 @@ export class GameScreen {
 
   private updateState(s: GameState): void {
     this.setFraction(this.progressEl, s.seen, s.total);
+    this.progressFillEl.style.width = `${(s.seen / s.total) * 100}%`;
+    this.concedeBtn.disabled = s.resting;
     // Score out of the most you could have earned by now, not the whole game.
     this.setFraction(this.scoreEl, s.score, s.maxScoreSoFar);
     // The worth panel glows green once a round is solved, until the next one.
@@ -415,6 +461,6 @@ export class GameScreen {
     if (this.toastHandle !== null) window.clearTimeout(this.toastHandle);
     this.toastHandle = window.setTimeout(() => {
       this.toastEl.classList.remove("toast--show");
-    }, 1800);
+    }, kind === "reveal" ? 2600 : 1800);
   }
 }

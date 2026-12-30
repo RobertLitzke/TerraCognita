@@ -34,10 +34,42 @@ export function connectedRegionIds(features: PlaceFeature[]): Set<string> {
   return connected;
 }
 
+/**
+ * The stretches of a country's outline that it shares with other lands, as
+ * lon/lat lines: its land borders, without its coasts. Relies on the same exact
+ * topology as connectedRegionIds.
+ */
+export function landBorders(home: PlaceFeature, lands: PlaceFeature[]): [number, number][][] {
+  const key = ([x, y]: [number, number]) => `${x.toFixed(5)}|${y.toFixed(5)}`;
+  const abroad = new Set<string>();
+  for (const land of lands) {
+    for (const point of geometryVertices(land.geometry)) abroad.add(key(point));
+  }
+  const runs: [number, number][][] = [];
+  for (const ring of geometryRings(home.geometry)) {
+    let run: [number, number][] = [];
+    for (const point of ring) {
+      if (abroad.has(key(point))) {
+        run.push(point);
+        continue;
+      }
+      if (run.length > 1) runs.push(run);
+      run = [];
+    }
+    if (run.length > 1) runs.push(run);
+  }
+  return runs;
+}
+
 /** Yields every [lon, lat] vertex of a (multi)polygon; nothing for other types. */
 export function* geometryVertices(
   geom: PlaceFeature["geometry"]
 ): Iterable<[number, number]> {
+  for (const ring of geometryRings(geom)) yield* ring;
+}
+
+/** Yields every ring of a (multi)polygon; nothing for other types. */
+function* geometryRings(geom: PlaceFeature["geometry"]): Iterable<[number, number][]> {
   const polygons =
     geom.type === "Polygon"
       ? [geom.coordinates]
@@ -46,9 +78,7 @@ export function* geometryVertices(
         : null;
   if (!polygons) return;
   for (const rings of polygons) {
-    for (const ring of rings) {
-      for (const point of ring) yield point as [number, number];
-    }
+    for (const ring of rings) yield ring as [number, number][];
   }
 }
 

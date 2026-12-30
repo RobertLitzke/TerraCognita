@@ -1,6 +1,7 @@
 import {
   Dataset,
   DEFAULT_PLAY_OPTIONS,
+  neighbouringLands,
   isNaturalDataset,
   isQuizzable,
   PlaceCollection,
@@ -9,10 +10,11 @@ import {
 } from "./geography";
 import type { FlagSet } from "./dataset_loader";
 import { isMobileLayout } from "./device";
-import { createFittedPath } from "./projection";
+import { Box, createFittedPath, surroundings } from "./projection";
 import { labelPoint, islandHulls } from "./label_point";
 import {
   connectedRegionIds,
+  landBorders,
   hullPath,
   lineMidpoint,
   SVG_NS,
@@ -36,6 +38,9 @@ export type RegionState =
  * the framed dataset nor the muted context world — bleeds past the frame.
  */
 const FRAME_INSET = 6;
+
+/** Width of the strip that closes gaps between a state set and its neighbours. */
+const SEAM_DEGREES = 0.45;
 
 /**
  * Halos are for *islands* — a small region marooned in the sea, hard to click and
@@ -245,18 +250,20 @@ export class MapRenderer {
    * Draws a dataset. With a `backdrop` (Natural Features), the borders are drawn
    * beneath as inert context and the dataset's features (peaks, rivers, lakes,
    * gulfs) are drawn on top by geometry type; the map frames to the backdrop's
-   * focus. Without one (Borders, Population), the dataset's own polygons are the
-   * interactive land and frame the view, as before.
+   * focus. For a sub-country set the backdrop is only the faint land around its
+   * country. Without one (Borders, Population), the dataset's own polygons are
+   * the interactive land and frame the view.
    */
   render(
     dataset: Dataset,
     opts: PlayOptions = DEFAULT_PLAY_OPTIONS,
-    backdrop: Dataset | null = null
+    world: Dataset | null = null
   ): void {
     this.clear();
     this.panZoom.reset();
 
     const natural = isNaturalDataset(dataset.meta);
+    const backdrop = natural ? world : null;
     const features = dataset.collection.features as PlaceFeature[];
     const active = features.filter((f) => isQuizzable(dataset.meta, f, opts));
     // Which regions touch a neighbour (share a land border): an island halo is
@@ -462,6 +469,65 @@ export class MapRenderer {
       }
     }
 
+    // The pale bands an engraver would run along every shore. One path for all
+    // the land, so it costs a couple of elements rather than one per region.
+    const landSource = backdrop ?? (natural ? null : dataset);
+    const around = world && !natural ? surroundings(dataset.meta.projection, projection) : null;
+    const { home, lands: neighbours } = around
+      ? neighbouringLands(dataset, world!)
+      : { home: undefined, lands: [] };
+    const shores = [
+      { d: landSource && path(landSource.collection as never), abroad: false },
+      {
+        d: around && around.path({ type: "FeatureCollection", features: neighbours } as never),
+        abroad: true,
+      },
+    ];
+    if (around?.insets.length) this.svg.appendChild(this.makeInsetClip(around.insets));
+    const keepOut = (el: SVGElement) => {
+      if (around?.insets.length) el.setAttribute("clip-path", "url(#tc-outside-insets)");
+    };
+    for (const band of ["outer", "inner"]) {
+      for (const { d, abroad } of shores) {
+        if (!d) continue;
+        const coast = document.createElementNS(SVG_NS, "path");
+        coast.setAttribute("class", `map__coast map__coast--${band}`);
+        coast.setAttribute("d", d);
+        if (abroad) keepOut(coast);
+        viewport.appendChild(coast);
+      }
+    }
+    if (around) {
+      const abroad = document.createElementNS(SVG_NS, "g");
+      abroad.setAttribute("class", "map__abroad");
+      keepOut(abroad);
+      for (const feature of neighbours) {
+        const d = around.path(feature as never);
+        if (!d) continue;
+        const land = document.createElementNS(SVG_NS, "path");
+        land.setAttribute("d", d);
+        abroad.appendChild(land);
+      }
+      // The world's outlines are coarser than a state set's, so the two leave
+      // slivers of sea between them. A strip along the land borders fills those;
+      // its width is in degrees, as the mismatch is.
+      const borders = home ? landBorders(home, neighbours) : [];
+      const seamPath = around.path({ type: "MultiLineString", coordinates: borders } as never);
+      if (seamPath) {
+        const seam = document.createElementNS(SVG_NS, "path");
+        seam.setAttribute("class", "map__seam");
+        seam.setAttribute("d", seamPath);
+        seam.setAttribute("stroke-width", String((projection.scale() * Math.PI * SEAM_DEGREES) / 180));
+        abroad.appendChild(seam);
+      }
+      viewport.appendChild(abroad);
+      for (const [x0, y0, x1, y1] of around.insets) {
+        const box = document.createElementNS(SVG_NS, "path");
+        box.setAttribute("class", "map__inset");
+        box.setAttribute("d", `M${x0} ${y0}H${x1}V${y1}H${x0}Z`);
+        viewport.appendChild(box);
+      }
+    }
     viewport.appendChild(context); // underneath: backdrop world
     viewport.appendChild(regions);
     viewport.appendChild(halos); // small-region halos stay clickable
@@ -473,6 +539,8 @@ export class MapRenderer {
     clip.appendChild(viewport);
     this.svg.appendChild(clip);
     this.svg.appendChild(this.makeFrame()); // the border, atop the land
+    this.svg.appendChild(this.makeNeatline());
+    if (!this.fitted) this.svg.appendChild(this.makeCompassRose());
 
     // The graticule labels float just inside the frame, above everything; they
     // sit outside the clip/viewport so they stay pinned to the edge on pan/zoom.
@@ -487,6 +555,18 @@ export class MapRenderer {
     this.gridRenderer.build(this.svg, grid, gridLabels, projection);
     this.updateHaloVisibility();
     this.panZoom.setElement(viewport);
+  }
+
+  /** Clips to everywhere but the given boxes. */
+  private makeInsetClip(insets: Box[]): SVGElement {
+    const clip = document.createElementNS(SVG_NS, "clipPath");
+    clip.id = "tc-outside-insets";
+    const hole = document.createElementNS(SVG_NS, "path");
+    const boxes = insets.map(([x0, y0, x1, y1]) => `M${x0} ${y0}H${x1}V${y1}H${x0}Z`);
+    hole.setAttribute("d", `M-9999 -9999H9999V9999H-9999Z${boxes.join("")}`);
+    hole.setAttribute("clip-rule", "evenodd");
+    clip.appendChild(hole);
+    return clip;
   }
 
   /**
@@ -782,6 +862,22 @@ export class MapRenderer {
     }
   }
 
+  /** Pans, zooms, or resets for a key press. False when the key isn't a map control. */
+  handleKey(key: string): boolean {
+    switch (key) {
+      case "ArrowUp": this.panZoom.nudge(0, 1); return true;
+      case "ArrowDown": this.panZoom.nudge(0, -1); return true;
+      case "ArrowLeft": this.panZoom.nudge(1, 0); return true;
+      case "ArrowRight": this.panZoom.nudge(-1, 0); return true;
+      case "+":
+      case "=": this.panZoom.zoomInStep(); return true;
+      case "-":
+      case "_": this.panZoom.zoomOutStep(); return true;
+      case "0": this.panZoom.reset(); return true;
+      default: return false;
+    }
+  }
+
   /** The +/- and arrow-pad overlay in the map's corner. */
   private makeControls(): HTMLElement {
     const wrap = document.createElement("div");
@@ -849,13 +945,42 @@ export class MapRenderer {
     return frame;
   }
 
+  /** The graduated border of an engraved map: alternate dark and light divisions. */
+  private makeNeatline(): SVGGElement {
+    const g = document.createElementNS(SVG_NS, "g");
+    g.setAttribute("class", "map__neatline");
+    for (const kind of ["paper", "ink"]) {
+      const rect = this.frameRect(FRAME_INSET / 2);
+      rect.setAttribute("class", `map__neatline-${kind}`);
+      g.appendChild(rect);
+    }
+    return g;
+  }
+
+  /** A compass rose for the bottom-left corner. Decoration: it takes no clicks. */
+  private makeCompassRose(): SVGGElement {
+    const g = document.createElementNS(SVG_NS, "g");
+    g.setAttribute("class", "map__rose");
+    g.setAttribute("transform", `translate(62 ${this.height - 58})`);
+    // Each point is a kite split down its spine: one half inked, one left pale.
+    const point = (deg: number, len: number, half: number): string =>
+      `<g transform="rotate(${deg})"><path class="map__rose-dark" d="M0 ${-len}L${half} ${-half}L0 0Z"/>` +
+      `<path class="map__rose-light" d="M0 ${-len}L${-half} ${-half}L0 0Z"/></g>`;
+    g.innerHTML =
+      `<circle class="map__rose-ring" r="26"/><circle class="map__rose-ring" r="23.5"/>` +
+      [45, 135, 225, 315].map((d) => point(d, 22, 4)).join("") +
+      [0, 90, 180, 270].map((d) => point(d, 32, 5.5)).join("") +
+      `<text class="map__rose-north" y="-35" text-anchor="middle">N</text>`;
+    return g;
+  }
+
   /** A rect spanning the framed interior (inset from the viewBox edge). */
-  private frameRect(): SVGRectElement {
+  private frameRect(inset = FRAME_INSET): SVGRectElement {
     const rect = document.createElementNS(SVG_NS, "rect");
-    rect.setAttribute("x", String(FRAME_INSET));
-    rect.setAttribute("y", String(FRAME_INSET));
-    rect.setAttribute("width", String(this.width - FRAME_INSET * 2));
-    rect.setAttribute("height", String(this.height - FRAME_INSET * 2));
+    rect.setAttribute("x", String(inset));
+    rect.setAttribute("y", String(inset));
+    rect.setAttribute("width", String(this.width - inset * 2));
+    rect.setAttribute("height", String(this.height - inset * 2));
     return rect;
   }
 

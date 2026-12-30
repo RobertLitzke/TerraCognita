@@ -92,7 +92,7 @@ export class ConquestEngine {
     private readonly features: PlaceFeature[],
     private readonly durationMs: number,
     private readonly hooks: ConquestHooks,
-    private readonly meta: { datasetTitle: string; modeTitle: string; bestKey: string }
+    private readonly meta: { datasetTitle: string; modeTitle: string; bestKey: BestKey }
   ) {
     this.matcher = new Matcher(features);
     this.byId = new Map(features.map((f) => [f.properties.id, f]));
@@ -100,13 +100,28 @@ export class ConquestEngine {
       (sum, f) => sum + (f.properties.population ?? 0),
       0
     );
-    this.priorBest = loadBest(meta.bestKey);
+    this.priorBest = loadBestShare(meta.bestKey);
   }
 
   start(): void {
     this.timer.start();
     this.tickHandle = window.setInterval(() => this.tick(), TICK_MS);
     this.emitState();
+  }
+
+  /** Stops the glass. False if there's nothing to pause (the run is over). */
+  pause(): boolean {
+    if (this.finished || this.tickHandle === null) return false;
+    this.timer.stop();
+    window.clearInterval(this.tickHandle);
+    this.tickHandle = null;
+    return true;
+  }
+
+  resume(): void {
+    if (this.finished || this.tickHandle !== null) return;
+    this.timer.start();
+    this.tickHandle = window.setInterval(() => this.tick(), TICK_MS);
   }
 
   /** Stops the clock; call when leaving the screen early. */
@@ -238,23 +253,46 @@ function countryCode(feature: PlaceFeature | undefined): string | undefined {
   return feature?.properties.hierarchy[2];
 }
 
-// --- best-run persistence ("last run's mark") --------------------------------
+// --- best-run persistence ----------------------------------------------------
 
-function storageKey(bestKey: string): string {
-  return `terracognita.conquest.best.${bestKey}`;
+/** The longest glass on offer, in minutes (see DURATION_CHOICES in settings_screen.ts). */
+const LONGEST_GLASS_MIN = 20;
+
+/** Identifies a best run. Each glass keeps its own mark, so a short run isn't judged by a long one. */
+export interface BestKey {
+  modeId: string;
+  datasetId: string;
+  durationMs: number;
 }
 
-function loadBest(bestKey: string): number {
-  try {
-    const raw = window.localStorage.getItem(storageKey(bestKey));
-    const n = raw ? parseFloat(raw) : 0;
+const glassMinutes = (key: BestKey): number => Math.round(key.durationMs / 60_000);
+
+/** Marks were once kept without their glass, under this shorter key. */
+function legacyKey({ modeId, datasetId }: BestKey): string {
+  return `terracognita.conquest.best.${modeId}:${datasetId}`;
+}
+
+function storageKey(key: BestKey): string {
+  return `${legacyKey(key)}:${glassMinutes(key)}m`;
+}
+
+/** The best share on record (0..1), or 0 when there is none. */
+export function loadBestShare(key: BestKey): number {
+  const read = (name: string): number => {
+    const n = parseFloat(window.localStorage.getItem(name) ?? "");
     return Number.isFinite(n) ? n : 0;
+  };
+  try {
+    const own = read(storageKey(key));
+    // An old mark could have been set on any glass, so it only stands against
+    // the longest, where whatever time it took was available.
+    return glassMinutes(key) >= LONGEST_GLASS_MIN ? Math.max(own, read(legacyKey(key))) : own;
   } catch {
     return 0;
   }
 }
 
-function saveBest(bestKey: string, share: number): void {
+function saveBest(bestKey: BestKey, share: number): void {
   try {
     window.localStorage.setItem(storageKey(bestKey), String(share));
   } catch {

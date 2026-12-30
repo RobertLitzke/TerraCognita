@@ -9,8 +9,9 @@ import {
 } from "../game/conquest_engine";
 import { ConquestMode } from "../game/modes/population_modes";
 import { formatClock } from "../game/timer";
-import { clear, el } from "./components/dom";
+import { clear, el, isTyping } from "./components/dom";
 import { icon } from "./components/icons";
+import { RestCurtain } from "./components/rest_curtain";
 
 /** Below this many ms left, the glass panel flares. */
 const GLASS_LOW_MS = 30_000;
@@ -28,6 +29,7 @@ const BREAKDOWN_MAX = 15;
 export class ConquestScreen {
   private engine: ConquestEngine | null = null;
   private renderer: MapRenderer | null = null;
+  private curtain: RestCurtain | null = null;
 
   private shareNumEl!: HTMLElement;
   private soulsEl!: HTMLElement;
@@ -80,9 +82,23 @@ export class ConquestScreen {
       this.buildClaimBar(),
     ]);
 
+    this.curtain = new RestCurtain({
+      behind: [mapWrap, hud],
+      pause: () => this.engine?.pause() ?? false,
+      resume: () => this.engine?.resume(),
+      depart: () => this.quit(),
+      keys: [["Enter", "claim what you've typed"]],
+    });
     this.root.append(
-      el("main", { class: "screen game" }, [mapWrap, hud, this.reviewBarEl, this.overlayEl])
+      el("main", { class: "screen game" }, [
+        mapWrap,
+        hud,
+        this.reviewBarEl,
+        this.overlayEl,
+        this.curtain.element,
+      ])
     );
+    window.addEventListener("keydown", this.onKeydown);
 
     this.renderer = new MapRenderer(mapWrap);
     // Countries play on their own polygons; Cities play over a framed world
@@ -102,7 +118,11 @@ export class ConquestScreen {
       {
         datasetTitle: this.dataset.meta.title,
         modeTitle: this.mode.title,
-        bestKey: `${this.mode.id}:${this.dataset.meta.id}`,
+        bestKey: {
+          modeId: this.mode.id,
+          datasetId: this.dataset.meta.id,
+          durationMs: this.durationMs,
+        },
       }
     );
     this.engine.start();
@@ -111,8 +131,17 @@ export class ConquestScreen {
 
   destroy(): void {
     if (this.shakeHandle !== null) window.clearTimeout(this.shakeHandle);
+    window.removeEventListener("keydown", this.onKeydown);
+    this.curtain?.destroy();
     this.engine?.destroy();
   }
+
+  /** The map's keyboard controls, left alone while a name is being typed. */
+  private readonly onKeydown = (e: KeyboardEvent): void => {
+    if (isTyping(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (this.curtain?.isOpen) return;
+    if (this.renderer?.handleKey(e.key)) e.preventDefault();
+  };
 
   // --- HUD construction ------------------------------------------------------
 
@@ -122,7 +151,7 @@ export class ConquestScreen {
       el("button", {
         class: "hud__quit hud__quit--depart",
         attrs: { "aria-label": "Depart" },
-        on: { click: () => this.quit() },
+        on: { click: () => this.curtain?.draw() },
       }, ["← ", el("span", { class: "hud__quit-label", text: "Depart" })]),
     ]);
   }
@@ -131,14 +160,14 @@ export class ConquestScreen {
   private buildHeldPanel(): HTMLElement {
     this.shareNumEl = el("span", { class: "conquest-held__pct", text: "0.0%" });
     this.soulsEl = el("span", { class: "conquest-held__souls", text: "≈ 0 souls" });
-    this.realmsEl = el("span", { class: "conquest-held__realms", text: "0 realms" });
+    this.realmsEl = el("span", { class: "conquest-held__realms", text: "" });
     this.barFillEl = el("span", { class: "conquest-bar__fill" });
     this.barMarkEl = el("span", { class: "conquest-bar__mark" });
     this.barCaptionEl = el("span", { class: "conquest-bar__caption" });
 
     return el("div", { class: "conquest-panel conquest-held" }, [
       el("div", { class: "conquest-held__head" }, [
-        el("span", { class: "conquest-panel__eyebrow", text: "Share of all humanity held" }),
+        el("span", { class: "conquest-panel__eyebrow", text: `Souls held · ${this.place}` }),
         this.realmsEl,
       ]),
       el("div", { class: "conquest-held__figure" }, [this.shareNumEl, this.soulsEl]),
@@ -200,6 +229,7 @@ export class ConquestScreen {
       class: "conquest-claim__input",
       attrs: {
         type: "text",
+        "aria-label": this.mode.target === "city" ? "Name a city" : "Name a realm",
         placeholder: this.mode.target === "city" ? "Name a city…" : "Name a realm…",
         autocomplete: "off",
         autocapitalize: "off",
@@ -230,7 +260,7 @@ export class ConquestScreen {
       ]),
       el("p", {
         class: "conquest-claim__hint",
-        text: "Spelling forgiven · already-claimed realms are quietly ignored",
+        text: "Spelling forgiven · a place already claimed is ignored",
       }),
     ]);
   }
@@ -241,6 +271,11 @@ export class ConquestScreen {
     if (!this.engine) return;
     const res = this.engine.preview(this.claimInput.value);
     this.paintButton(res);
+  }
+
+  /** Where the run is set, without the set's own qualifier ("France · Cities"). */
+  private get place(): string {
+    return this.dataset.meta.title.split("·")[0].trim();
   }
 
   private get isCity(): boolean {
@@ -294,13 +329,13 @@ export class ConquestScreen {
   private updateState(s: ConquestState): void {
     this.shareNumEl.textContent = `${(s.share * 100).toFixed(1)}%`;
     this.soulsEl.textContent = formatSouls(s.claimedPopulation);
-    this.realmsEl.textContent = `${s.claimedCount} of ${s.totalCount} realms`;
+    this.realmsEl.textContent = `${s.claimedCount} of ${s.totalCount} ${this.isCity ? "cities" : "realms"}`;
     this.barFillEl.style.width = `${Math.min(100, s.share * 100)}%`;
 
     if (s.bestShare > 0) {
       this.barMarkEl.style.left = `${Math.min(100, s.bestShare * 100)}%`;
       this.barMarkEl.style.display = "block";
-      this.barCaptionEl.textContent = `${Math.round(s.bestShare * 100)}% — last run's mark`;
+      this.barCaptionEl.textContent = `${Math.round(s.bestShare * 100)}% — your best`;
     } else {
       this.barMarkEl.style.display = "none";
       this.barCaptionEl.textContent = "";
@@ -353,32 +388,41 @@ export class ConquestScreen {
       ? `Your mark to beat stood at ${Math.round(summary.bestShare * 100)}%.`
       : "Your first reckoning of these lands.";
 
+    const closing =
+      summary.claimedCount === summary.totalCount
+        ? "Every last one claimed"
+        : summary.elapsedMs < this.durationMs
+        ? "The run is ended"
+        : "The glass has run";
+
     clear(this.overlayEl);
     this.overlayEl.append(
-      el("div", { class: "results__card conquest-end__card" }, [
-        el("p", { class: "results__eyebrow", text: "The glass has run" }),
-        el("h1", { class: "results__title", text: `${sharePct}% of ${summary.datasetTitle}` }),
+      el("div", { class: "results__card conquest-end__card plate" }, [
+        el("p", { class: "results__eyebrow", text: closing }),
+        el("h1", { class: "results__title", text: `${sharePct}% of ${this.place}` }),
         el("p", { class: "results__subtitle", text: verdict }),
         el("div", { class: "results__stats" }, [
-          this.stat("Souls", formatSouls(summary.claimedPopulation).replace("≈ ", "")),
-          this.stat("Realms", `${summary.claimedCount} / ${summary.totalCount}`),
+          this.stat("Souls", formatSouls(summary.claimedPopulation).replace("≈ ", "").replace(" souls", "")),
+          this.stat(this.isCity ? "Cities" : "Realms", `${summary.claimedCount} / ${summary.totalCount}`),
           this.stat("Glass", formatClock(summary.elapsedMs)),
         ]),
         this.buildRecap(summary),
         el("div", { class: "results__actions" }, [
-          el("button", {
-            class: "btn btn--primary",
-            text: "Run it again",
-            on: { click: () => this.onReplay() },
-          }),
-          el("button", {
-            class: "btn btn--ghost",
-            text: "Review the map",
-            on: { click: () => this.enterReview() },
-          }),
+          el("div", { class: "results__pair" }, [
+            el("button", {
+              class: "btn btn--primary",
+              text: "Run it again",
+              on: { click: () => this.onReplay() },
+            }),
+            el("button", {
+              class: "btn btn--ghost",
+              text: "Review the map",
+              on: { click: () => this.enterReview() },
+            }),
+          ]),
           el("button", {
             class: "btn btn--link",
-            text: "Change region",
+            text: "New game",
             on: { click: () => this.onQuit() },
           }),
         ]),

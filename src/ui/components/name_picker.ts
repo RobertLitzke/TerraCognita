@@ -4,6 +4,9 @@ import { el } from "./dom";
  * that the roll never swallows the map. */
 const MAX_RESULTS = 5;
 
+/** Ties the field to its list for screen readers; only one picker is ever mounted. */
+const MENU_ID = "tc-name-menu";
+
 /** One entry in the roll: the name to pick, and the id it answers with. */
 export interface NameOption {
   id: string;
@@ -81,12 +84,14 @@ export class NamePicker {
         autocorrect: "off",
         spellcheck: "false",
         role: "combobox",
+        "aria-label": placeholder,
+        "aria-controls": MENU_ID,
         "aria-autocomplete": "list",
         "aria-expanded": "false",
       },
     }) as HTMLInputElement;
 
-    this.menu = el("ul", { class: "name-menu", attrs: { role: "listbox" } });
+    this.menu = el("ul", { class: "name-menu", attrs: { role: "listbox", id: MENU_ID } });
 
     const field = el("div", { class: "name-field" }, [this.input, this.menu]);
     const button = el("button", {
@@ -191,7 +196,7 @@ export class NamePicker {
       const { name } = hit.cand;
       const option = el("li", {
         class: "name-option",
-        attrs: { role: "option" },
+        attrs: { role: "option", id: `${MENU_ID}-${i}` },
       }, [
         el("span", { text: name.slice(0, hit.start) }),
         el("span", { class: "name-option__hit", text: name.slice(hit.start, hit.end) }),
@@ -216,7 +221,9 @@ export class NamePicker {
     const options = this.menu.children;
     for (let k = 0; k < options.length; k++) {
       options[k].classList.toggle("is-active", k === i);
+      options[k].setAttribute("aria-selected", String(k === i));
     }
+    this.input.setAttribute("aria-activedescendant", `${MENU_ID}-${i}`);
   }
 
   private show(): void {
@@ -230,6 +237,7 @@ export class NamePicker {
     this.activeIndex = -1;
     this.menu.classList.remove("is-open");
     this.input.setAttribute("aria-expanded", "false");
+    this.input.removeAttribute("aria-activedescendant");
   }
 
   // --- Choosing --------------------------------------------------------------

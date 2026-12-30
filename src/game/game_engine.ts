@@ -25,9 +25,11 @@ export interface GameState {
   misclicks: number;
   /** Set the instant a round is solved, cleared when the next round opens. */
   outcome: "correct" | null;
+  /** True between a round's end and the next one opening, when nothing can be answered. */
+  resting: boolean;
 }
 
-export type FeedbackKind = "correct" | "wrong" | "reveal";
+export type FeedbackKind = "correct" | "wrong" | "reveal" | "note";
 
 /** Per-item outcome, retained for the results screen / future richer stats. */
 export interface ItemResult {
@@ -62,7 +64,17 @@ export interface GameHooks {
 
 /** Pause between rounds so the player sees the result before advancing. */
 const INTER_ROUND_MS = 950;
+/** A revealed answer rests longer: it is the one worth studying. */
+const REVEAL_MS = 2200;
 const TICK_MS = 250;
+
+/** Which of the region's places a game asks for; everything else stays clickable. */
+export interface RoundSelection {
+  /** Ask only this many, drawn at random. Omitted ⇒ every place. */
+  limit?: number;
+  /** Ask only these ids (practising an earlier run's misses). */
+  onlyIds?: string[];
+}
 
 export class GameEngine {
   private readonly order: PlaceFeature[];
@@ -83,6 +95,9 @@ export class GameEngine {
   private finished = false;
   private tickHandle: number | null = null;
   private advanceHandle: number | null = null;
+  /** The step waiting on advanceHandle, kept so a pause can put it off. */
+  private pendingStep: (() => void) | null = null;
+  private paused = false;
   // Challenge bookkeeping.
   private misclicks = 0;
   private timeouts = 0;
@@ -98,18 +113,41 @@ export class GameEngine {
     private readonly playOptions: PlayOptions,
     private readonly rules: GameRules,
     /** Inert borders drawn beneath the targets (Natural Features); null otherwise. */
-    private readonly backdrop: Dataset | null = null
+    private readonly backdrop: Dataset | null = null,
+    rounds: RoundSelection = {}
   ) {
-    this.order = shuffle(activeFeatures(dataset, playOptions));
-    this.byId = new Map(this.order.map((f) => [f.properties.id, f]));
+    const active = activeFeatures(dataset, playOptions);
+    // Every active place can be guessed, even when only some of them are asked.
+    this.byId = new Map(active.map((f) => [f.properties.id, f]));
+    const only = rounds.onlyIds ? new Set(rounds.onlyIds) : null;
+    const asked = active.filter((f) => !only || only.has(f.properties.id));
+    this.order = shuffle(asked).slice(0, rounds.limit ?? asked.length);
     this.renderer.onPick((id) => this.guess(id));
   }
 
   start(): void {
+    if (this.total === 0) throw new Error("There is nothing to chart in this region.");
     this.renderer.render(this.dataset, this.playOptions, this.backdrop);
     this.timer.start();
     this.tickHandle = window.setInterval(() => this.tick(), TICK_MS);
     this.beginRound();
+  }
+
+  /** Stops every clock, including the wait between rounds. False if there's nothing to pause. */
+  pause(): boolean {
+    if (this.paused || this.finished) return false;
+    this.paused = true;
+    this.timer.stop();
+    this.clearHandles();
+    return true;
+  }
+
+  resume(): void {
+    if (!this.paused || this.finished) return;
+    this.paused = false;
+    this.timer.start();
+    this.tickHandle = window.setInterval(() => this.tick(), TICK_MS);
+    if (this.pendingStep) this.schedule(this.pendingStep, INTER_ROUND_MS);
   }
 
   /** Stops timers; call when leaving the game screen early. */
@@ -153,7 +191,7 @@ export class GameEngine {
 
   /** Submits a guess by feature id, whether from a map click or a name pick. */
   guess(id: string): void {
-    if (!this.accepting || this.finished) return;
+    if (!this.accepting || this.finished || this.paused) return;
     const guessed = this.byId.get(id);
     if (!guessed) return;
     const target = this.target;
@@ -166,7 +204,15 @@ export class GameEngine {
       this.lastOutcome = "correct";
       this.record(target, this.attempt + 1, points, true);
       this.hooks.onFeedback(this.mode.correctFeedback(target, points), "correct");
-      this.advance();
+      this.advance(INTER_ROUND_MS);
+      return;
+    }
+
+    // A land already dealt with is plainly marked on the map, so picking it
+    // again is a slip of the hand and costs nothing. With no trail left
+    // (Trackless Wilds) remembering which are done is the test, so it counts.
+    if (this.rules.retainProgress && this.completed.has(id)) {
+      this.hooks.onFeedback(`${guessed.properties.name} is already charted.`, "note");
       return;
     }
 
@@ -174,26 +220,41 @@ export class GameEngine {
     this.attempt += 1;
     this.misclicks += 1;
 
-    // Sudden Death: once the misclick budget is overspent the expedition ends.
-    if (this.rules.misclickBudget !== null && this.misclicks > this.rules.misclickBudget) {
-      this.complete(target, 0);
-      this.renderer.setState(target.properties.id, "revealed", 0);
-      this.record(target, this.attempt, 0, false);
-      this.hooks.onFeedback(this.mode.revealFeedback(target), "reveal");
-      this.endEarly();
-      return;
-    }
-
-    if (this.attempt >= MAX_ATTEMPTS) {
-      this.complete(target, 0);
-      this.renderer.setState(target.properties.id, "revealed", 0);
-      this.record(target, MAX_ATTEMPTS, 0, false);
-      this.hooks.onFeedback(this.mode.revealFeedback(target), "reveal");
-      this.advance();
+    if (this.budgetSpent || this.attempt >= MAX_ATTEMPTS) {
+      this.reveal();
     } else {
       this.hooks.onFeedback(this.mode.wrongFeedback(target, guessed), "wrong");
       this.emitState();
     }
+  }
+
+  /**
+   * Gives the round up: the answer is revealed for nothing. It costs what a miss
+   * would under a trial, so a medal can't be had by conceding: a misstep under
+   * Sudden Death, a run-out glass under Against the Clock.
+   */
+  concede(): void {
+    if (!this.accepting || this.finished || this.paused) return;
+    this.misclicks += 1;
+    if (this.roundDeadline !== null) this.timeouts += 1;
+    this.reveal();
+  }
+
+  /** Sudden Death: whether the misclick budget is overspent, ending the expedition. */
+  private get budgetSpent(): boolean {
+    return this.rules.misclickBudget !== null && this.misclicks > this.rules.misclickBudget;
+  }
+
+  /** Shows the answer, points it out, and moves on (or ends, if the budget is spent). */
+  private reveal(): void {
+    const target = this.target;
+    this.complete(target, 0);
+    this.renderer.setState(target.properties.id, "revealed", 0);
+    this.renderer.pointAt(target.properties.id);
+    this.record(target, this.attempt, 0, false);
+    this.hooks.onFeedback(this.mode.revealFeedback(target), "reveal");
+    if (this.budgetSpent) this.endEarly();
+    else this.advance(REVEAL_MS);
   }
 
   /** Drives the clock display and the per-round time limit (Against the Clock). */
@@ -208,12 +269,7 @@ export class GameEngine {
   /** Time's up on the round: reveal the answer for nothing and move on. */
   private handleTimeout(): void {
     this.timeouts += 1;
-    const target = this.target;
-    this.complete(target, 0);
-    this.renderer.setState(target.properties.id, "revealed", 0);
-    this.record(target, this.attempt, 0, false);
-    this.hooks.onFeedback(this.mode.revealFeedback(target), "reveal");
-    this.advance();
+    this.reveal();
   }
 
   private roundRemainingMs(): number | null {
@@ -234,19 +290,29 @@ export class GameEngine {
     }
   }
 
-  private advance(): void {
+  /** Runs the next step after a rest; a pause meanwhile puts it off until resumed. */
+  private schedule(step: () => void, ms: number): void {
+    this.pendingStep = step;
+    this.advanceHandle = window.setTimeout(() => {
+      this.advanceHandle = null;
+      this.pendingStep = null;
+      step();
+    }, ms);
+  }
+
+  private advance(restMs: number): void {
     this.accepting = false;
     this.roundDeadline = null;
     this.emitState();
     const isLast = this.index >= this.total - 1;
-    this.advanceHandle = window.setTimeout(() => {
+    this.schedule(() => {
       if (isLast) {
         this.finish();
       } else {
         this.index += 1;
         this.beginRound();
       }
-    }, INTER_ROUND_MS);
+    }, restMs);
   }
 
   /** Ends the expedition after the current reveal rests (Sudden Death). */
@@ -255,7 +321,7 @@ export class GameEngine {
     this.accepting = false;
     this.roundDeadline = null;
     this.emitState();
-    this.advanceHandle = window.setTimeout(() => this.finish(), INTER_ROUND_MS);
+    this.schedule(() => this.finish(), REVEAL_MS);
   }
 
   private finish(): void {
@@ -303,6 +369,7 @@ export class GameEngine {
       roundRemainingMs: this.roundRemainingMs(),
       misclicks: this.misclicks,
       outcome: this.lastOutcome,
+      resting: !this.accepting,
     });
   }
 
